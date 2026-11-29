@@ -71,7 +71,11 @@ const confirmedTurnFailures = new Set([
   "AI_UNAVAILABLE",
 ]);
 /** Coordinates server authority and browser-only narrative with explicit recovery states. */
-export default function Simulator(): React.JSX.Element {
+export default function Simulator({
+  enabled,
+}: {
+  enabled: boolean;
+}): React.JSX.Element {
   const { language } = useI18n();
   const c = simulatorCopy[language];
   const { money, percent } = simulationFormat[language];
@@ -220,11 +224,11 @@ export default function Simulator(): React.JSX.Element {
     }
   }, []);
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    if (enabled) void refresh();
+  }, [enabled, refresh]);
   const eligibleAt = bootstrap?.session.eligibleAt ?? null;
   useEffect(() => {
-    if (busy || loading) return;
+    if (!enabled || busy || loading) return;
     let cancelled = false;
     const checkEligibility = async () => {
       try {
@@ -250,7 +254,7 @@ export default function Simulator(): React.JSX.Element {
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [eligibleAt, busy, loading]);
+  }, [eligibleAt, enabled, busy, loading]);
   async function submit(
     target: Run,
     text: string,

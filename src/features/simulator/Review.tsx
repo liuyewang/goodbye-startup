@@ -4,6 +4,7 @@ import { useI18n } from "../../i18n";
 import type { SimulationState } from "../../domain/simulation/schema";
 import { assessSnapshot, projectCash } from "../../domain/simulation/review";
 import { reviewCopy } from "./reviewCopy";
+import ComparisonTable from "./ComparisonTable";
 import { simulationFormat } from "./format";
 import { downloadText } from "./persistence";
 
@@ -171,44 +172,18 @@ export default function Review({
         )}
         {compared && (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr>
-                    <th scope="col">{c.metric}</th>
-                    <th scope="col">{c.baseline}</th>
-                    <th scope="col">{c.alternative}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    [
-                      c.net,
-                      money(baselineNet),
-                      money(compared.monthlyNetCents),
-                    ],
-                    [
-                      c.runway,
-                      runway(state.runwayMonths),
-                      runway(compared.runwayMonths),
-                    ],
-                    [
-                      c.horizon,
-                      money(baselinePath[3]),
-                      money(alternatePath[3]),
-                    ],
-                  ].map(([k, a, b]) => (
-                    <tr key={k}>
-                      <th scope="row" className="py-3 pr-3 font-normal">
-                        {k}
-                      </th>
-                      <td className="break-words pr-3">{a}</td>
-                      <td className="break-words">{b}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ComparisonTable
+              columns={[c.metric, c.baseline, c.alternative]}
+              rows={[
+                [c.net, money(baselineNet), money(compared.monthlyNetCents)],
+                [
+                  c.runway,
+                  runway(state.runwayMonths),
+                  runway(compared.runwayMonths),
+                ],
+                [c.horizon, money(baselinePath[3]), money(alternatePath[3])],
+              ]}
+            />
             <svg
               role="img"
               aria-label={c.chart}

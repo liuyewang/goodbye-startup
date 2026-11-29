@@ -1,29 +1,52 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../../i18n";
 import Simulator from "../simulator/Simulator";
+import SaasDecision from "../simulator/SaasDecision";
+import { decisionCopy } from "../simulator/decisionCopy";
 import LifeModule from "./LifeModule";
 import { lifeCopy } from "./copy";
 
-/** Keep startup inputs mounted while the optional third-party experience is open. */
+const modules = ["startup", "saas-decision", "silicon-valley"] as const;
+type Module = (typeof modules)[number];
+
+/** Keep local inputs mounted while switching simulator modules. */
 export default function SimulatorHub(): React.JSX.Element {
   const { language } = useI18n();
   const c = lifeCopy[language];
-  const [life, setLife] = useState(false);
+  const labels = {
+    startup: c.startup,
+    "saas-decision": decisionCopy[language].label,
+    "silicon-valley": c.life,
+  };
+  const [{ active, openedDecision, openedStartup }, setSelection] = useState<{
+    active: Module;
+    openedDecision: boolean;
+    openedStartup: boolean;
+  }>({ active: "startup", openedDecision: false, openedStartup: false });
+  const activate = useCallback((module: Module): void => {
+    setSelection((previous) => ({
+      active: module,
+      openedDecision: previous.openedDecision || module === "saas-decision",
+      openedStartup: previous.openedStartup || module === "startup",
+    }));
+  }, []);
   useEffect(() => {
-    const sync = (): void => {
-      if (location.hash === "#silicon-valley") setLife(true);
-      else if (location.hash === "") setLife(false);
+    const sync = (initial: boolean): void => {
+      const module = modules.find((value) => location.hash === `#${value}`);
+      if (module) activate(module);
+      else if (initial || location.hash === "") activate("startup");
       // In-page accessibility anchors must not unload the active module.
     };
-    sync();
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
-  }, []);
-  function choose(value: boolean): void {
-    setLife(value);
+    sync(true);
+    const onHashChange = (): void => sync(false);
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [activate]);
+  function choose(value: Module): void {
+    activate(value);
     const url = new URL(location.href);
-    url.hash = value ? "silicon-valley" : "";
+    url.hash = value === "startup" ? "" : value;
     history.replaceState(
       history.state,
       "",
@@ -39,26 +62,32 @@ export default function SimulatorHub(): React.JSX.Element {
       >
         <h2 className="mb-3 text-sm font-semibold text-dark-600">{c.choose}</h2>
         <div className="flex flex-wrap gap-3">
-          {[false, true].map((value) => (
+          {modules.map((value) => (
             <button
-              key={String(value)}
+              key={value}
+              id={value === "saas-decision" ? value : undefined}
               type="button"
-              aria-pressed={life === value}
+              aria-pressed={active === value}
               onClick={() => choose(value)}
               className={
-                (life === value ? "btn-primary" : "btn-secondary") +
-                " min-h-11 px-5 py-3"
+                (active === value ? "btn-primary" : "btn-secondary") +
+                " min-h-11 scroll-mt-20 px-5 py-3"
               }
             >
-              {value ? c.life : c.startup}
+              {labels[value]}
             </button>
           ))}
         </div>
       </section>
-      <div hidden={life}>
-        <Simulator />
+      <div hidden={active !== "startup"}>
+        <Simulator enabled={openedStartup} />
       </div>
-      {life && <LifeModule />}
+      {openedDecision && (
+        <div hidden={active !== "saas-decision"}>
+          <SaasDecision />
+        </div>
+      )}
+      {active === "silicon-valley" && <LifeModule />}
     </>
   );
 }

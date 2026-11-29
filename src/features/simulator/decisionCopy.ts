@@ -1,0 +1,93 @@
+const en = {
+  label: "My SaaS decision",
+  title: "What should I do for my SaaS this week?",
+  description:
+    "Compare putting a price in front of potential customers now with spending two weeks on features first.",
+  hours: "Hours per week",
+  budget: "Experiment budget (USD)",
+  runway: "Cash runway (weeks)",
+  reach: "People you can reach",
+  costLegend: "Cash assumptions",
+  launchCost: "Paid page and outreach cost (USD)",
+  buildCost: "Extra cost of two weeks of development (USD)",
+  costsHint: "Use $0 for work you can do with tools you already have.",
+  submit: "Compare paths",
+  privacy:
+    "These inputs stay in this tab. The full startup simulation has one free run per device-local day.",
+  result: "Decision comparison",
+  metric: "Compare",
+  launch: "Launch a paid page first",
+  build: "Build for two more weeks",
+  assumptions: "Plan assumptions",
+  spend: "Planned cash spend",
+  evidence: "First evidence check",
+  fit: "Fits your limits",
+  next: "Next 7 days",
+  within: "Within budget and runway.",
+  overBudget: "Over budget.",
+  shortRunway: "Beyond your cash runway.",
+  noReach: "After you find people to contact",
+  timingUnknown: "Timing depends on finding prospects.",
+  noRunway: "Draft a paid offer you can test today with zero spend.",
+  findPeople:
+    "Identify someone in your target audience you can invite to a paid pilot.",
+  reduceCost: "Write down a version of this test that fits your cash budget.",
+  startSooner:
+    "Draft a smaller paid offer you can test before your cash runs out.",
+  invite: (count: number) =>
+    `Invite ${count} ${count === 1 ? "person" : "people"} to a paid pilot and record their replies.`,
+  buildAction:
+    "Pick one feature a potential customer has asked for and time-box it to one week.",
+  week: (week: number) => `Week ${week}`,
+  launchHours: (hours: number) =>
+    `Allow ${hours} hours to publish the offer and invite prospects.`,
+  buildHours: (hours: number, launch: number) =>
+    `Allow ${hours} hours for features and ${launch} hours for the same offer and outreach.`,
+  note: "Check at the end of the first week you share the offer. Use replies or paid-pilot commitments as evidence. Costs are your estimates and exclude unpaid time.",
+  edit: "Edit assumptions",
+};
+
+const zh: typeof en = {
+  label: "我的 SaaS 决策",
+  title: "我的 SaaS 这周该先做什么？",
+  description: "比较本周把报价放到潜在客户面前，和先花两周补功能再上线。",
+  hours: "每周可投入小时",
+  budget: "试验预算（美元）",
+  runway: "现金还能支撑几周",
+  reach: "能触达的人数",
+  costLegend: "支出假设",
+  launchCost: "付费页和邀约支出（美元）",
+  buildCost: "两周开发的额外支出（美元）",
+  costsHint: "已有工具足够使用时，可填 0 美元。",
+  submit: "比较两条路线",
+  privacy:
+    "输入只留在当前标签页。完整创业模拟仍按设备当地日期每天可免费进行一次。",
+  result: "决策对照",
+  metric: "对照项",
+  launch: "先上线付费页",
+  build: "先补两周功能",
+  assumptions: "计划假设",
+  spend: "预计现金支出",
+  evidence: "首次检查证据",
+  fit: "预算和期限",
+  next: "未来 7 天行动",
+  within: "在预算和现金期限内。",
+  overBudget: "超出预算。",
+  shortRunway: "超过现金期限。",
+  noReach: "找到可联系的潜在客户后",
+  timingUnknown: "验证时间取决于何时找到潜在客户。",
+  noRunway: "拟一个今天就能零成本验证的付费方案。",
+  findPeople: "找一位符合目标画像、可邀请参加付费试用的人。",
+  reduceCost: "写出一个在现金预算内能做的试验版本。",
+  startSooner: "拟一个能在现金耗尽前验证的更小付费方案。",
+  invite: (count) => `邀请 ${count} 位潜在客户参加付费试用并记录回复。`,
+  buildAction: "选一个潜在客户提过的功能，把开发时间限定为一周。",
+  week: (week) => `第 ${week} 周`,
+  launchHours: (hours) => `预留 ${hours} 小时发布报价和邀约。`,
+  buildHours: (hours, launch) =>
+    `补功能用 ${hours} 小时，发布相同报价和邀约用 ${launch} 小时。`,
+  note: "在向潜在客户发出报价的那一周结束时做首次检查，记录回复或付费试用承诺。支出使用你的估算，不含自己投入的时间。",
+  edit: "修改假设",
+};
+
+export const decisionCopy = { en, zh };
