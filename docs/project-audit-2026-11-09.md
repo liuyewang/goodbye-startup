@@ -71,6 +71,8 @@
 
 Cloudflare 配置文档还记录一个飞书副本：https://my.feishu.cn/docx/BdeNdZy7ooLanMxR1YVcSrm7nXb 。本轮未读取该在线副本，不能确认它与本地同步。
 
+文件路径反映审查当日的目录。后续整理后，原[三天排期](archive/2026-11-09/execution-plan.md)与 [MVP 实施计划](archive/2026-11-09/mvp-implementation-2026-08-05.md)均可在归档中查阅，现行状态见[项目进度](refactor-progress-2026-11-09.md)。
+
 ## 产品目标与实际组成
 
 - 定位：面向美国 25–35 岁、考虑创业的上班族/开发者/学生，帮助其在投入现实资金和时间前压力测试创业想法；中文作为辅助语言。

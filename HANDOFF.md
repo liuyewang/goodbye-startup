@@ -2,6 +2,8 @@
 
 Start with README, `docs/PRD.md`, `docs/tech-stack.md`, and `docs/refactor-progress-2026-11-09.md`.
 
+The [December 1 file-organization checkpoint](docs/refactor-progress-2026-11-09.md#2026-12-01-goodbye-文件整理) tracks the current batch’s first phase.
+
 - Checkout: `/Users/guan/Documents/ChatGPT/创业模拟器(Goodbye)`.
 - Remote: `git@github.com:liuyewang/goodbye-startup.git`; current branch `main`. PR #1 was merged as `794d7fd`; current production release work is in `docs/production-release-2026-11-09.md`.
 - Baseline `ee0d2f0` preserved the previous visual changes/handoff; design `2451174` was approved. Implementation commits are separate by task.

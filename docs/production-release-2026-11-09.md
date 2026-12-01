@@ -24,7 +24,7 @@ Adversarial review: the existing Cloudflare token is source-IP restricted, so de
 ## Baseline and recovery
 
 - Repository: `liuyewang/goodbye-startup`; refactor head `329ef70`; main `a47c007`.
-- Original production Pages artifact: deployment `b52ed56c-2790-4cab-8c67-d5aead5ee71c`, containing the preserved mobile changes from `ee0d2f0`. Keep it and the Pages project available.
+- At cutover, the prior Pages deployment `b52ed56c-2790-4cab-8c67-d5aead5ee71c` held the mobile changes from `ee0d2f0`. See [the retirement record](configuration-cleanup-2026-11-09.md#recovery-policy) for the retained private artifact.
 - Existing preview Worker version: `0d37fba4-37e3-4d3d-8d76-3120a7a3a622`; D1 `aba5dbef-6d2a-4b86-a335-b3b5e8e6c400`. Do not reuse its database or session signing secret in production.
 - Before this release, Pages production auto-deploy was enabled on main with `npx @cloudflare/next-on-pages`. It is now disabled; Pages preview Git builds are also disabled.
 - GitHub initially had no repository Actions secrets or variables. Two non-secret release variables were briefly added during CI preparation, then removed because the user chose CLI deployment; readback confirms no repository Actions secrets or variables. Existing Cloudflare credentials remain private local environment variables, never copied into documentation or logs.
@@ -82,7 +82,7 @@ The six real attempts completed on 2026-11-09 at 13:03 UTC. The first three resp
 
 ## Rollback and remaining limits
 
-The old Pages project and deployment `b52ed56c-2790-4cab-8c67-d5aead5ee71c` remain available at their pages.dev address. For an application-only Worker rollback, select a compatible retained version and deploy it with local Wrangler. Do not down-migrate or erase production D1. If a full Pages rollback is required, remove only the apex Worker custom-domain binding, reattach `goodbye.help` to the retained Pages project, and restore its proxied apex CNAME from the private snapshot. Pages reactivation may take time; verify readiness and both redirects before declaring recovery. Keep Git auto-builds disabled. Pages cannot interpret new D1 saves.
+The cutover initially retained Pages deployment `b52ed56c-2790-4cab-8c67-d5aead5ee71c`. The subsequent retirement removed that online deployment and preserved a private copy of the artifact. The current Worker rollback procedure and D1 compatibility requirements are in the [deployment guide](deployment.md#rollback-and-recovery). The [Pages recovery policy](configuration-cleanup-2026-11-09.md#recovery-policy) governs the private artifact.
 
 The production cron configuration is verified, while its first scheduled production execution has not yet been observed. The same handler has passed local execution and prior isolated preview execution; this is not a claim of a production cron run. Anonymous browser quotas remain bypassable by a new identity and are bounded by the global budget. No account/payments or live market research was added. Search impact is unmeasured. The vinext beta compatibility tradeoff remains documented in architecture/review.
 

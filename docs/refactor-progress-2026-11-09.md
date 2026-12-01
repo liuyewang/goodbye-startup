@@ -1,5 +1,15 @@
 # 全项目重构进度
 
+## 2026-12-01 Goodbye 文件整理
+
+- 范围为全局批次第 1 项。以本项目记录和产品入口为准，检查受跟踪文件、可重建残留和历史归档。Git 分支整理、产品优化、用户场景及宣传片等待总控续派。
+- 起点为主检出 `main@0b52edc`。本地仅这一工作树，起点无已跟踪改动及未跟踪文件，GitHub 主线为同一提交，Actions 关闭。12 月 1 日 GSC 的已有回执为独立事项，受跟踪记录已提交。
+- 原执行状态摘要归并至本页。11 月重构的实施顺序、验收和发布分别见[七项实施计划](superpowers/plans/2026-11-09-full-project-refactor.md)、[独立复审](release-review-2026-11-09.md)和下方各阶段记录。原 MVP 计划已移至[历史归档](archive/2026-11-09/mvp-implementation-2026-08-05.md)，现行发布及恢复从[部署指南](deployment.md)进入。
+- 检查、诊断和整理。Git 跟踪文件由 189 份减为 188 份，旧 MVP 计划按原字节迁入归档，7 行执行摘要并入本记录。将历史发布报告中已失效的 Pages 回退操作替换为既有 Worker 回退和私有归档恢复入口。9 个 Finder 元数据（含 `public/.DS_Store` 及其已有构建副本）已移至 `~/.codex/backups/goodbye-files-20261201.d3aWYW5Z/`，共 61,476 字节，`receipt.json` 记录原相对路径及经复核的 SHA-256。
+- 验证与复审。用 Node 26.13.1 在临时副本先运行 `npm run setup:local` 和 `npm run db:migrate:local`。初次在未生成 mock 配置时运行检查会在类型推断里缺少 local/mock；按 README 的顺序准备后复验通过。整理前后 `npm run check` 均通过 9 个测试文件、87 个核心测试、类型、lint、格式、构建及密钥扫描。两次构建的 57 个客户端文件内容一致，只有两份框架 manifest 的目录使用各自的构建 ID。整理前 Finder 元数据被复制到本地构建，整理后产物中无该文件。两轮隔离 Wrangler mock 预览的 `node scripts/audit-pages.ts --check-asset-exclusions` 与 `TEST_SCHEDULED=1 node scripts/smoke-worker.mjs` 均通过，涵盖 15 个页面、5 项公开资源、Finder 路径 404、会话、六阶段、重放、配额、删除和定时清理。整理后 5 项定向 Chromium 场景通过，覆盖旧存档导出与恢复、替换失败、删档后导出和超时重放。
+- 保留 18 个测试及辅助文件、2 个迁移、旧存档兼容、公开导出和 OG 资源。现有本机 D1、凭据、生成类型、依赖、构建、验收截图及浏览器快照仍供现行流程或留证。独立素材库、仓外 GSC 回执与私有 Pages 恢复包留原位，恢复包重新通过 tar 目录完整读取。本次提交范围为文档，GitHub Actions 关闭，正式站无需重新发布，验证全部使用本地 mock。
+- 第 1 项验收完成后，等待总控在本会话续派。后续阶段尚未启动。
+
 ## 2026-11-29 SaaS 决策对照
 
 目标来自 11 月 29 日选词复核。面向手头有真实副业计划的美国工程师和产品经理，在 `/simulator` 对照先上线付费页与先补两周功能。搜索和订阅证据偏弱，先验证决策任务。
@@ -203,9 +213,9 @@
 - 用户明确要求不使用 GitHub 临时测试机器。仓库 Actions 已彻底关闭，工作流删除；本机验证/构建/发布规则已写入 README、AGENTS、CONTRIBUTING 和交接文档。清理提交 `7cec1a7` 推送后没有触发新任务。旧 Pages Git 构建也已全部关闭。
 - 本机 `npm run check` 的 41 项测试及全部检查通过；本机 Chromium/Firefox/WebKit/手机的 32 项回归通过。生产构建、配置守卫、密钥扫描和 dry-run 通过。
 - 正式 Worker 从 `main@7cec1a7` 由本机 Wrangler 上传并发布，版本 `86bdd727-9abe-4d3b-b1c9-7b64b373a053`。生产 D1 与预览隔离；未新增 CI token、未升级套餐。
-- `goodbye.help` 已切换到新 Worker，临时生产 workers.dev 入口关闭；15 个公开页面及健康/会话/输入/Origin 检查通过。www/startup 跳转、wise 及其他 DNS 记录回读一致。旧 Pages 部署保留回退。
+- `goodbye.help` 已切换到新 Worker，临时生产 workers.dev 入口关闭；15 个公开页面及健康/会话/输入/Origin 检查通过。www/startup 跳转、wise 及其他 DNS 记录回读一致。切换时曾保留旧 Pages 部署，后续已退役。
 - 额外 6/6 次真实模型验收全部成功，完成模拟 Day 0→180，中英文正常；测试存档删除后资格仍已使用。D1 日账本为 6，未自动重试；不再增加本轮模型调用。
-- 生产每日清理 cron 已配置回读，尚未等到首次生产定时执行；不能把预览/本地执行当作生产证据。其余限制与回退步骤见 `docs/production-release-2026-11-09.md`。对抗复审：**存活**，已完成本轮授权工作。
+- 生产每日清理 cron 已配置回读，尚未等到首次生产定时执行；不能把预览/本地执行当作生产证据。其余限制见[历史发布记录](production-release-2026-11-09.md)，当前回退流程见[部署指南](deployment.md#rollback-and-recovery)。对抗复审：**存活**，已完成本轮授权工作。
 
 ## 2026-11-14：规则精简与经验入口维护（仅文档）
 
