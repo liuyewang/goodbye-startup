@@ -1,4 +1,5 @@
 "use client";
+import { useId, type RefObject } from "react";
 import { useI18n } from "../../i18n";
 import type { SimulationState } from "../../domain/simulation/schema";
 import { createSimulation } from "../../domain/simulation/engine";
@@ -8,9 +9,12 @@ import { simulationFormat } from "./format";
 /** Renders only server-calculated metrics, never totals asserted by the model. */
 export default function Dashboard({
   state,
+  headingRef,
 }: {
   state: SimulationState;
+  headingRef: RefObject<HTMLHeadingElement | null>;
 }): React.JSX.Element {
+  const dayId = useId();
   const { language } = useI18n();
   const c = simulatorCopy[language];
   const { money } = simulationFormat[language];
@@ -33,8 +37,16 @@ export default function Dashboard({
       className="rounded-2xl border border-primary-200 bg-primary-50 p-5"
     >
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-semibold text-dark-800">{r.settled}</h2>
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          aria-describedby={dayId}
+          className="scroll-mt-24 rounded-sm font-semibold text-dark-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-600"
+        >
+          {r.settled}
+        </h2>
         <span
+          id={dayId}
           data-testid="sim-day"
           className="rounded-full bg-white px-4 py-1 text-sm font-semibold text-primary-700"
         >

@@ -108,6 +108,20 @@ export default function Simulator({
     useState<ReplacementRequest | null>(null);
   const setupIdeaRef = useRef<HTMLTextAreaElement>(null);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const resultHeadingRef = useRef<HTMLHeadingElement>(null);
+  const revealResultFrom = useRef<Element | null>(null);
+
+  useEffect(() => {
+    const submittedFrom = revealResultFrom.current;
+    if (!submittedFrom) return;
+    revealResultFrom.current = null;
+    const focused = document.activeElement;
+    if (focused !== submittedFrom && focused !== document.body) return;
+    const heading = resultHeadingRef.current;
+    if (!heading?.getClientRects().length) return;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [run]);
   function storeDraft(runId: string, text: string): void {
     draftRef.current = { runId, text };
     setDecision(text);
@@ -260,6 +274,7 @@ export default function Simulator({
     text: string,
     prior: Transcript | null = record,
     retry?: NonNullable<Transcript["pending"]>,
+    submittedFrom = document.activeElement ?? document.body,
   ): Promise<void> {
     if (busy || (prior?.runId === target.id && prior.pending && !retry)) return;
     if (
@@ -335,6 +350,7 @@ export default function Simulator({
         (!result.replayed && result.run.state.version !== version)
       )
         throw new ApiError("NETWORK");
+      revealResultFrom.current = submittedFrom;
       setRun(result.run);
       persist(
         {
@@ -429,6 +445,7 @@ export default function Simulator({
         replaceRunId: replacement.runId,
         creationRequestId: replacement.requestId,
       });
+    const submittedFrom = document.activeElement ?? document.body;
     setBusy(true);
     let created: Run;
     try {
@@ -470,7 +487,7 @@ export default function Simulator({
       pending: null,
     };
     // Pass the created run directly; React's next render has not happened yet.
-    await submit(created, c.startDecision, initial);
+    await submit(created, c.startDecision, initial, undefined, submittedFrom);
   }
   async function remove(): Promise<void> {
     if (!run || loading || busy || run.id !== deleteTarget) return;
@@ -714,7 +731,7 @@ export default function Simulator({
           )}
           {run && (
             <div className="space-y-6">
-              <Dashboard state={run.state} />
+              <Dashboard state={run.state} headingRef={resultHeadingRef} />
               {missing && (
                 <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
                   {c.missing}

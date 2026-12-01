@@ -27,6 +27,11 @@ test("complete simulation, recovery, export and used quota", async ({
       exact: true,
     }),
   ).toBeVisible();
+  const resultHeading = page.getByRole("heading", {
+    name: "Settled result · authoritative",
+    exact: true,
+  });
+  await expect(resultHeading).not.toBeFocused();
   for (const day of [5, 90, 120, 150, 180]) {
     await page
       .getByRole("button", {
@@ -35,6 +40,11 @@ test("complete simulation, recovery, export and used quota", async ({
       })
       .click();
     await expect(page.getByTestId("sim-day")).toHaveText("Day " + day);
+    if (day === 5) {
+      await expect(resultHeading).toBeFocused();
+      await expect(resultHeading).toBeInViewport();
+      await expect(page.getByTestId("sim-day")).toBeInViewport();
+    }
   }
   await expect(
     page.getByRole("heading", { name: "Simulation complete", exact: true }),
@@ -58,6 +68,41 @@ test("complete simulation, recovery, export and used quota", async ({
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+});
+test("starting a simulation leaves focus in the language control if the player moved there", async ({
+  page,
+}) => {
+  const releaseCreation = Promise.withResolvers<void>();
+  await page.route("**/api/simulations", async (route) => {
+    await releaseCreation.promise;
+    await route.continue();
+  });
+  await page.goto("/simulator");
+  await page
+    .getByLabel("Your startup idea")
+    .fill("A bookshop inventory pilot.");
+  const language = page.getByLabel("Language");
+  try {
+    const creation = page.waitForRequest(
+      (request) =>
+        request.method() === "POST" &&
+        new URL(request.url()).pathname === "/api/simulations",
+    );
+    await page
+      .getByRole("button", { name: "Begin simulation", exact: true })
+      .click();
+    await creation;
+    await language.focus();
+  } finally {
+    releaseCreation.resolve();
+  }
+  await expect(
+    page.getByRole("button", {
+      name: "Interview potential customers",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(language).toBeFocused();
 });
 test("language switch preserves setup, corrupted storage is recoverable, IME does not submit", async ({
   page,
