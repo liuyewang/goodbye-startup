@@ -10,6 +10,13 @@ This file defines project-specific constraints and release authorization. The us
 
 Actual stack: strict TypeScript, React 19, Next 16 compatible App Router through vinext, Vite, Tailwind 3.4, Cloudflare Workers/D1 and DeepSeek. The formal site now runs the production Worker; legacy Pages online deployments are retired, with a verified private artifact retained for controlled recovery. See `docs/configuration-cleanup-2026-11-09.md`; do not restore the unrestricted old API. No UI component, animation, form, state-management or i18n library may be added without explicit approval. No ORM, agent framework or new service without a concrete need.
 
+## Project evolution
+
+- During this project's active work or an existing authorized scheduled check, apply the shared evolution workflow at handoff, on a new requirement or user correction, after changes to implementation, configuration, dependencies or data, and after a fix, test or release readback. Compare current evidence with the relevant project contract and prior result. Diagnose the difference, make the smallest authorized adjustment, verify it against the same scenario and review the outcome. If no material change is supported, record that finding and why.
+- Keep the outcome in the [project checkpoint](docs/refactor-progress-2026-11-09.md) or the linked [search checkpoint](docs/search-evidence-2026-11-09.md) for a GSC run. Record the trigger, baseline and result, verification evidence, remaining gaps, next step and recovery point. Promote reproducible findings to the existing [lessons](docs/release-review-2026-11-09.md#reusable-lessons-by-area), a script or a regression test with source, scope and a recheck condition. Revise superseded guidance in place.
+- For simulator changes, use the same local mock scenario before and after and separate UI regressions from authoritative settlement, entitlement or persistence defects. For GSC, compare aligned windows and URL populations. Preserve unknowns and require reproducible evidence before changing content or code.
+- The existing Codex GSC heartbeat is scoped to search evidence. When it needs browser verification, follow the current Ego Lite Agent Space rule and existing coordination boundaries. The Worker retention cron is scoped to D1 cleanup. Run checks on demand through the project commands and apply existing release and recovery gates to any authorized application changes. Broader background execution, paid or real-model tests, message sending, and new data access require their own authorization.
+
 ## Trust boundaries
 
 - Pure model in `src/domain/simulation`, provider in `src/server/ai`, D1 in `src/server/storage`, thin REST routes in `app/api`.
