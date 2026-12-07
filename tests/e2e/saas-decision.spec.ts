@@ -74,3 +74,24 @@ test("compares two paths for a side project and reruns locally with edited assum
   ).toBeLessThanOrEqual(320);
   expect(writes).toEqual([]);
 });
+
+test("the home example links directly to the local decision worksheet", async ({
+  page,
+}) => {
+  const calls: string[] = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (pathname.startsWith("/api/")) calls.push(pathname);
+  });
+  await page.goto("/");
+  await expect(
+    page.getByRole("link", { name: "My SaaS decision", exact: true }),
+  ).toHaveAttribute("href", "/simulator#saas-decision");
+  await page.evaluate(() => localStorage.setItem("gs_language", "zh"));
+  await page.reload();
+  const entry = page.getByRole("link", { name: "我的 SaaS 决策", exact: true });
+  await expect(entry).toHaveAttribute("href", "/simulator#saas-decision");
+  await entry.click();
+  await expect(page.getByLabel("每周可投入小时")).toBeVisible();
+  expect(calls).toEqual([]);
+});

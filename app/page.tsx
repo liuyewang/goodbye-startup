@@ -2,6 +2,7 @@
 
 import { useI18n } from "@/src/i18n";
 import Link from "next/link";
+import { decisionCopy } from "@/src/features/simulator/decisionCopy";
 import { reviewCopy } from "@/src/features/simulator/reviewCopy";
 import LifeTeaser from "@/src/features/life/LifeTeaser";
 import FreeSimulationCard from "@/src/content/FreeSimulationCard";
@@ -75,6 +76,12 @@ export default function Home() {
               <p className="mt-2 text-xs leading-relaxed text-dark-500">
                 {reviewCopy[language].exampleNote}
               </p>
+              <Link
+                href="/simulator#saas-decision"
+                className="mt-2 inline-flex min-h-11 items-center font-medium text-primary-700 underline underline-offset-4"
+              >
+                {decisionCopy[language].label}
+              </Link>
             </aside>
           </div>
 
