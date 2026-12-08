@@ -1,6 +1,6 @@
 const en = {
-  label: "My SaaS decision",
-  title: "What should I do for my SaaS this week?",
+  label: "My project decision",
+  title: "What should I do for my project this week?",
   description:
     "Compare putting a price in front of potential customers now with spending two weeks on features first.",
   hours: "Hours per week",
@@ -13,7 +13,7 @@ const en = {
   costsHint: "Use $0 for work you can do with tools you already have.",
   submit: "Compare paths",
   privacy:
-    "These inputs stay in this tab. The full startup simulation has one free run per device-local day.",
+    "The latest plan and recorded outcome stay in this browser. Clearing site data removes them. The worksheet does not use your free simulation allowance.",
   result: "Decision comparison",
   metric: "Compare",
   launch: "Launch a paid page first",
@@ -45,11 +45,59 @@ const en = {
     `Allow ${hours} hours for features and ${launch} hours for the same offer and outreach.`,
   note: "Check at the end of the first week you share the offer. Use replies or paid-pilot commitments as evidence. Costs are your estimates and exclude unpaid time.",
   edit: "Edit assumptions",
+  kind: "Project type",
+  tool: "Online tool",
+  content: "Content project",
+  contentDescription:
+    "Compare offering a paid pilot now with publishing free samples for two weeks first.",
+  contentLaunch: "Offer a paid pilot first",
+  contentBuild: "Publish free samples first",
+  contentLaunchCost: "Paid offer and promotion cost (USD)",
+  contentBuildCost: "Extra cost of producing two weeks of samples (USD)",
+  contentLaunchHours: (hours: number) =>
+    `Allow ${hours} hours to publish the offer and reach readers, viewers, or listeners.`,
+  contentBuildHours: (hours: number, launch: number) =>
+    `Allow ${hours} hours for free samples and ${launch} hours for the paid offer and promotion.`,
+  contentInvite: (count: number) =>
+    `Show ${count} ${count === 1 ? "person" : "people"} a sample and the price for the paid pilot.`,
+  contentBuildAction:
+    "Publish one free sample and ask readers, viewers, or listeners what they want next.",
+  contentNote:
+    "Count paid commitments from people who saw the offer. Use free sample engagement to refine the offer, and track it separately from willingness to pay.",
+  choosePath: "Path to test",
+  target: "Paid commitments target",
+  targetHint: "Set the target based on how many people you expect to reach.",
+  save: "Save plan on this browser",
+  replace: "Replace saved plan",
+  saved: "Saved plan",
+  reviewOn: (date: string) => `Check your progress on or around ${date}.`,
+  outcomeContext: (kind: string, date: string) => `${kind} · Recorded ${date}`,
+  goal: (target: number) => `Paid commitments target: ${target}.`,
+  record: "Record outcome",
+  reached: "People who saw the offer",
+  paid: "Actual paid commitments",
+  outcome: "Latest recorded outcome",
+  outcomeLine: (paid: number, reached: number, target: number) =>
+    `${paid} paid ${paid === 1 ? "commitment" : "commitments"} from ${reached} people reached. Target: ${target}.`,
+  noExposure:
+    "The offer reached no one. Try reaching people before drawing a conclusion about demand.",
+  below: "Below target.",
+  met: "Target reached.",
+  compareAgain:
+    "Use this outcome to update the assumptions below and compare your next step.",
+  badOutcome:
+    "Paid commitments cannot exceed the number of people who saw the offer.",
+  storageUnavailable:
+    "This browser could not read or save the plan. You can still compare paths.",
+  changedInTab:
+    "The saved plan changed in another tab. Reload before saving again.",
+  planSaved: "Plan saved on this browser.",
+  outcomeSaved: "Outcome saved on this browser.",
 };
 
 const zh: typeof en = {
-  label: "我的 SaaS 决策",
-  title: "我的 SaaS 这周该先做什么？",
+  label: "我的项目决策",
+  title: "我的项目这周该先做什么？",
   description: "比较本周把报价放到潜在客户面前，和先花两周补功能再上线。",
   hours: "每周可投入小时",
   budget: "试验预算（美元）",
@@ -61,7 +109,7 @@ const zh: typeof en = {
   costsHint: "已有工具足够使用时，可填 0 美元。",
   submit: "比较两条路线",
   privacy:
-    "输入只留在当前标签页。完整创业模拟仍按设备当地日期每天可免费进行一次。",
+    "最近计划和实际结果只保存在此浏览器，清理站点数据会移除记录。此对照不占用免费模拟额度。",
   result: "决策对照",
   metric: "对照项",
   launch: "先上线付费页",
@@ -88,6 +136,47 @@ const zh: typeof en = {
     `补功能用 ${hours} 小时，发布相同报价和邀约用 ${launch} 小时。`,
   note: "在向潜在客户发出报价的那一周结束时做首次检查，记录回复或付费试用承诺。支出使用你的估算，不含自己投入的时间。",
   edit: "修改假设",
+  kind: "项目类型",
+  tool: "线上工具",
+  content: "内容项目",
+  contentDescription:
+    "比较现在推出付费试刊、试课或会员方案，和先发两周免费样本再推出。",
+  contentLaunch: "先推出付费试行版",
+  contentBuild: "先发布免费样本",
+  contentLaunchCost: "付费方案和推广支出（美元）",
+  contentBuildCost: "制作两周样本的额外支出（美元）",
+  contentLaunchHours: (hours) =>
+    `预留 ${hours} 小时发布付费方案并触达读者、观众或听众。`,
+  contentBuildHours: (hours, launch) =>
+    `制作免费样本用 ${hours} 小时，发布付费方案和推广用 ${launch} 小时。`,
+  contentInvite: (count) => `把样本和付费试行版的报价给 ${count} 人看。`,
+  contentBuildAction: "先发一个免费样本，询问读者、观众或听众下一期想看什么。",
+  contentNote:
+    "记录看过报价的人中有几位承诺付费。免费样本的互动可用来修改方案，付费意愿单独记录。",
+  choosePath: "要验证的路线",
+  target: "付费承诺目标",
+  targetHint: "根据预计能触达的人数设定目标。",
+  save: "保存计划到此浏览器",
+  replace: "替换已保存的计划",
+  saved: "已保存的计划",
+  reviewOn: (date) => `建议在 ${date} 前后检查进展。`,
+  outcomeContext: (kind, date) => `${kind} · ${date}记录`,
+  goal: (target) => `付费承诺目标：${target}。`,
+  record: "记录实际结果",
+  reached: "看到报价的人数",
+  paid: "实际承诺付费的人数",
+  outcome: "上次记录的实际结果",
+  outcomeLine: (paid, reached, target) =>
+    `触达 ${reached} 人，${paid} 人承诺付费。目标为 ${target} 人。`,
+  noExposure: "还没有人看到报价。先触达目标用户，再判断需求。",
+  below: "未达到目标。",
+  met: "已达到目标。",
+  compareAgain: "参考这次结果，修改下方的假设，再比较下一步。",
+  badOutcome: "承诺付费的人数不能超过看到报价的人数。",
+  storageUnavailable: "此浏览器无法读取或保存计划。你仍可比较两条路线。",
+  changedInTab: "另一个标签页已修改计划。请刷新页面后再保存。",
+  planSaved: "计划已保存在此浏览器。",
+  outcomeSaved: "实际结果已保存在此浏览器。",
 };
 
 export const decisionCopy = { en, zh };

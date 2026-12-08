@@ -1,7 +1,7 @@
 # AI Startup Simulator
 
 Canonical: https://goodbye.help/
-Updated: 2026-11-20
+Updated: 2026-12-08
 
 AI-Powered Startup Simulator
 
@@ -134,6 +134,8 @@ No. Deletion, abandonment or expiry does not refund today’s used eligibility. 
 Are results reliable predictions?
 
 They are assumption-based educational scenarios, not market research or success predictions.
+
+My project decision
 
 Explore career, life, health and financial trade-offs in Dean Chen’s original Silicon Valley game. The original game is primarily in Chinese.
 

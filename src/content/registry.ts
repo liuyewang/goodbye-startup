@@ -1,3 +1,4 @@
+import { decisionCopy } from "../features/simulator/decisionCopy.ts";
 import { lifeCopy, LIFE_URL, LIFE_SOURCE } from "../features/life/copy.ts";
 import type { Metadata } from "next";
 import { articles } from "./articles.ts";
@@ -14,10 +15,10 @@ const page = (
   path: string,
   title: string,
   description: string,
-  updated = ["/", "/pricing", "/simulator", "/how-it-works"].includes(path)
-    ? "2026-11-20"
-    : path === "/privacy"
-      ? "2026-11-19"
+  updated = ["/", "/simulator", "/privacy"].includes(path)
+    ? "2026-12-08"
+    : ["/pricing", "/how-it-works"].includes(path)
+      ? "2026-11-20"
       : path === "/about"
         ? "2026-11-10"
         : "2026-11-09",
@@ -146,6 +147,7 @@ export function publicMarkdown(path: string): string {
           en.examples,
           en.pricing.free,
           en.faq,
+          decisionCopy.en.label,
           lifeCopy.en.description,
           lifeCopy.en.boundary,
         ]
@@ -172,6 +174,10 @@ export function publicMarkdown(path: string): string {
         ? [
             "Set your cash, monthly cost, team and commitment. AI proposes assumptions; code calculates outcomes. Stages: simulated Days 0, 5, 90, 120, 150, 180. All days are simulated; real use takes about 15 minutes.",
             "Simulation text is saved in your browser and sent to DeepSeek for inference. The server keeps anonymous numerical state for up to 30 days and quota metadata for up to 180 days. There is no live research or paid checkout.",
+            decisionCopy.en.title,
+            decisionCopy.en.description,
+            decisionCopy.en.contentDescription,
+            decisionCopy.en.privacy,
             lifeCopy.en.description,
             lifeCopy.en.boundary,
             lifeCopy.en.privacy,

@@ -1,11 +1,19 @@
 # Startup Simulator
 
 Canonical: https://goodbye.help/simulator
-Updated: 2026-11-20
+Updated: 2026-12-08
 
 Set your cash, monthly cost, team and commitment. AI proposes assumptions; code calculates outcomes. Stages: simulated Days 0, 5, 90, 120, 150, 180. All days are simulated; real use takes about 15 minutes.
 
 Simulation text is saved in your browser and sent to DeepSeek for inference. The server keeps anonymous numerical state for up to 30 days and quota metadata for up to 180 days. There is no live research or paid checkout.
+
+What should I do for my project this week?
+
+Compare putting a price in front of potential customers now with spending two weeks on features first.
+
+Compare offering a paid pilot now with publishing free samples for two weeks first.
+
+The latest plan and recorded outcome stay in this browser. Clearing site data removes them. The worksheet does not use your free simulation allowance.
 
 Explore career, life, health and financial trade-offs in Dean Chen’s original Silicon Valley game. The original game is primarily in Chinese.
 

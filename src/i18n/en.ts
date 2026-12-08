@@ -457,12 +457,17 @@ export const en = {
   },
   privacy: {
     title: "Privacy Policy",
-    lastUpdated: "Updated: November 22, 2026",
+    lastUpdated: "Updated: December 8, 2026",
     sections: [
       {
         title: "Text in your browser",
         content:
           "Your idea, decisions and AI replies are saved in browser local storage. Clearing site data, changing devices or disabling storage can lose text. Export JSON at any time; legacy records are export-only.",
+      },
+      {
+        title: "Project decision worksheet",
+        content:
+          "If you save a worksheet plan or record its outcome, its inputs, target and observed counts remain in this browser. The worksheet does not send them to our server or to an AI model. Clear this site's browser data to remove the saved worksheet.",
       },
       {
         title: "What is sent to AI",

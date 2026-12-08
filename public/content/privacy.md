@@ -1,15 +1,19 @@
 # Privacy
 
 Canonical: https://goodbye.help/privacy
-Updated: 2026-11-19
+Updated: 2026-12-08
 
 Privacy Policy
 
-Updated: November 22, 2026
+Updated: December 8, 2026
 
 Text in your browser
 
 Your idea, decisions and AI replies are saved in browser local storage. Clearing site data, changing devices or disabling storage can lose text. Export JSON at any time; legacy records are export-only.
+
+Project decision worksheet
+
+If you save a worksheet plan or record its outcome, its inputs, target and observed counts remain in this browser. The worksheet does not send them to our server or to an AI model. Clear this site's browser data to remove the saved worksheet.
 
 What is sent to AI
 
