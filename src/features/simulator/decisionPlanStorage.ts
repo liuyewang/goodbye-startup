@@ -83,8 +83,12 @@ const LegacyDecisionEnvelopeSchema = z.strictObject({
   observation: LegacyDecisionObservationSchema.nullable(),
 });
 const legacyProjectId = "existing";
+const DecisionProjectIdSchema = z.union([
+  z.literal(legacyProjectId),
+  z.uuid().toLowerCase(),
+]);
 const DecisionProjectSchema = z.strictObject({
-  id: z.union([z.literal(legacyProjectId), z.uuid().toLowerCase()]),
+  id: DecisionProjectIdSchema,
   name: z.string().trim().max(80),
   record: DecisionRecordSchema,
 });
@@ -98,6 +102,13 @@ const DecisionProjectsEnvelopeSchema = z.strictObject({
       "Project IDs must be unique",
     ),
 });
+const OutcomeHistoryEnvelopeSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  projects: z.record(
+    DecisionProjectIdSchema,
+    z.array(DecisionObservationSchema),
+  ),
+});
 
 export type ProjectKind = z.infer<typeof ProjectKindSchema>;
 export type DecisionPath = z.infer<typeof DecisionPathSchema>;
@@ -105,12 +116,18 @@ export type EvidenceMode = z.infer<typeof EvidenceModeSchema>;
 export type DecisionPlan = z.infer<typeof DecisionPlanSchema>;
 export type DecisionObservation = z.infer<typeof DecisionObservationSchema>;
 export type DecisionRecord = z.infer<typeof DecisionRecordSchema>;
-export type DecisionProject = z.infer<typeof DecisionProjectSchema>;
+type StoredDecisionProject = z.infer<typeof DecisionProjectSchema>;
+export type DecisionProject = StoredDecisionProject & {
+  outcomeHistory: DecisionObservation[];
+};
+type OutcomeHistory = z.infer<typeof OutcomeHistoryEnvelopeSchema>["projects"];
 
 const legacyDecisionPlanKey = "gs_decision_plan_v1";
 const decisionDatabaseName = "goodbye-decision-projects";
 const decisionStoreName = "worksheet";
 const decisionProjectsKey = "projects";
+// The previous application can still read and write the unchanged "projects" row.
+const outcomeHistoryKey = "outcomeHistory";
 
 function readLegacyDecisionRecord(storage: Storage): DecisionRecord | null {
   const raw = storage.getItem(legacyDecisionPlanKey);
@@ -164,7 +181,11 @@ function openDecisionDatabase(factory: IDBFactory): Promise<IDBDatabase> {
 async function withDecisionStore<Result>(
   factory: IDBFactory,
   mode: "readonly" | "readwrite",
-  operation: (value: unknown, store: IDBObjectStore) => Result,
+  operation: (
+    projects: unknown,
+    history: unknown,
+    store: IDBObjectStore,
+  ) => Result,
 ): Promise<Result> {
   const database = await openDecisionDatabase(factory);
   try {
@@ -178,11 +199,16 @@ async function withDecisionStore<Result>(
         reject(
           failure ?? transaction.error ?? new Error("Project storage aborted."),
         );
-      const request = store.get(decisionProjectsKey);
-      request.onsuccess = () => {
+      const projectsRequest = store.get(decisionProjectsKey);
+      const historyRequest = store.get(outcomeHistoryKey);
+      historyRequest.onsuccess = () => {
         try {
-          // Keep follow-up requests in this callback while the transaction is active.
-          result = operation(request.result, store);
+          // Requests finish in order. Keep any writes in the active transaction.
+          result = operation(
+            projectsRequest.result,
+            historyRequest.result,
+            store,
+          );
         } catch (error) {
           failure = error;
           transaction.abort();
@@ -197,34 +223,82 @@ async function withDecisionStore<Result>(
 function parseDecisionProjects(
   value: unknown,
   legacyStorage: Storage,
-): DecisionProject[] {
+): StoredDecisionProject[] {
   if (value !== undefined)
     return DecisionProjectsEnvelopeSchema.parse(value).projects;
   const record = readLegacyDecisionRecord(legacyStorage);
   return record ? [{ id: legacyProjectId, name: "", record }] : [];
 }
 
+function parseOutcomeHistory(value: unknown): OutcomeHistory {
+  if (value === undefined) return {};
+  return OutcomeHistoryEnvelopeSchema.parse(value).projects;
+}
+
+function withOutcomeHistory(
+  projects: StoredDecisionProject[],
+  history: OutcomeHistory,
+): DecisionProject[] {
+  return projects.map((project) => ({
+    ...project,
+    outcomeHistory: history[project.id] ?? [],
+  }));
+}
+
 export function readDecisionProjects(
   factory: IDBFactory,
   legacyStorage: Storage,
 ): Promise<DecisionProject[]> {
-  return withDecisionStore(factory, "readonly", (value) =>
-    parseDecisionProjects(value, legacyStorage),
+  return withDecisionStore(factory, "readonly", (value, history) =>
+    withOutcomeHistory(
+      parseDecisionProjects(value, legacyStorage),
+      parseOutcomeHistory(history),
+    ),
   );
 }
 
 export function saveDecisionProject(
   factory: IDBFactory,
   legacyStorage: Storage,
-  updated: DecisionProject,
-  previous: DecisionProject | undefined,
+  updated: StoredDecisionProject,
+  previous: StoredDecisionProject | undefined,
 ): Promise<DecisionProject[] | null> {
-  return withDecisionStore(factory, "readwrite", (value, store) => {
+  return withDecisionStore(factory, "readwrite", (value, archive, store) => {
     const projects = parseDecisionProjects(value, legacyStorage);
     const incoming = DecisionProjectSchema.parse(updated);
-    const expected = previous && DecisionProjectSchema.parse(previous);
+    const expected =
+      previous &&
+      DecisionProjectSchema.parse({
+        id: previous.id,
+        name: previous.name,
+        record: previous.record,
+      });
     const current = projects.find(({ id }) => id === incoming.id);
     if (JSON.stringify(current) !== JSON.stringify(expected)) return null;
+
+    const history = parseOutcomeHistory(archive);
+    const displaced = current?.record.observation;
+    const latest = incoming.record.observation;
+    if (
+      displaced &&
+      latest &&
+      latest.planSavedAt === incoming.record.plan.savedAt &&
+      latest.planSavedAt > displaced.planSavedAt
+    ) {
+      history[incoming.id] = [
+        displaced,
+        ...(history[incoming.id] ?? []).filter(
+          ({ planSavedAt }) => planSavedAt !== displaced.planSavedAt,
+        ),
+      ];
+      store.put(
+        OutcomeHistoryEnvelopeSchema.parse({
+          schemaVersion: 1,
+          projects: history,
+        }),
+        outcomeHistoryKey,
+      );
+    }
 
     const envelope = DecisionProjectsEnvelopeSchema.parse({
       schemaVersion: 2,
@@ -235,6 +309,6 @@ export function saveDecisionProject(
         : [...projects, incoming],
     });
     store.put(envelope, decisionProjectsKey);
-    return envelope.projects;
+    return withOutcomeHistory(envelope.projects, history);
   });
 }

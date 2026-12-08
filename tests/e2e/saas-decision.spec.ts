@@ -98,6 +98,31 @@ test("opens a legacy paid plan and changes to a free trial without losing the ob
     "Complete the sample and export the report",
   );
   await expect(previous).not.toContainText("Create a new report instead");
+
+  await stale.getByLabel("People invited to the pilot").fill("4");
+  await stale.getByLabel("People who completed the trial").fill("0");
+  await stale.getByRole("button", { name: "Record outcome" }).click();
+  await expect(previous).toContainText(
+    "0 of 4 invited people completed the trial. Target: 1.",
+  );
+  await stale.getByLabel("People who completed the trial").fill("2");
+  await stale.getByRole("button", { name: "Record outcome" }).click();
+  await expect(previous).toContainText(
+    "2 of 4 invited people completed the trial. Target: 1.",
+  );
+  await stale.reload();
+
+  const earlier = stale.getByText("Earlier outcomes (2)", { exact: true });
+  await earlier.focus();
+  await earlier.press("Enter");
+  const history = stale.locator("details").filter({ has: earlier });
+  await expect(history.getByRole("listitem")).toHaveCount(2);
+  await expect(history.getByRole("listitem").first()).toContainText(
+    "Complete the sample and export the report",
+  );
+  await expect(history.getByRole("listitem").last()).toContainText(
+    "1 paid commitment from 8 people reached. Target: 2.",
+  );
 });
 
 test("keeps same-type projects and their observations separate across visits", async ({

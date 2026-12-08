@@ -13,7 +13,7 @@ const en = {
   costsHint: "Use $0 for work you can do with tools you already have.",
   submit: "Compare paths",
   privacy:
-    "This browser keeps the latest saved plan and outcome for each project. Switching projects loads its saved inputs. Clearing site data removes these records.",
+    "This browser keeps the current plan and recorded outcomes for each project. Switching projects loads its saved inputs. Clearing site data removes these records.",
   result: "Decision comparison",
   metric: "Compare",
   launch: "Launch a paid page first",
@@ -77,6 +77,8 @@ const en = {
   reached: "People who saw the offer",
   paid: "Actual paid commitments",
   outcome: "Latest recorded outcome",
+  earlierOutcomes: (count: number) =>
+    `Earlier ${count === 1 ? "outcome" : "outcomes"} (${count})`,
   outcomeLine: (paid: number, reached: number, target: number) =>
     `${paid} paid ${paid === 1 ? "commitment" : "commitments"} from ${reached} people reached. Target: ${target}.`,
   noExposure:
@@ -122,7 +124,7 @@ const zh: typeof en = {
   costsHint: "已有工具足够使用时，可填 0 美元。",
   submit: "比较两条路线",
   privacy:
-    "每个项目最近保存的计划和实际结果只留在此浏览器。切换项目会加载已保存的输入，清理站点数据会移除这些记录。",
+    "每个项目的当前计划和已记录的结果只留在此浏览器。切换项目会加载已保存的输入，清理站点数据会移除这些记录。",
   result: "决策对照",
   metric: "对照项",
   launch: "先上线付费页",
@@ -179,6 +181,7 @@ const zh: typeof en = {
   reached: "看到报价的人数",
   paid: "实际承诺付费的人数",
   outcome: "上次记录的实际结果",
+  earlierOutcomes: (count) => `更早的结果（${count}）`,
   outcomeLine: (paid, reached, target) =>
     `触达 ${reached} 人，${paid} 人承诺付费。目标为 ${target} 人。`,
   noExposure: "还没有人看到报价。先触达目标用户，再判断需求。",

@@ -364,6 +364,7 @@ export default function SaasDecision(): React.JSX.Element {
           key={projectId}
           headingRef={savedHeading}
           record={record}
+          outcomeHistory={project?.outcomeHistory ?? []}
           saving={saving}
           save={(observation) => {
             void persist({ ...record, observation }, "outcomeSaved");

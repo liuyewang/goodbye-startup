@@ -15,7 +15,7 @@ Compare offering a paid pilot now with publishing free samples for two weeks fir
 
 Compare inviting people to a free pilot now with spending two weeks preparing for the same pilot.
 
-This browser keeps the latest saved plan and outcome for each project. Switching projects loads its saved inputs. Clearing site data removes these records.
+This browser keeps the current plan and recorded outcomes for each project. Switching projects loads its saved inputs. Clearing site data removes these records.
 
 Site cash stress test
 

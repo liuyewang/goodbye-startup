@@ -16,11 +16,13 @@ import type {
 export default function DecisionFollowUp({
   headingRef,
   record,
+  outcomeHistory,
   saving,
   save,
 }: {
   headingRef: Ref<HTMLHeadingElement>;
   record: DecisionRecord;
+  outcomeHistory: DecisionObservation[];
   saving: boolean;
   save: (observation: DecisionObservation) => void;
 }): React.JSX.Element {
@@ -31,7 +33,6 @@ export default function DecisionFollowUp({
       ? { ...decisionCopy[language], ...pilotDecisionCopy[language] }
       : decisionCopy[language];
   const c = copyFor(plan.evidenceMode);
-  const outcomeCopy = copyFor(observation?.evidenceMode ?? plan.evidenceMode);
   const [invalid, setInvalid] = useState(false);
   const checkOn = new Date(plan.savedAt);
   checkOn.setDate(checkOn.getDate() + (plan.path === "now" ? 7 : 21));
@@ -49,6 +50,35 @@ export default function DecisionFollowUp({
   }
   const currentOutcome =
     observation?.planSavedAt === plan.savedAt ? observation : null;
+
+  function outcomeDetails(outcome: DecisionObservation): React.JSX.Element {
+    const copy = copyFor(outcome.evidenceMode);
+    return (
+      <>
+        <p className="mt-1 text-sm text-dark-700">
+          {c.outcomeContext(
+            pathLabel(outcome.kind, outcome.path, outcome.evidenceMode),
+            formatDate.format(outcome.observedAt),
+          )}
+        </p>
+        <p className="mt-1 text-sm text-dark-700">
+          {copy.outcomeLine(outcome.completed, outcome.reached, outcome.target)}
+        </p>
+        {outcome.completionCriteria && (
+          <p className="mt-1 break-words text-sm text-dark-700">
+            {outcome.completionCriteria}
+          </p>
+        )}
+        <p className="text-sm text-dark-700">
+          {outcome.reached === 0
+            ? copy.noExposure
+            : outcome.completed < outcome.target
+              ? copy.below
+              : copy.met}
+        </p>
+      </>
+    );
+  }
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -104,37 +134,21 @@ export default function DecisionFollowUp({
           <h3 id="decision-outcome-title" className="text-sm font-semibold">
             {c.outcome}
           </h3>
-          <p className="mt-1 text-sm text-dark-700">
-            {c.outcomeContext(
-              pathLabel(
-                observation.kind,
-                observation.path,
-                observation.evidenceMode,
-              ),
-              formatDate.format(observation.observedAt),
-            )}
-          </p>
-          <p className="mt-1 text-sm text-dark-700">
-            {outcomeCopy.outcomeLine(
-              observation.completed,
-              observation.reached,
-              observation.target,
-            )}
-          </p>
-          {observation.completionCriteria && (
-            <p className="mt-1 break-words text-sm text-dark-700">
-              {observation.completionCriteria}
-            </p>
-          )}
-          <p className="text-sm text-dark-700">
-            {observation.reached === 0
-              ? outcomeCopy.noExposure
-              : observation.completed < observation.target
-                ? outcomeCopy.below
-                : outcomeCopy.met}
-          </p>
+          {outcomeDetails(observation)}
           <p className="mt-1 text-sm text-dark-700">{c.compareAgain}</p>
         </section>
+      )}
+      {outcomeHistory.length > 0 && (
+        <details className="border-y border-primary-200">
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">
+            {c.earlierOutcomes(outcomeHistory.length)}
+          </summary>
+          <ol className="list-decimal space-y-3 pb-3 ps-5 text-sm marker:text-dark-600">
+            {outcomeHistory.map((outcome) => (
+              <li key={outcome.planSavedAt}>{outcomeDetails(outcome)}</li>
+            ))}
+          </ol>
+        </details>
       )}
       <form
         key={plan.savedAt}
