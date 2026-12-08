@@ -509,6 +509,103 @@ test("saves progress before counts are known and carries it forward without reco
 
 test.describe("evidence check date", () => {
   test.use({ timezoneId: "UTC" });
+  test("does not count waiting for a first invitation against the pilot", async ({
+    page,
+  }) => {
+    const api: string[] = [];
+    page.on("request", (request) => {
+      const path = new URL(request.url()).pathname;
+      if (path.startsWith("/api/")) api.push(path);
+    });
+    await page.clock.setFixedTime(new Date("2026-12-08T12:00:00Z"));
+    await page.goto("/simulator#saas-decision");
+    await page.getByLabel("What do you want to test?").selectOption("pilot");
+    await page.getByLabel("Hours per week").fill("2");
+    await page.getByLabel("Experiment budget (USD)").fill("0");
+    await page.getByLabel("Cash runway (weeks)").fill("4");
+    await page.getByLabel("People you can reach").fill("0");
+    await page.getByRole("button", { name: "Compare paths" }).click();
+    await page.getByLabel("Completed trials target").fill("1");
+    await page
+      .getByRole("button", { name: "Save plan on this browser" })
+      .click();
+    await expect(page.getByRole("status")).toHaveText(
+      "Plan saved on this browser.",
+    );
+    await expect(
+      page.getByText("Review outreach on or around Dec 15, 2026.", {
+        exact: false,
+      }),
+    ).toBeVisible();
+
+    await page.clock.setFixedTime(new Date("2026-12-16T12:00:00Z"));
+    await page.getByLabel("People invited to the pilot").fill("1");
+    await page.getByLabel("People who completed the trial").fill("0");
+    const record = page.getByRole("button", { name: "Record outcome" });
+    await record.click();
+    await expect(page.getByRole("status")).toHaveText(
+      "Outcome saved on this browser.",
+    );
+    await expect(page.getByText("Below target.", { exact: true })).toHaveCount(
+      0,
+    );
+    await expect(
+      page.getByText("Trial timing is unconfirmed.", { exact: false }),
+    ).toBeVisible();
+
+    const startedOn = page.getByLabel("Date of first pilot invitation");
+    await startedOn.fill("2026-12-17");
+    await record.click();
+    await expect(page.getByRole("alert")).toHaveText(
+      "Use today or an earlier date.",
+    );
+    await startedOn.fill("2026-12-16");
+    await record.click();
+    await expect(
+      page.getByText(
+        "Still in progress. The planned evidence check is Dec 23, 2026.",
+      ),
+    ).toBeVisible();
+
+    await page.reload();
+    await expect(startedOn).toHaveValue("2026-12-16");
+    await expect(
+      page.getByText("Check pilot evidence on or around Dec 23, 2026.", {
+        exact: false,
+      }),
+    ).toBeVisible();
+    await page.clock.setFixedTime(new Date("2026-12-23T12:00:00Z"));
+    await expect(page.getByText("Below target.", { exact: true })).toHaveCount(
+      0,
+    );
+    await record.click();
+    await expect(
+      page.getByText("Below target.", { exact: true }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Compare paths" }).click();
+    await page.getByLabel("Path to test").selectOption("later");
+    await page.getByRole("button", { name: "Start next round" }).click();
+    await expect(startedOn).toHaveValue("");
+    await page.getByLabel("People invited to the pilot").fill("1");
+    await page.getByLabel("People who completed the trial").fill("1");
+    await startedOn.fill("2026-12-23");
+    await record.click();
+    await expect(
+      page.getByText("Target reached.", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Check pilot evidence on or around Dec 30, 2026.", {
+        exact: false,
+      }),
+    ).toBeVisible();
+    await page.getByText("Earlier outcome (1)", { exact: true }).click();
+    await expect(
+      page.getByText("Below target.", { exact: true }),
+    ).toBeVisible();
+    expect(api).toEqual([]);
+  });
+
   test("renames a saved project without creating another evidence round", async ({
     page,
   }) => {
@@ -523,8 +620,12 @@ test.describe("evidence check date", () => {
     const savedName = page
       .getByLabel("Saved projects")
       .locator("option:checked");
+    const outreachDate = page.getByText(
+      "Review outreach on or around Mar 3, 2026.",
+      { exact: false },
+    );
     const evidenceDate = page.getByText(
-      "Check your progress on or around Mar 3, 2026.",
+      "Check pilot evidence on or around Mar 3, 2026.",
       { exact: false },
     );
     await projectName.fill("Tools pilot");
@@ -539,9 +640,10 @@ test.describe("evidence check date", () => {
     await page
       .getByRole("button", { name: "Save plan on this browser" })
       .click();
-    await expect(evidenceDate).toBeVisible();
+    await expect(outreachDate).toBeVisible();
     await invited.fill("3");
     await completed.fill("1");
+    await page.getByLabel("Date of first pilot invitation").fill("2026-02-01");
     await record.click();
     await expect(page.getByRole("status")).toHaveText(
       "Outcome saved on this browser.",
@@ -574,10 +676,13 @@ test.describe("evidence check date", () => {
     await expect(savedName).toHaveText("Renamed tools pilot");
     await expect(projectName).toHaveValue("Unsaved draft name");
     await expect(
-      page.getByText("Check your progress on or around Mar 6, 2026.", {
+      page.getByText("Review outreach on or around Mar 6, 2026.", {
         exact: false,
       }),
     ).toBeVisible();
+    await expect(page.getByLabel("Date of first pilot invitation")).toHaveValue(
+      "",
+    );
     await expect(invited).toHaveValue("");
     await expect(completed).toHaveValue("");
     await expect(

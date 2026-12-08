@@ -47,6 +47,16 @@ const en = {
   noExposure:
     "Nobody was invited to the trial. Invite people in your target audience before judging completion.",
   badOutcome: "Completed trials cannot exceed the number of people invited.",
+  outreachReview: (date: string) => `Review outreach on or around ${date}.`,
+  actualReview: (date: string) => `Check pilot evidence on or around ${date}.`,
+  firstInvitation: "Date of first pilot invitation (optional)",
+  firstInvitationHint:
+    "Use the date you invited the first eligible person to try the task. Leave it blank if the date is unknown.",
+  invitationDateRequiredForVerdict:
+    "Trial timing is unconfirmed. Add the first invitation date to judge this result.",
+  dateNeedsInvitation:
+    "Enter an invitation date once someone has been invited.",
+  dateInFuture: "Use today or an earlier date.",
 };
 
 const zh: typeof en = {
@@ -87,6 +97,15 @@ const zh: typeof en = {
     `邀请了 ${reached} 人，${completed} 人完成试用。目标为 ${target} 人。`,
   noExposure: "还没有人收到试用邀请。先邀请符合目标画像的人，再判断完成情况。",
   badOutcome: "完成试用的人数不能超过受邀人数。",
+  outreachReview: (date) => `建议在 ${date} 前后检查邀约进展。`,
+  actualReview: (date) => `建议在 ${date} 前后检查试用结果。`,
+  firstInvitation: "首次发出试用邀请的日期（选填）",
+  firstInvitationHint:
+    "填写首次向符合条件的人发出试用邀请的日期。日期未知时留空。",
+  invitationDateRequiredForVerdict:
+    "试用起算日尚未确认。填写首次邀请日期后再判断这次结果。",
+  dateNeedsInvitation: "实际发出邀请后再填写首次邀请日期。",
+  dateInFuture: "请选择今天或更早的日期。",
 };
 
 export const pilotDecisionCopy = { en, zh };

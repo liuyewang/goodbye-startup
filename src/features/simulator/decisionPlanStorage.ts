@@ -145,6 +145,31 @@ const ProgressNotesEnvelopeSchema = z.strictObject({
     z.record(PlanTimestampKeySchema, DecisionProgressNoteSchema),
   ),
 });
+const CalendarDaySchema = z.iso
+  .date()
+  .refine((date) => date >= "1970-01-01" && date <= "9999-12-31");
+const PilotObservationTimingSchema = z
+  .strictObject({
+    startedOn: CalendarDaySchema.nullable(),
+    observedOn: CalendarDaySchema,
+  })
+  .refine(
+    ({ startedOn, observedOn }) => !startedOn || startedOn <= observedOn,
+    {
+      path: ["startedOn"],
+    },
+  );
+const StoredPilotTimingSchema = z.strictObject({
+  timing: PilotObservationTimingSchema,
+  recordedAt: timestamp,
+});
+const PilotTimingEnvelopeSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  projects: z.record(
+    DecisionProjectIdSchema,
+    z.record(PlanTimestampKeySchema, StoredPilotTimingSchema),
+  ),
+});
 
 export type ProjectKind = z.infer<typeof ProjectKindSchema>;
 export type DecisionPath = z.infer<typeof DecisionPathSchema>;
@@ -153,6 +178,9 @@ export type DecisionPlan = z.infer<typeof DecisionPlanSchema>;
 export type DecisionObservation = z.infer<typeof DecisionObservationSchema>;
 export type DecisionRecord = z.infer<typeof DecisionRecordSchema>;
 export type DecisionProgressNote = z.infer<typeof DecisionProgressNoteSchema>;
+export type PilotObservationTiming = z.infer<
+  typeof PilotObservationTimingSchema
+>;
 type StoredDecisionProject = z.infer<typeof DecisionProjectSchema>;
 export type DecisionProject = StoredDecisionProject & {
   outcomeHistory: DecisionObservation[];
@@ -160,11 +188,17 @@ export type DecisionProject = StoredDecisionProject & {
   progressNotesByPlan: Readonly<
     Record<number, DecisionProgressNote | undefined>
   >;
+  pilotTimingByPlan: Readonly<
+    Record<number, PilotObservationTiming | undefined>
+  >;
 };
 type OutcomeHistory = z.infer<typeof OutcomeHistoryEnvelopeSchema>["projects"];
 type ReviewDaysByProject = z.infer<typeof ReviewDaysEnvelopeSchema>["projects"];
 type ProgressNotesByProject = z.infer<
   typeof ProgressNotesEnvelopeSchema
+>["projects"];
+type PilotTimingByProject = z.infer<
+  typeof PilotTimingEnvelopeSchema
 >["projects"];
 
 const legacyDecisionPlanKey = "gs_decision_plan_v1";
@@ -175,6 +209,7 @@ const decisionProjectsKey = "projects";
 const outcomeHistoryKey = "outcomeHistory";
 const reviewDaysKey = "reviewDays";
 const progressNotesKey = "progressNotes";
+const pilotTimingKey = "pilotObservationTiming";
 
 function readLegacyDecisionRecord(storage: Storage): DecisionRecord | null {
   const raw = storage.getItem(legacyDecisionPlanKey);
@@ -230,6 +265,7 @@ type DecisionStoreRows = {
   history: unknown;
   days: unknown;
   notes: unknown;
+  pilotTiming: unknown;
 };
 
 async function withDecisionStore<Result>(
@@ -253,7 +289,8 @@ async function withDecisionStore<Result>(
       const historyRequest = store.get(outcomeHistoryKey);
       const reviewDaysRequest = store.get(reviewDaysKey);
       const progressNotesRequest = store.get(progressNotesKey);
-      progressNotesRequest.onsuccess = () => {
+      const pilotTimingRequest = store.get(pilotTimingKey);
+      pilotTimingRequest.onsuccess = () => {
         try {
           // Requests finish in order. Keep any writes in the active transaction.
           result = operation(
@@ -262,6 +299,7 @@ async function withDecisionStore<Result>(
               history: historyRequest.result,
               days: reviewDaysRequest.result,
               notes: progressNotesRequest.result,
+              pilotTiming: pilotTimingRequest.result,
             },
             store,
           );
@@ -301,18 +339,46 @@ function parseProgressNotes(value: unknown): ProgressNotesByProject {
   return ProgressNotesEnvelopeSchema.parse(value).projects;
 }
 
+function parsePilotTiming(value: unknown): PilotTimingByProject {
+  if (value === undefined) return {};
+  return PilotTimingEnvelopeSchema.parse(value).projects;
+}
+
+function timingForObservation(
+  timings: PilotTimingByProject[string] | undefined,
+  observation: DecisionObservation | null,
+): PilotObservationTiming | undefined {
+  if (observation?.evidenceMode !== "pilot") return undefined;
+  const entry = timings?.[observation.planSavedAt];
+  // Older releases can replace counts while leaving this separate row intact.
+  return entry?.recordedAt === observation.observedAt
+    ? entry.timing
+    : undefined;
+}
+
 function withProjectDetails(
   projects: StoredDecisionProject[],
   history: OutcomeHistory,
   reviewDays: ReviewDaysByProject,
   progressNotes: ProgressNotesByProject,
+  pilotTiming: PilotTimingByProject,
 ): DecisionProject[] {
-  return projects.map((project) => ({
-    ...project,
-    outcomeHistory: history[project.id] ?? [],
-    reviewDaysByPlan: reviewDays[project.id] ?? {},
-    progressNotesByPlan: progressNotes[project.id] ?? {},
-  }));
+  return projects.map((project) => {
+    const outcomeHistory = history[project.id] ?? [];
+    const pilotTimingByPlan: Record<number, PilotObservationTiming> = {};
+    for (const observation of [...outcomeHistory, project.record.observation]) {
+      if (!observation) continue;
+      const timing = timingForObservation(pilotTiming[project.id], observation);
+      if (timing) pilotTimingByPlan[observation.planSavedAt] = timing;
+    }
+    return {
+      ...project,
+      outcomeHistory,
+      reviewDaysByPlan: reviewDays[project.id] ?? {},
+      progressNotesByPlan: progressNotes[project.id] ?? {},
+      pilotTimingByPlan,
+    };
+  });
 }
 
 export function readDecisionProjects(
@@ -322,12 +388,13 @@ export function readDecisionProjects(
   return withDecisionStore(
     factory,
     "readonly",
-    ({ catalog, history, days, notes }) =>
+    ({ catalog, history, days, notes, pilotTiming }) =>
       withProjectDetails(
         parseDecisionProjects(catalog, legacyStorage),
         parseOutcomeHistory(history),
         parseReviewDays(days),
         parseProgressNotes(notes),
+        parsePilotTiming(pilotTiming),
       ),
   );
 }
@@ -338,14 +405,20 @@ export function saveDecisionProject(
   updated: StoredDecisionProject,
   previous:
     | (StoredDecisionProject &
-        Partial<Pick<DecisionProject, "reviewDaysByPlan">>)
+        Partial<
+          Pick<DecisionProject, "reviewDaysByPlan" | "pilotTimingByPlan">
+        >)
     | undefined,
   reviewDays?: number,
+  pilotTiming?: PilotObservationTiming,
 ): Promise<DecisionProject[] | null> {
   return withDecisionStore(
     factory,
     "readwrite",
-    ({ catalog, history: archive, days, notes }, store) => {
+    (
+      { catalog, history: archive, days, notes, pilotTiming: timingRow },
+      store,
+    ) => {
       const projects = parseDecisionProjects(catalog, legacyStorage);
       const incoming = DecisionProjectSchema.parse(updated);
       const expected =
@@ -361,6 +434,32 @@ export function saveDecisionProject(
       const history = parseOutcomeHistory(archive);
       const daysByProject = parseReviewDays(days);
       const progressNotes = parseProgressNotes(notes);
+      const timings = parsePilotTiming(timingRow);
+      const displaced = current?.record.observation;
+      const { plan, observation: latest } = incoming.record;
+      let timingUpdate: z.infer<typeof StoredPilotTimingSchema> | undefined;
+      if (pilotTiming !== undefined) {
+        const timing = PilotObservationTimingSchema.parse(pilotTiming);
+        if (
+          current?.record.plan.savedAt !== plan.savedAt ||
+          plan.evidenceMode !== "pilot" ||
+          latest?.evidenceMode !== "pilot" ||
+          latest.planSavedAt !== plan.savedAt ||
+          (timing.startedOn !== null && latest.reached === 0)
+        ) {
+          throw new Error(
+            "Trial timing requires a matching current observation.",
+          );
+        }
+        const currentTiming = timingForObservation(
+          timings[incoming.id],
+          displaced?.planSavedAt === plan.savedAt ? displaced : null,
+        );
+        const expectedTiming = previous?.pilotTimingByPlan?.[plan.savedAt];
+        if (JSON.stringify(currentTiming) !== JSON.stringify(expectedTiming))
+          return null;
+        timingUpdate = { timing, recordedAt: latest.observedAt };
+      }
       if (reviewDays !== undefined) {
         const newDays = ReviewDaysSchema.parse(reviewDays);
         const savedAt = incoming.record.plan.savedAt;
@@ -385,8 +484,19 @@ export function saveDecisionProject(
         }
       }
 
-      const displaced = current?.record.observation;
-      const latest = incoming.record.observation;
+      if (timingUpdate) {
+        timings[incoming.id] = {
+          ...timings[incoming.id],
+          [plan.savedAt]: timingUpdate,
+        };
+        store.put(
+          PilotTimingEnvelopeSchema.parse({
+            schemaVersion: 1,
+            projects: timings,
+          }),
+          pilotTimingKey,
+        );
+      }
       if (
         displaced &&
         latest &&
@@ -422,6 +532,7 @@ export function saveDecisionProject(
         history,
         daysByProject,
         progressNotes,
+        timings,
       );
     },
   );
@@ -438,7 +549,7 @@ export function saveDecisionProgressNote(
   return withDecisionStore(
     factory,
     "readwrite",
-    ({ catalog, history, days, notes }, store) => {
+    ({ catalog, history, days, notes, pilotTiming }, store) => {
       const projects = parseDecisionProjects(catalog, legacyStorage);
       const id = DecisionProjectIdSchema.parse(projectId);
       const round = timestamp.parse(planSavedAt);
@@ -448,6 +559,7 @@ export function saveDecisionProgressNote(
       const outcomeHistory = parseOutcomeHistory(history);
       const reviewDays = parseReviewDays(days);
       const progressNotes = parseProgressNotes(notes);
+      const timings = parsePilotTiming(pilotTiming);
       const byPlan = progressNotes[id] ?? {};
       const oldNote = byPlan[round];
       const previous = expected && DecisionProgressNoteSchema.parse(expected);
@@ -487,6 +599,7 @@ export function saveDecisionProgressNote(
         outcomeHistory,
         reviewDays,
         progressNotes,
+        timings,
       );
     },
   );

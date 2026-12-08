@@ -21,6 +21,7 @@ import type {
   DecisionProject,
   DecisionRecord,
   EvidenceMode,
+  PilotObservationTiming,
   ProjectKind,
 } from "./decisionPlanStorage";
 import { simulationFormat } from "./format";
@@ -140,8 +141,15 @@ export default function SaasDecision(): React.JSX.Element {
   async function persist(
     next: DecisionRecord,
     success: SaveMessage,
-    name = project?.name ?? "",
-    planReviewDays?: number,
+    {
+      name = project?.name ?? "",
+      reviewDays,
+      pilotTiming,
+    }: {
+      name?: string;
+      reviewDays?: number;
+      pilotTiming?: PilotObservationTiming;
+    } = {},
   ): Promise<void> {
     if (saving) return;
     setSaving(true);
@@ -154,7 +162,8 @@ export default function SaasDecision(): React.JSX.Element {
         window.localStorage,
         updated,
         project,
-        planReviewDays,
+        reviewDays,
+        pilotTiming,
       );
       if (!saved) {
         setMessage("changedInTab");
@@ -231,8 +240,7 @@ export default function SaasDecision(): React.JSX.Element {
         observation: record?.observation ?? null,
       },
       "planSaved",
-      project?.name ?? projectName,
-      planReviewDays,
+      { name: project?.name ?? projectName, reviewDays: planReviewDays },
     );
   }
 
@@ -435,9 +443,12 @@ export default function SaasDecision(): React.JSX.Element {
           outcomeHistory={project?.outcomeHistory ?? []}
           reviewDaysByPlan={project?.reviewDaysByPlan ?? {}}
           progressNotesByPlan={project?.progressNotesByPlan ?? {}}
+          pilotTimingByPlan={project?.pilotTimingByPlan ?? {}}
           saving={saving}
-          save={(observation) => {
-            void persist({ ...record, observation }, "outcomeSaved");
+          save={(observation, pilotTiming) => {
+            void persist({ ...record, observation }, "outcomeSaved", {
+              pilotTiming,
+            });
           }}
           saveProgressNote={saveProgressNote}
         />
@@ -467,7 +478,9 @@ export default function SaasDecision(): React.JSX.Element {
               type="button"
               disabled={saving || projectName.trim() === project.name}
               onClick={() =>
-                void persist(project.record, "projectRenamed", projectName)
+                void persist(project.record, "projectRenamed", {
+                  name: projectName,
+                })
               }
               className="btn-secondary btn-md min-h-11"
             >

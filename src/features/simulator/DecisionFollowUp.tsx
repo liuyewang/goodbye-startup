@@ -7,13 +7,18 @@ import { decisionCopy } from "./decisionCopy";
 import DecisionProgressNotes from "./DecisionProgressNotes";
 import { decisionReviewDays } from "./decisionPlanStorage";
 import { pilotDecisionCopy } from "./pilotDecisionCopy";
-import { evidenceCheckDate } from "./decisionTiming";
+import {
+  evidenceCheckDate,
+  localCalendarDay,
+  pilotEvidenceCheckDate,
+} from "./decisionTiming";
 import type {
   DecisionObservation,
   DecisionPath,
   DecisionProgressNote,
   DecisionRecord,
   EvidenceMode,
+  PilotObservationTiming,
   ProjectKind,
 } from "./decisionPlanStorage";
 
@@ -23,6 +28,7 @@ export default function DecisionFollowUp({
   outcomeHistory,
   reviewDaysByPlan,
   progressNotesByPlan,
+  pilotTimingByPlan,
   saving,
   save,
   saveProgressNote,
@@ -34,8 +40,14 @@ export default function DecisionFollowUp({
   progressNotesByPlan: Readonly<
     Record<number, DecisionProgressNote | undefined>
   >;
+  pilotTimingByPlan: Readonly<
+    Record<number, PilotObservationTiming | undefined>
+  >;
   saving: boolean;
-  save: (observation: DecisionObservation) => void;
+  save: (
+    observation: DecisionObservation,
+    pilotTiming?: PilotObservationTiming,
+  ) => void;
   saveProgressNote: (
     value: string,
     expected: DecisionProgressNote | undefined,
@@ -43,19 +55,34 @@ export default function DecisionFollowUp({
 }): React.JSX.Element {
   const { language } = useI18n();
   const { plan, observation } = record;
+  const pilot = pilotDecisionCopy[language];
   const copyFor = (mode: EvidenceMode) =>
     mode === "pilot"
       ? { ...decisionCopy[language], ...pilotDecisionCopy[language] }
       : decisionCopy[language];
   const c = copyFor(plan.evidenceMode);
-  const [invalid, setInvalid] = useState(false);
-  const checkOn = evidenceCheckDate(
-    plan.savedAt,
-    plan.path,
-    reviewDaysByPlan[plan.savedAt] ?? decisionReviewDays.defaultValue,
-  );
+  const [error, setError] = useState<
+    "badOutcome" | "dateNeedsInvitation" | "dateInFuture" | null
+  >(null);
+  const reviewDays =
+    reviewDaysByPlan[plan.savedAt] ?? decisionReviewDays.defaultValue;
+  const checkOn = evidenceCheckDate(plan.savedAt, plan.path, reviewDays);
   const formatDate = new Intl.DateTimeFormat(language, { dateStyle: "medium" });
-  const date = formatDate.format(checkOn);
+  const formatCalendarDay = new Intl.DateTimeFormat(language, {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  });
+  const startedOn = pilotTimingByPlan[plan.savedAt]?.startedOn;
+  let checkText = c.reviewOn(formatDate.format(checkOn));
+  if (plan.evidenceMode === "pilot") {
+    checkText = startedOn
+      ? pilot.actualReview(
+          formatCalendarDay.format(
+            pilotEvidenceCheckDate(startedOn, reviewDays),
+          ),
+        )
+      : pilot.outreachReview(formatDate.format(checkOn));
+  }
   function pathLabel(
     kind: ProjectKind,
     path: DecisionPath,
@@ -72,23 +99,43 @@ export default function DecisionFollowUp({
   function outcomeDetails(outcome: DecisionObservation): React.JSX.Element {
     const copy = copyFor(outcome.evidenceMode);
     const reviewDays = reviewDaysByPlan[outcome.planSavedAt];
-    const checkDate =
-      reviewDays === undefined
-        ? null
-        : evidenceCheckDate(outcome.planSavedAt, outcome.path, reviewDays);
+    const timing = pilotTimingByPlan[outcome.planSavedAt];
+    const observedDate = timing
+      ? formatCalendarDay.format(new Date(timing.observedOn))
+      : formatDate.format(outcome.observedAt);
     let status = copy.met;
     if (outcome.reached === 0) status = copy.noExposure;
-    else if (outcome.completed < outcome.target)
-      status =
-        checkDate && outcome.observedAt < checkDate.getTime()
-          ? copy.inProgress(formatDate.format(checkDate))
-          : copy.below;
+    else if (outcome.completed < outcome.target) {
+      if (outcome.evidenceMode === "pilot") {
+        if (timing?.startedOn) {
+          const evidenceDate = pilotEvidenceCheckDate(
+            timing.startedOn,
+            reviewDays ?? decisionReviewDays.defaultValue,
+          );
+          status =
+            Date.parse(timing.observedOn) < evidenceDate.getTime()
+              ? copy.inProgress(formatCalendarDay.format(evidenceDate))
+              : copy.below;
+        } else {
+          status = pilot.invitationDateRequiredForVerdict;
+        }
+      } else {
+        const evidenceDate =
+          reviewDays === undefined
+            ? null
+            : evidenceCheckDate(outcome.planSavedAt, outcome.path, reviewDays);
+        status =
+          evidenceDate && outcome.observedAt < evidenceDate.getTime()
+            ? copy.inProgress(formatDate.format(evidenceDate))
+            : copy.below;
+      }
+    }
     return (
       <>
         <p className="mt-1 text-sm text-dark-700">
           {c.outcomeContext(
             pathLabel(outcome.kind, outcome.path, outcome.evidenceMode),
-            formatDate.format(outcome.observedAt),
+            observedDate,
           )}
         </p>
         <p className="mt-1 text-sm text-dark-700">
@@ -109,21 +156,46 @@ export default function DecisionFollowUp({
     const elements = event.currentTarget.elements;
     const reached = (elements.namedItem("reached") as HTMLInputElement)
       .valueAsNumber;
-    const completed = (elements.namedItem("completed") as HTMLInputElement)
-      .valueAsNumber;
-    setInvalid(completed > reached);
-    if (completed > reached) return;
-    save({
-      kind: plan.kind,
-      path: plan.path,
-      target: plan.target,
-      reached,
-      completed,
-      evidenceMode: plan.evidenceMode,
-      completionCriteria: plan.completionCriteria,
-      observedAt: Date.now(),
-      planSavedAt: plan.savedAt,
-    });
+    const completedInput = elements.namedItem("completed") as HTMLInputElement;
+    const completed = completedInput.valueAsNumber;
+    const dateControl = elements.namedItem("startedOn");
+    const dateInput =
+      dateControl instanceof HTMLInputElement ? dateControl : null;
+    const firstInvitation = dateInput?.value || null;
+    const observedAt = new Date();
+    const observedOn = localCalendarDay(observedAt);
+    if (completed > reached) {
+      setError("badOutcome");
+      completedInput.focus();
+      return;
+    }
+    if (firstInvitation && reached === 0) {
+      setError("dateNeedsInvitation");
+      dateInput?.focus();
+      return;
+    }
+    if (firstInvitation && firstInvitation > observedOn) {
+      setError("dateInFuture");
+      dateInput?.focus();
+      return;
+    }
+    setError(null);
+    save(
+      {
+        kind: plan.kind,
+        path: plan.path,
+        target: plan.target,
+        reached,
+        completed,
+        evidenceMode: plan.evidenceMode,
+        completionCriteria: plan.completionCriteria,
+        observedAt: observedAt.getTime(),
+        planSavedAt: plan.savedAt,
+      },
+      plan.evidenceMode === "pilot"
+        ? { startedOn: firstInvitation, observedOn }
+        : undefined,
+    );
   }
 
   return (
@@ -144,7 +216,7 @@ export default function DecisionFollowUp({
           {pathLabel(plan.kind, plan.path, plan.evidenceMode)}
         </p>
         <p className="text-sm text-dark-700">
-          {c.goal(plan.target)} {c.reviewOn(date)}
+          {c.goal(plan.target)} {checkText}
         </p>
         {plan.completionCriteria && (
           <dl className="mt-2 text-sm text-dark-700 break-words">
@@ -185,8 +257,41 @@ export default function DecisionFollowUp({
         key={plan.savedAt}
         onSubmit={submit}
         className="space-y-3"
-        onInput={() => setInvalid(false)}
+        onInput={() => setError(null)}
       >
+        {plan.evidenceMode === "pilot" && (
+          <div className="max-w-md">
+            <label
+              htmlFor="pilot-first-invitation"
+              className="text-sm font-medium"
+            >
+              {pilot.firstInvitation}
+            </label>
+            <input
+              id="pilot-first-invitation"
+              name="startedOn"
+              type="date"
+              min="1970-01-01"
+              max="9999-12-31"
+              defaultValue={startedOn ?? ""}
+              aria-invalid={
+                (error !== null && error !== "badOutcome") || undefined
+              }
+              aria-describedby={
+                error !== null && error !== "badOutcome"
+                  ? "pilot-invitation-hint decision-outcome-error"
+                  : "pilot-invitation-hint"
+              }
+              className="mt-1 block min-h-11 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
+            />
+            <p
+              id="pilot-invitation-hint"
+              className="mt-1 text-sm text-dark-700"
+            >
+              {pilot.firstInvitationHint}
+            </p>
+          </div>
+        )}
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm font-medium">
             {c.reached}
@@ -211,8 +316,10 @@ export default function DecisionFollowUp({
               inputMode="numeric"
               required
               defaultValue={currentOutcome?.completed}
-              aria-invalid={invalid || undefined}
-              aria-describedby={invalid ? "decision-outcome-error" : undefined}
+              aria-invalid={error === "badOutcome" || undefined}
+              aria-describedby={
+                error === "badOutcome" ? "decision-outcome-error" : undefined
+              }
               className="mt-1 block min-h-11 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
             />
           </label>
@@ -220,9 +327,9 @@ export default function DecisionFollowUp({
         <p
           id="decision-outcome-error"
           role="alert"
-          className={invalid ? "text-sm text-red-800" : "sr-only"}
+          className={error ? "text-sm text-red-800" : "sr-only"}
         >
-          {invalid && c.badOutcome}
+          {error === "badOutcome" ? c.badOutcome : error && pilot[error]}
         </p>
         <button
           type="submit"
