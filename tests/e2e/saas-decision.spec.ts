@@ -47,6 +47,8 @@ test("opens a legacy paid plan and changes to a free trial without losing the ob
     stale.getByRole("heading", { name: "Saved plan" }),
   ).toBeVisible();
   await page.getByLabel("Project name").fill("Legacy tool");
+  await page.getByRole("button", { name: "Save project name" }).click();
+  await expect(projects.locator("option:checked")).toHaveText("Legacy tool");
   await page.getByLabel("What do you want to test?").selectOption("pilot");
   await page
     .getByLabel("What counts as one completion?")
@@ -56,7 +58,7 @@ test("opens a legacy paid plan and changes to a free trial without losing the ob
     page.getByRole("columnheader", { name: "Run a free pilot now" }),
   ).toBeVisible();
   await page.getByLabel("Completed trials target").fill("1");
-  await page.getByRole("button", { name: "Replace saved plan" }).click();
+  await page.getByRole("button", { name: "Start next round" }).click();
   await expect(projects.locator("option:checked")).toHaveText("Legacy tool");
   await expect(outcome).toBeVisible();
   expect(
@@ -89,7 +91,7 @@ test("opens a legacy paid plan and changes to a free trial without losing the ob
     .getByLabel("What counts as one completion?")
     .fill("Create a new report instead");
   await stale.getByRole("button", { name: "Compare paths" }).click();
-  await stale.getByRole("button", { name: "Replace saved plan" }).click();
+  await stale.getByRole("button", { name: "Start next round" }).click();
   await expect(stale.getByText("Create a new report instead")).toBeVisible();
   const previous = stale.getByRole("region", {
     name: "Latest recorded outcome",
@@ -375,7 +377,7 @@ test("returns to a content decision with real evidence and compares the next pla
   await page.getByRole("button", { name: "Compare paths" }).click();
   await page.getByLabel("Path to test").selectOption("now");
   await page.getByLabel("Paid commitments target").fill("2");
-  await page.getByRole("button", { name: "Replace saved plan" }).click();
+  await page.getByRole("button", { name: "Start next round" }).click();
   await expect(page.getByRole("status")).toHaveText(
     "Plan saved on this browser.",
   );
@@ -406,6 +408,98 @@ test("returns to a content decision with real evidence and compares the next pla
 
 test.describe("evidence check date", () => {
   test.use({ timezoneId: "UTC" });
+  test("renames a saved project without creating another evidence round", async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date("2026-02-01T12:00:00Z"));
+    await page.goto("/simulator#saas-decision");
+    const projectName = page.getByLabel("Project name");
+    const compare = page.getByRole("button", { name: "Compare paths" });
+    const completed = page.getByLabel("People who completed the trial");
+    const invited = page.getByLabel("People invited to the pilot");
+    const record = page.getByRole("button", { name: "Record outcome" });
+    const history = page.getByText(/Earlier outcomes?/u);
+    const savedName = page
+      .getByLabel("Saved projects")
+      .locator("option:checked");
+    const evidenceDate = page.getByText(
+      "Check your progress on or around Mar 3, 2026.",
+      { exact: false },
+    );
+    await projectName.fill("Tools pilot");
+    await page.getByLabel("What do you want to test?").selectOption("pilot");
+    await page.getByLabel("Hours per week").fill("8");
+    await page.getByLabel("Experiment budget (USD)").fill("0");
+    await page.getByLabel("Cash runway (weeks)").fill("8");
+    await page.getByLabel("People you can reach").fill("3");
+    await page.getByLabel("Days from test start to evidence check").fill("30");
+    await compare.click();
+    await page.getByLabel("Completed trials target").fill("1");
+    await page
+      .getByRole("button", { name: "Save plan on this browser" })
+      .click();
+    await expect(evidenceDate).toBeVisible();
+    await invited.fill("3");
+    await completed.fill("1");
+    await record.click();
+    await expect(page.getByRole("status")).toHaveText(
+      "Outcome saved on this browser.",
+    );
+
+    await page.clock.setFixedTime(new Date("2026-02-04T12:00:00Z"));
+    await projectName.fill("Renamed tools pilot");
+    await projectName.press("Enter");
+    await expect(
+      page.getByRole("table", { name: "Decision comparison" }),
+    ).toBeVisible();
+    await expect(savedName).toHaveText("Tools pilot");
+    await page.getByRole("button", { name: "Save project name" }).click();
+    await expect(page.getByRole("status")).toHaveText(
+      "Project name saved on this browser.",
+    );
+    await page.reload();
+    await expect(savedName).toHaveText("Renamed tools pilot");
+    await expect(evidenceDate).toBeVisible();
+    await expect(invited).toHaveValue("3");
+    await expect(completed).toHaveValue("1");
+    await expect(history).toHaveCount(0);
+
+    await projectName.fill("Unsaved draft name");
+    await compare.click();
+    await page.getByRole("button", { name: "Start next round" }).click();
+    await expect(page.getByRole("status")).toHaveText(
+      "Plan saved on this browser.",
+    );
+    await expect(savedName).toHaveText("Renamed tools pilot");
+    await expect(projectName).toHaveValue("Unsaved draft name");
+    await expect(
+      page.getByText("Check your progress on or around Mar 6, 2026.", {
+        exact: false,
+      }),
+    ).toBeVisible();
+    await expect(invited).toHaveValue("");
+    await expect(completed).toHaveValue("");
+    await expect(
+      page.getByText("1 of 3 invited people completed the trial. Target: 1."),
+    ).toBeVisible();
+
+    await invited.fill("2");
+    await completed.fill("1");
+    await record.click();
+    await expect(page.getByRole("status")).toHaveText(
+      "Outcome saved on this browser.",
+    );
+    await page.reload();
+    await expect(history).toHaveText("Earlier outcome (1)");
+    await history.click();
+    await expect(
+      page.getByText("1 of 3 invited people completed the trial. Target: 1."),
+    ).toBeVisible();
+    await expect(
+      page.getByText("1 of 2 invited people completed the trial. Target: 1."),
+    ).toBeVisible();
+  });
+
   test("uses a 30-day evidence window and distinguishes interim counts from the verdict", async ({
     page,
   }) => {

@@ -72,7 +72,7 @@ const en = {
   target: "Paid commitments target",
   targetHint: "Set the target based on how many people you expect to reach.",
   save: "Save plan on this browser",
-  replace: "Replace saved plan",
+  startNextRound: "Start next round",
   saved: "Saved plan",
   reviewOn: (date: string) => `Check your progress on or around ${date}.`,
   outcomeContext: (kind: string, date: string) => `${kind} · Recorded ${date}`,
@@ -102,6 +102,7 @@ const en = {
   loadingProjects: "Loading saved projects…",
   savedProjects: "Saved projects",
   projectName: "Project name (optional)",
+  saveProjectName: "Save project name",
   namePlaceholder: "e.g. Image resizer",
   unnamedProject: (number: number) => `Project ${number}`,
   unsavedProject: "New unsaved project",
@@ -113,6 +114,7 @@ const en = {
   criteriaPlaceholder: "e.g. The participant finishes and downloads a report",
   criteriaSummary: "A trial is complete when",
   planSaved: "Plan saved on this browser.",
+  projectRenamed: "Project name saved on this browser.",
   outcomeSaved: "Outcome saved on this browser.",
 };
 
@@ -182,7 +184,7 @@ const zh: typeof en = {
   target: "付费承诺目标",
   targetHint: "根据预计能触达的人数设定目标。",
   save: "保存计划到此浏览器",
-  replace: "替换已保存的计划",
+  startNextRound: "开始下一轮",
   saved: "已保存的计划",
   reviewOn: (date) => `建议在 ${date} 前后检查进展。`,
   outcomeContext: (kind, date) => `${kind} · ${date}记录`,
@@ -205,6 +207,7 @@ const zh: typeof en = {
   loadingProjects: "正在加载已保存的项目…",
   savedProjects: "已保存的项目",
   projectName: "项目名称（选填）",
+  saveProjectName: "保存项目名称",
   namePlaceholder: "例如图片缩放工具",
   unnamedProject: (number) => `项目 ${number}`,
   unsavedProject: "未保存的新项目",
@@ -216,6 +219,7 @@ const zh: typeof en = {
   criteriaPlaceholder: "例如参与者自己完成流程并下载报告",
   criteriaSummary: "试用完成条件",
   planSaved: "计划已保存在此浏览器。",
+  projectRenamed: "项目名称已保存在此浏览器。",
   outcomeSaved: "实际结果已保存在此浏览器。",
 };
 

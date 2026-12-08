@@ -26,6 +26,7 @@ import { pilotDecisionCopy } from "./pilotDecisionCopy";
 
 type Draft = Partial<Record<DecisionField, string>>;
 type ComparisonInputs = DecisionInputs & { reviewDays: number };
+type SaveMessage = "planSaved" | "outcomeSaved" | "projectRenamed";
 const projectSelectionKey = "gs_decision_project_selection";
 
 function rememberProject(projectId: string): void {
@@ -69,7 +70,7 @@ export default function SaasDecision(): React.JSX.Element {
   const record = project?.record;
   const nameInput = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<
-    "storageUnavailable" | "changedInTab" | "planSaved" | "outcomeSaved" | null
+    "storageUnavailable" | "changedInTab" | SaveMessage | null
   >(null);
   const content = kind === "content";
   const form = useRef<HTMLFormElement>(null);
@@ -132,7 +133,7 @@ export default function SaasDecision(): React.JSX.Element {
 
   async function persist(
     next: DecisionRecord,
-    success: "planSaved" | "outcomeSaved",
+    success: SaveMessage,
     name = project?.name ?? "",
     planReviewDays?: number,
   ): Promise<void> {
@@ -155,7 +156,8 @@ export default function SaasDecision(): React.JSX.Element {
       }
       setProjects(saved);
       setProjectId(id);
-      if (success === "planSaved") setProjectName(updated.name);
+      if (success === "projectRenamed" || (success === "planSaved" && !project))
+        setProjectName(updated.name);
       rememberProject(id);
       setMessage(success);
     } catch {
@@ -191,7 +193,7 @@ export default function SaasDecision(): React.JSX.Element {
         observation: record?.observation ?? null,
       },
       "planSaved",
-      projectName,
+      project?.name ?? projectName,
       planReviewDays,
     );
   }
@@ -406,19 +408,33 @@ export default function SaasDecision(): React.JSX.Element {
         onSubmit={submit}
         className="space-y-5 rounded-2xl border border-primary-200 bg-white p-4 sm:p-6"
       >
-        <label className="block max-w-xs text-sm font-medium">
-          {c.projectName}
-          <input
-            ref={nameInput}
-            type="text"
-            disabled={saving}
-            value={projectName}
-            placeholder={c.namePlaceholder}
-            maxLength={80}
-            onChange={(event) => setProjectName(event.target.value)}
-            className="mt-1 block min-h-11 w-full scroll-mt-20 rounded-lg border border-dark-500 bg-white px-3 text-base"
-          />
-        </label>
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="block w-full max-w-xs text-sm font-medium">
+            {c.projectName}
+            <input
+              ref={nameInput}
+              type="text"
+              disabled={saving}
+              value={projectName}
+              placeholder={c.namePlaceholder}
+              maxLength={80}
+              onChange={(event) => setProjectName(event.target.value)}
+              className="mt-1 block min-h-11 w-full scroll-mt-20 rounded-lg border border-dark-500 bg-white px-3 text-base"
+            />
+          </label>
+          {project && (
+            <button
+              type="button"
+              disabled={saving || projectName.trim() === project.name}
+              onClick={() =>
+                void persist(project.record, "projectRenamed", projectName)
+              }
+              className="btn-secondary btn-md min-h-11"
+            >
+              {c.saveProjectName}
+            </button>
+          )}
+        </div>
         <label className="block max-w-xs text-sm font-medium">
           {c.kind}
           <select
@@ -567,7 +583,7 @@ export default function SaasDecision(): React.JSX.Element {
               disabled={saving}
               className="btn-primary btn-md min-h-12"
             >
-              {record ? c.replace : c.save}
+              {record ? c.startNextRound : c.save}
             </button>
           </form>
           <button
