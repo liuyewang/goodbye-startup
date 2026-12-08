@@ -4,12 +4,14 @@ import { useState } from "react";
 import type { FormEvent, Ref } from "react";
 import { useI18n } from "../../i18n";
 import { decisionCopy } from "./decisionCopy";
+import DecisionProgressNotes from "./DecisionProgressNotes";
 import { decisionReviewDays } from "./decisionPlanStorage";
 import { pilotDecisionCopy } from "./pilotDecisionCopy";
 import { evidenceCheckDate } from "./decisionTiming";
 import type {
   DecisionObservation,
   DecisionPath,
+  DecisionProgressNote,
   DecisionRecord,
   EvidenceMode,
   ProjectKind,
@@ -20,15 +22,24 @@ export default function DecisionFollowUp({
   record,
   outcomeHistory,
   reviewDaysByPlan,
+  progressNotesByPlan,
   saving,
   save,
+  saveProgressNote,
 }: {
   headingRef: Ref<HTMLHeadingElement>;
   record: DecisionRecord;
   outcomeHistory: DecisionObservation[];
   reviewDaysByPlan: Readonly<Record<number, number | undefined>>;
+  progressNotesByPlan: Readonly<
+    Record<number, DecisionProgressNote | undefined>
+  >;
   saving: boolean;
   save: (observation: DecisionObservation) => void;
+  saveProgressNote: (
+    value: string,
+    expected: DecisionProgressNote | undefined,
+  ) => Promise<boolean>;
 }): React.JSX.Element {
   const { language } = useI18n();
   const { plan, observation } = record;
@@ -142,6 +153,13 @@ export default function DecisionFollowUp({
           </dl>
         )}
       </div>
+      <DecisionProgressNotes
+        key={`progress-${plan.savedAt}`}
+        planSavedAt={plan.savedAt}
+        progressNotes={progressNotesByPlan}
+        saving={saving}
+        save={saveProgressNote}
+      />
       {observation && (
         <section aria-labelledby="decision-outcome-title">
           <h3 id="decision-outcome-title" className="text-sm font-semibold">

@@ -13,7 +13,7 @@ Your idea, decisions and AI replies are saved in browser local storage. Clearing
 
 Project decision worksheet
 
-If you save a worksheet plan or record its outcome, the optional project name, inputs, completion criteria, target and observed counts remain in this browser. The worksheet does not send them to our server or to an AI model. Saved site cash stress tests also stay in this browser, including site names, monthly cash figures and scenario inputs. Clear this site's browser data to remove all saved worksheet data.
+Saved worksheet plans, optional project names, inputs, completion criteria, targets, progress notes and observed counts remain in this browser. The worksheet does not send them to our server or to an AI model. Saved site cash stress tests also stay in this browser, including site names, monthly cash figures and scenario inputs. Clear this site's browser data to remove all saved worksheet data.
 
 What is sent to AI
 

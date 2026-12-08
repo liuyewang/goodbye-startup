@@ -10,12 +10,14 @@ import {
   decisionFields,
   decisionReviewDays,
   readDecisionProjects,
+  saveDecisionProgressNote,
   saveDecisionProject,
 } from "./decisionPlanStorage";
 import { daysToEvidence } from "./decisionTiming";
 import type {
   DecisionField,
   DecisionInputs,
+  DecisionProgressNote,
   DecisionProject,
   DecisionRecord,
   EvidenceMode,
@@ -70,7 +72,11 @@ export default function SaasDecision(): React.JSX.Element {
   const record = project?.record;
   const nameInput = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<
-    "storageUnavailable" | "changedInTab" | SaveMessage | null
+    | "storageUnavailable"
+    | "changedInTab"
+    | "progressNoteSaved"
+    | SaveMessage
+    | null
   >(null);
   const content = kind === "content";
   const form = useRef<HTMLFormElement>(null);
@@ -162,6 +168,38 @@ export default function SaasDecision(): React.JSX.Element {
       setMessage(success);
     } catch {
       setMessage("storageUnavailable");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function saveProgressNote(
+    value: string,
+    expected: DecisionProgressNote | undefined,
+  ): Promise<boolean> {
+    if (saving || !project) return false;
+    setSaving(true);
+    setMessage(null);
+    try {
+      const planSavedAt = project.record.plan.savedAt;
+      const saved = await saveDecisionProgressNote(
+        window.indexedDB,
+        window.localStorage,
+        project.id,
+        planSavedAt,
+        value,
+        expected,
+      );
+      if (!saved) {
+        setMessage("changedInTab");
+        return false;
+      }
+      setProjects(saved);
+      setMessage("progressNoteSaved");
+      return true;
+    } catch {
+      setMessage("storageUnavailable");
+      return false;
     } finally {
       setSaving(false);
     }
@@ -396,10 +434,12 @@ export default function SaasDecision(): React.JSX.Element {
           record={record}
           outcomeHistory={project?.outcomeHistory ?? []}
           reviewDaysByPlan={project?.reviewDaysByPlan ?? {}}
+          progressNotesByPlan={project?.progressNotesByPlan ?? {}}
           saving={saving}
           save={(observation) => {
             void persist({ ...record, observation }, "outcomeSaved");
           }}
+          saveProgressNote={saveProgressNote}
         />
       )}
       <form

@@ -83,6 +83,12 @@ const en = {
   outcome: "Latest recorded outcome",
   earlierOutcomes: (count: number) =>
     `Earlier ${count === 1 ? "outcome" : "outcomes"} (${count})`,
+  progressNote: "Progress note for this round (optional)",
+  progressNoteHint:
+    "Record what you did, learned or are waiting for. Save with the text cleared to remove this note.",
+  saveProgressNote: "Save progress note",
+  earlierProgressNotes: "Earlier progress notes",
+  progressNoteDate: (date: string) => `Note saved ${date}`,
   outcomeLine: (paid: number, reached: number, target: number) =>
     `${paid} paid ${paid === 1 ? "commitment" : "commitments"} from ${reached} people reached. Target: ${target}.`,
   noExposure:
@@ -116,6 +122,7 @@ const en = {
   planSaved: "Plan saved on this browser.",
   projectRenamed: "Project name saved on this browser.",
   outcomeSaved: "Outcome saved on this browser.",
+  progressNoteSaved: "Progress note saved on this browser.",
 };
 
 const zh: typeof en = {
@@ -194,6 +201,12 @@ const zh: typeof en = {
   paid: "实际承诺付费的人数",
   outcome: "上次记录的实际结果",
   earlierOutcomes: (count) => `更早的结果（${count}）`,
+  progressNote: "本轮进展备注（选填）",
+  progressNoteHint:
+    "记下做了什么、学到了什么，或正在等待什么。清空文本并保存即可移除本轮备注。",
+  saveProgressNote: "保存进展备注",
+  earlierProgressNotes: "更早的进展备注",
+  progressNoteDate: (date) => `备注保存于 ${date}`,
   outcomeLine: (paid, reached, target) =>
     `触达 ${reached} 人，${paid} 人承诺付费。目标为 ${target} 人。`,
   noExposure: "还没有人看到报价。先触达目标用户，再判断需求。",
@@ -221,6 +234,7 @@ const zh: typeof en = {
   planSaved: "计划已保存在此浏览器。",
   projectRenamed: "项目名称已保存在此浏览器。",
   outcomeSaved: "实际结果已保存在此浏览器。",
+  progressNoteSaved: "进展备注已保存在此浏览器。",
 };
 
 export const decisionCopy = { en, zh };

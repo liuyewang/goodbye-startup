@@ -13,6 +13,7 @@ export const decisionReviewDays = {
   max: 365,
   defaultValue: 7,
 } as const;
+export const decisionProgressNoteMaxLength = 400;
 
 export type DecisionField = keyof typeof decisionFields;
 export type DecisionInputs = Record<DecisionField, number>;
@@ -129,6 +130,21 @@ const ReviewDaysEnvelopeSchema = z.strictObject({
     z.record(PlanTimestampKeySchema, ReviewDaysSchema),
   ),
 });
+const ProgressNoteTextSchema = z
+  .string()
+  .trim()
+  .max(decisionProgressNoteMaxLength);
+const DecisionProgressNoteSchema = z.strictObject({
+  text: ProgressNoteTextSchema.min(1),
+  notedAt: timestamp,
+});
+const ProgressNotesEnvelopeSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  projects: z.record(
+    DecisionProjectIdSchema,
+    z.record(PlanTimestampKeySchema, DecisionProgressNoteSchema),
+  ),
+});
 
 export type ProjectKind = z.infer<typeof ProjectKindSchema>;
 export type DecisionPath = z.infer<typeof DecisionPathSchema>;
@@ -136,13 +152,20 @@ export type EvidenceMode = z.infer<typeof EvidenceModeSchema>;
 export type DecisionPlan = z.infer<typeof DecisionPlanSchema>;
 export type DecisionObservation = z.infer<typeof DecisionObservationSchema>;
 export type DecisionRecord = z.infer<typeof DecisionRecordSchema>;
+export type DecisionProgressNote = z.infer<typeof DecisionProgressNoteSchema>;
 type StoredDecisionProject = z.infer<typeof DecisionProjectSchema>;
 export type DecisionProject = StoredDecisionProject & {
   outcomeHistory: DecisionObservation[];
   reviewDaysByPlan: Readonly<Record<number, number | undefined>>;
+  progressNotesByPlan: Readonly<
+    Record<number, DecisionProgressNote | undefined>
+  >;
 };
 type OutcomeHistory = z.infer<typeof OutcomeHistoryEnvelopeSchema>["projects"];
 type ReviewDaysByProject = z.infer<typeof ReviewDaysEnvelopeSchema>["projects"];
+type ProgressNotesByProject = z.infer<
+  typeof ProgressNotesEnvelopeSchema
+>["projects"];
 
 const legacyDecisionPlanKey = "gs_decision_plan_v1";
 const decisionDatabaseName = "goodbye-decision-projects";
@@ -151,6 +174,7 @@ const decisionProjectsKey = "projects";
 // The previous application can still read and write the unchanged "projects" row.
 const outcomeHistoryKey = "outcomeHistory";
 const reviewDaysKey = "reviewDays";
+const progressNotesKey = "progressNotes";
 
 function readLegacyDecisionRecord(storage: Storage): DecisionRecord | null {
   const raw = storage.getItem(legacyDecisionPlanKey);
@@ -201,15 +225,17 @@ function openDecisionDatabase(factory: IDBFactory): Promise<IDBDatabase> {
   });
 }
 
+type DecisionStoreRows = {
+  catalog: unknown;
+  history: unknown;
+  days: unknown;
+  notes: unknown;
+};
+
 async function withDecisionStore<Result>(
   factory: IDBFactory,
   mode: "readonly" | "readwrite",
-  operation: (
-    projects: unknown,
-    history: unknown,
-    reviewDays: unknown,
-    store: IDBObjectStore,
-  ) => Result,
+  operation: (rows: DecisionStoreRows, store: IDBObjectStore) => Result,
 ): Promise<Result> {
   const database = await openDecisionDatabase(factory);
   try {
@@ -226,13 +252,17 @@ async function withDecisionStore<Result>(
       const projectsRequest = store.get(decisionProjectsKey);
       const historyRequest = store.get(outcomeHistoryKey);
       const reviewDaysRequest = store.get(reviewDaysKey);
-      reviewDaysRequest.onsuccess = () => {
+      const progressNotesRequest = store.get(progressNotesKey);
+      progressNotesRequest.onsuccess = () => {
         try {
           // Requests finish in order. Keep any writes in the active transaction.
           result = operation(
-            projectsRequest.result,
-            historyRequest.result,
-            reviewDaysRequest.result,
+            {
+              catalog: projectsRequest.result,
+              history: historyRequest.result,
+              days: reviewDaysRequest.result,
+              notes: progressNotesRequest.result,
+            },
             store,
           );
         } catch (error) {
@@ -266,15 +296,22 @@ function parseReviewDays(value: unknown): ReviewDaysByProject {
   return ReviewDaysEnvelopeSchema.parse(value).projects;
 }
 
+function parseProgressNotes(value: unknown): ProgressNotesByProject {
+  if (value === undefined) return {};
+  return ProgressNotesEnvelopeSchema.parse(value).projects;
+}
+
 function withProjectDetails(
   projects: StoredDecisionProject[],
   history: OutcomeHistory,
   reviewDays: ReviewDaysByProject,
+  progressNotes: ProgressNotesByProject,
 ): DecisionProject[] {
   return projects.map((project) => ({
     ...project,
     outcomeHistory: history[project.id] ?? [],
     reviewDaysByPlan: reviewDays[project.id] ?? {},
+    progressNotesByPlan: progressNotes[project.id] ?? {},
   }));
 }
 
@@ -282,12 +319,16 @@ export function readDecisionProjects(
   factory: IDBFactory,
   legacyStorage: Storage,
 ): Promise<DecisionProject[]> {
-  return withDecisionStore(factory, "readonly", (value, history, reviewDays) =>
-    withProjectDetails(
-      parseDecisionProjects(value, legacyStorage),
-      parseOutcomeHistory(history),
-      parseReviewDays(reviewDays),
-    ),
+  return withDecisionStore(
+    factory,
+    "readonly",
+    ({ catalog, history, days, notes }) =>
+      withProjectDetails(
+        parseDecisionProjects(catalog, legacyStorage),
+        parseOutcomeHistory(history),
+        parseReviewDays(days),
+        parseProgressNotes(notes),
+      ),
   );
 }
 
@@ -304,8 +345,8 @@ export function saveDecisionProject(
   return withDecisionStore(
     factory,
     "readwrite",
-    (value, archive, days, store) => {
-      const projects = parseDecisionProjects(value, legacyStorage);
+    ({ catalog, history: archive, days, notes }, store) => {
+      const projects = parseDecisionProjects(catalog, legacyStorage);
       const incoming = DecisionProjectSchema.parse(updated);
       const expected =
         previous &&
@@ -319,6 +360,7 @@ export function saveDecisionProject(
 
       const history = parseOutcomeHistory(archive);
       const daysByProject = parseReviewDays(days);
+      const progressNotes = parseProgressNotes(notes);
       if (reviewDays !== undefined) {
         const newDays = ReviewDaysSchema.parse(reviewDays);
         const savedAt = incoming.record.plan.savedAt;
@@ -375,7 +417,77 @@ export function saveDecisionProject(
           : [...projects, incoming],
       });
       store.put(envelope, decisionProjectsKey);
-      return withProjectDetails(envelope.projects, history, daysByProject);
+      return withProjectDetails(
+        envelope.projects,
+        history,
+        daysByProject,
+        progressNotes,
+      );
+    },
+  );
+}
+
+export function saveDecisionProgressNote(
+  factory: IDBFactory,
+  legacyStorage: Storage,
+  projectId: string,
+  planSavedAt: number,
+  value: string,
+  expected: DecisionProgressNote | undefined,
+): Promise<DecisionProject[] | null> {
+  return withDecisionStore(
+    factory,
+    "readwrite",
+    ({ catalog, history, days, notes }, store) => {
+      const projects = parseDecisionProjects(catalog, legacyStorage);
+      const id = DecisionProjectIdSchema.parse(projectId);
+      const round = timestamp.parse(planSavedAt);
+      const project = projects.find((item) => item.id === id);
+      if (project?.record.plan.savedAt !== round) return null;
+
+      const outcomeHistory = parseOutcomeHistory(history);
+      const reviewDays = parseReviewDays(days);
+      const progressNotes = parseProgressNotes(notes);
+      const byPlan = progressNotes[id] ?? {};
+      const oldNote = byPlan[round];
+      const previous = expected && DecisionProgressNoteSchema.parse(expected);
+      if (JSON.stringify(oldNote) !== JSON.stringify(previous)) return null;
+
+      const text = ProgressNoteTextSchema.parse(value);
+      if (text !== (oldNote?.text ?? "")) {
+        if (text) {
+          byPlan[round] = {
+            text,
+            notedAt: Math.max(Date.now(), (oldNote?.notedAt ?? 0) + 1),
+          };
+          progressNotes[id] = byPlan;
+        } else {
+          delete byPlan[round];
+          if (Object.keys(byPlan).length === 0) delete progressNotes[id];
+        }
+        if (catalog === undefined) {
+          store.put(
+            DecisionProjectsEnvelopeSchema.parse({
+              schemaVersion: 2,
+              projects,
+            }),
+            decisionProjectsKey,
+          );
+        }
+        store.put(
+          ProgressNotesEnvelopeSchema.parse({
+            schemaVersion: 1,
+            projects: progressNotes,
+          }),
+          progressNotesKey,
+        );
+      }
+      return withProjectDetails(
+        projects,
+        outcomeHistory,
+        reviewDays,
+        progressNotes,
+      );
     },
   );
 }

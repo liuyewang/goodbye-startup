@@ -406,6 +406,107 @@ test("returns to a content decision with real evidence and compares the next pla
   expect(api).toEqual([]);
 });
 
+test("saves progress before counts are known and carries it forward without recording an outcome", async ({
+  page,
+  context,
+}) => {
+  const api: string[] = [];
+  const duplicateKeys: string[] = [];
+  page.on("console", (message) => {
+    if (message.text().includes("Encountered two children with the same key"))
+      duplicateKeys.push(message.text());
+  });
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/api/")) api.push(path);
+  });
+  await page.goto("/simulator#saas-decision");
+  await page.getByLabel("Project name").fill("Teaching resource pilot");
+  await page.getByLabel("What do you want to test?").selectOption("pilot");
+  await page.getByLabel("Hours per week").fill("4");
+  await page.getByLabel("Experiment budget (USD)").fill("0");
+  await page.getByLabel("Cash runway (weeks)").fill("6");
+  await page.getByLabel("People you can reach").fill("0");
+  const compare = page.getByRole("button", { name: "Compare paths" });
+  await compare.click();
+  await page.getByLabel("Completed trials target").fill("1");
+  await page.getByRole("button", { name: "Save plan on this browser" }).click();
+
+  const note = page.getByLabel("Progress note for this round");
+  const save = page.getByRole("button", { name: "Save progress note" });
+  const original =
+    "Resource submission acknowledged. Teacher exposure is unknown.";
+  const latest =
+    "Confirmed receipt from the association. Trial completion is still unknown.";
+  await note.fill(original);
+  await save.click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Progress note saved on this browser.",
+  );
+  await page.reload();
+  await expect(note).toHaveValue(original);
+
+  const stale = await context.newPage();
+  await stale.goto("/simulator#saas-decision");
+  const staleNote = stale.getByLabel("Progress note for this round");
+  await expect(staleNote).toHaveValue(original);
+  await staleNote.fill("An older tab's edit");
+  await note.fill(latest);
+  await save.click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Progress note saved on this browser.",
+  );
+  await stale
+    .getByLabel("Project name")
+    .fill("Renamed teaching resource pilot");
+  await stale.getByRole("button", { name: "Save project name" }).click();
+  await expect(stale.getByRole("status")).toHaveText(
+    "Project name saved on this browser.",
+  );
+  await expect(staleNote).toHaveValue("An older tab's edit");
+  await stale.getByRole("button", { name: "Save progress note" }).click();
+  await expect(stale.getByRole("status")).toHaveText(
+    "This project changed in another tab. Reload before saving again.",
+  );
+
+  await page.reload();
+  await expect(note).toHaveValue(latest);
+  await compare.click();
+  await page.getByRole("button", { name: "Start next round" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Plan saved on this browser.",
+  );
+  await page.reload();
+  await expect(note).toHaveValue("");
+  await expect(page.getByLabel("People invited to the pilot")).toHaveValue("");
+  await expect(page.getByLabel("People who completed the trial")).toHaveValue(
+    "",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Latest recorded outcome" }),
+  ).toHaveCount(0);
+
+  await page.getByText("Earlier progress notes", { exact: true }).click();
+  await expect(page.getByText(latest, { exact: true })).toBeVisible();
+  await note.fill("Waiting for a teacher to pick a time.");
+  await save.click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Progress note saved on this browser.",
+  );
+  await note.fill("");
+  await save.click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Progress note saved on this browser.",
+  );
+  await page.reload();
+  await expect(note).toHaveValue("");
+  await expect(
+    page.getByText("Earlier progress notes", { exact: true }),
+  ).toBeVisible();
+  expect(api).toEqual([]);
+  expect(duplicateKeys).toEqual([]);
+});
+
 test.describe("evidence check date", () => {
   test.use({ timezoneId: "UTC" });
   test("renames a saved project without creating another evidence round", async ({
