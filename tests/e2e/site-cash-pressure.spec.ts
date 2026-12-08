@@ -1,5 +1,91 @@
 import { expect, test } from "@playwright/test";
 
+test("checks the next month against its own expected receipts and bills", async ({
+  page,
+}) => {
+  const api: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/api/")) api.push(path);
+  });
+  await page.goto("/simulator#cash-pressure");
+  await page.getByLabel("Site name").fill("Seasonal content site");
+  await page.getByLabel("Closed month").fill("2025-10");
+  await page.getByLabel("Recorded page views").fill("10000");
+  await page.getByLabel("Traffic-linked cash received (USD)").fill("250");
+  await page
+    .getByLabel("Other cash received (USD)", { exact: true })
+    .fill("100");
+  await page.getByLabel("Cash paid (USD)").fill("300");
+  await page.getByLabel("Page views decline (%)").fill("40");
+  const other = page.getByLabel("Expected other cash next month");
+  const bills = page.getByLabel("Expected cash paid next month before changes");
+  const cut = page.getByLabel("Monthly cost change (USD)");
+  const compare = page.getByRole("button", { name: "Compare cash scenarios" });
+  const balance = page
+    .getByRole("row", { name: /Net cash flow/ })
+    .getByRole("cell");
+  await compare.click();
+  await expect(balance).toHaveText(["$50.00", "-$50.00"]);
+
+  await other.fill("0");
+  await compare.click();
+  await expect(balance).toHaveText(["$50.00", "-$150.00"]);
+  await expect(
+    page.getByRole("row", { name: /Other cash received/ }).getByRole("cell"),
+  ).toHaveText(["$100.00", "$0.00"]);
+  await expect(page.getByText("Break-even page views: 12,000")).toBeVisible();
+
+  await bills.fill("60");
+  await cut.fill("-61");
+  await compare.click();
+  await expect(
+    cut.evaluate((input: HTMLInputElement) => input.validity.rangeUnderflow),
+  ).resolves.toBe(true);
+  await cut.fill("-20");
+  await compare.click();
+  await expect(
+    page.getByRole("columnheader", { name: "Stress scenario for 2025-11" }),
+  ).toBeVisible();
+  await expect(balance).toHaveText(["$50.00", "$110.00"]);
+  await expect(
+    page.getByRole("row", { name: /Cash paid/ }).getByRole("cell"),
+  ).toHaveText(["$300.00", "$40.00"]);
+  await expect(page.getByText("Break-even page views: 1,600")).toBeVisible();
+  await expect(
+    page.getByText(
+      "Net cash flow at the same traffic with costs unchanged: $90.00",
+    ),
+  ).toBeVisible();
+
+  await page.getByLabel("Scheduled traffic-linked cash next month").fill("260");
+  await bills.fill("400");
+  await cut.fill("-350");
+  await compare.click();
+  await expect(balance).toHaveText(["$50.00", "$210.00"]);
+  await page
+    .getByRole("button", { name: "Save month in this browser" })
+    .click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Month saved in this browser.",
+  );
+
+  await page.reload();
+  await page.getByLabel("Saved site months").selectOption({
+    label: "Seasonal content site · 2025-10",
+  });
+  await expect(other).toHaveValue("");
+  await expect(bills).toHaveValue("");
+  await expect(cut).toHaveValue("0");
+  await expect(balance).toHaveText(["$50.00", "-$50.00"]);
+  await other.fill("0");
+  await bills.fill("60");
+  await page.getByLabel("Closed month").fill("2025-11");
+  await expect(other).toHaveValue("");
+  await expect(bills).toHaveValue("");
+  expect(api).toEqual([]);
+});
+
 test("stress-tests paid costs and returns to compare a second month on the same site", async ({
   page,
 }) => {

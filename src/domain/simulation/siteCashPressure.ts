@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-const cents = z.int().min(0).max(100_000_000);
+const maxCents = 100_000_000;
+const cents = z.int().min(0).max(maxCents);
+const signedCents = z.int().min(-maxCents).max(maxCents);
 export const siteCashScheduledPayoutSchema = cents.optional();
 
 export const siteCashInputSchema = z
@@ -10,7 +12,7 @@ export const siteCashInputSchema = z
     otherReceiptsCents: cents,
     costsCents: cents,
     trafficDropPercent: z.int().min(0).max(100),
-    extraCostsCents: z.int().min(-100_000_000).max(100_000_000),
+    extraCostsCents: signedCents,
   })
   .refine(
     ({ costsCents, extraCostsCents }) => costsCents + extraCostsCents >= 0,
@@ -22,9 +24,25 @@ export const siteCashInputSchema = z
 
 export type SiteCashInputs = z.infer<typeof siteCashInputSchema>;
 
+export const siteCashScenarioOverridesSchema = z.strictObject({
+  otherReceiptsCents: cents.optional(),
+  costs: z
+    .strictObject({ baseCents: cents, changeCents: signedCents })
+    .refine(({ baseCents, changeCents }) => baseCents + changeCents >= 0, {
+      path: ["changeCents"],
+      message: "Scenario costs must be zero or greater.",
+    })
+    .optional(),
+});
+
+export type SiteCashScenarioOverrides = z.infer<
+  typeof siteCashScenarioOverridesSchema
+>;
+
 export function getSiteCashPressure(
   input: SiteCashInputs,
   scheduledTrafficPayoutCents?: number,
+  overrides: SiteCashScenarioOverrides = {},
 ): {
   actualNetCents: number;
   scenarioPageviews: number;
@@ -44,8 +62,15 @@ export function getSiteCashPressure(
   const scheduledPayout = siteCashScheduledPayoutSchema.parse(
     scheduledTrafficPayoutCents,
   );
+  const scenario = siteCashScenarioOverridesSchema.parse(overrides);
   const actualNetCents = trafficReceiptsCents + otherReceiptsCents - costsCents;
-  const scenarioCosts = costsCents + extraCostsCents;
+  const scenarioOtherReceipts =
+    scenario.otherReceiptsCents ?? otherReceiptsCents;
+  const { baseCents, changeCents } = scenario.costs ?? {
+    baseCents: costsCents,
+    changeCents: extraCostsCents,
+  };
+  const scenarioCosts = baseCents + changeCents;
   // Round stressed views down so a fractional view never understates the decline.
   const scenarioPageviews = Math.floor(
     (pageviews * (100 - trafficDropPercent)) / 100,
@@ -58,13 +83,13 @@ export function getSiteCashPressure(
   const scenarioNetBeforeCostChangeCents =
     projectedTrafficReceiptsCents === null
       ? null
-      : projectedTrafficReceiptsCents + otherReceiptsCents - costsCents;
+      : projectedTrafficReceiptsCents + scenarioOtherReceipts - baseCents;
   const scenarioNetCents =
     scenarioNetBeforeCostChangeCents === null
       ? null
-      : scenarioNetBeforeCostChangeCents - extraCostsCents;
+      : scenarioNetBeforeCostChangeCents - changeCents;
 
-  const requiredTrafficReceipts = scenarioCosts - otherReceiptsCents;
+  const requiredTrafficReceipts = scenarioCosts - scenarioOtherReceipts;
   let breakEvenPageviews: number | null = null;
   if (scheduledPayout === undefined) {
     if (requiredTrafficReceipts <= 0) {

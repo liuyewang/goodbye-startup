@@ -25,12 +25,20 @@ const en = {
     "Scheduled traffic-linked cash next month (USD, optional)",
   payoutHint:
     "Use the full payout total already earned and due the month after your closed month. Leave this blank if the total is unknown. Enter 0 only if you expect no traffic-linked payout.",
+  scenarioOtherReceiptsCents: "Expected other cash next month (USD, optional)",
+  scenarioOtherHint:
+    "Leave blank to use the closed month's amount. Enter 0 if you expect no other receipts. This estimate leaves the closed month intact.",
+  scenarioCostsCents:
+    "Expected cash paid next month before changes (USD, optional)",
+  scenarioCostsHint:
+    "Leave blank to use the closed month's costs. Enter 0 if no payments are expected. Include annual bills if due next month, then enter proposed cuts or additions separately. This estimate leaves the closed month intact.",
   compare: "Compare cash scenarios",
   result: "Cash comparison",
   metric: "Metric",
   recorded: "Recorded month",
   stressed: "Stress scenario",
   payoutScenario: (month: string) => `Scheduled cash for ${month}`,
+  nextMonthScenario: (month: string) => `Stress scenario for ${month}`,
   viewRow: "Page views",
   trafficRow: "Traffic-linked cash",
   otherRow: "Other cash received",
@@ -54,6 +62,10 @@ const en = {
     "The scenario keeps cash per page view and other receipts fixed. The cost change applies to the scenario month only. Cash is rounded to cents. Break-even uses the unrounded yield. A different traffic mix or payout schedule can change the result.",
   payoutAssumptions:
     "Net cash assumes the payout arrives as scheduled, other receipts stay the same, and the cost change applies to the payout month.",
+  overrideAssumptions:
+    "The scenario keeps cash per page view fixed and uses your estimates for other receipts and payments. Blank estimates use the closed month's amounts. The cost change applies to the scenario month only.",
+  payoutOverrideAssumptions:
+    "Net cash assumes the payout arrives as scheduled. Other receipts and payments use your estimates or the closed month's amounts when left blank. The cost change applies to the payout month only.",
   cashGap: (value: string) =>
     `Cash paid exceeds receipts by ${value} in this scenario.`,
   noYield: "Unknown without recorded page views",
@@ -70,6 +82,8 @@ const en = {
   privacy: "Saved site names and figures stay in this browser.",
   payoutPrivacy:
     "The closed month stays in this browser when saved. Re-enter the scheduled payout after reopening the month.",
+  overridePrivacy:
+    "Saving keeps the closed month in this browser. Enter next month's estimates again when you reopen it. A cost change entered with expected payments also stays in this preview.",
 };
 
 const zh: typeof en = {
@@ -95,12 +109,19 @@ const zh: typeof en = {
   scheduledTrafficPayoutCents: "下月已排期的流量相关回款（美元，选填）",
   payoutHint:
     "填写结算月后一个月应到账、且已赚取的流量相关回款合计。合计未知时留空，预计没有这类回款才填 0。",
+  scenarioOtherReceiptsCents: "下月预计其他实收（美元，选填）",
+  scenarioOtherHint:
+    "留空沿用结算月金额。预计没有其他实收时填 0。此预估保留原结算记录。",
+  scenarioCostsCents: "下月调整前的预计实付（美元，选填）",
+  scenarioCostsHint:
+    "留空沿用结算月的实付。预计没有支出时填 0。下月到期的年费计入此处，计划削减或增加的支出另填。此预估保留原结算记录。",
   compare: "比较现金情景",
   result: "现金对照",
   metric: "指标",
   recorded: "已结算月份",
   stressed: "压力情景",
   payoutScenario: (month) => `${month} 按计划到账`,
+  nextMonthScenario: (month) => `${month} 压力情景`,
   viewRow: "页面浏览量",
   trafficRow: "流量相关实收",
   otherRow: "其他实收",
@@ -122,6 +143,10 @@ const zh: typeof en = {
     "情景假定每次浏览收益和其他实收保持不变。成本变动只计入情景月。现金四舍五入到分，收支平衡使用舍入前的每次浏览收益。流量结构或到账时间变化会影响结果。",
   payoutAssumptions:
     "此处假设回款按计划到账，其他收款维持原金额，成本变动计入回款月。",
+  overrideAssumptions:
+    "此情景按固定的每次浏览收益计算。其他收款与实付采用预估，留空时沿用结算月金额。成本变动只计入情景月。",
+  payoutOverrideAssumptions:
+    "此情景假设回款按计划到账。其他收款与实付采用预估，留空时沿用结算月金额。成本变动只计入回款月。",
   cashGap: (value) => `此情景下，实付将比实收多 ${value}。`,
   noYield: "缺少实际浏览量，结果未知",
   savedMonths: "已保存的站点月份",
@@ -136,6 +161,8 @@ const zh: typeof en = {
   privacy: "保存的站点名称和数据只留在此浏览器。",
   payoutPrivacy:
     "结算月份保存在此浏览器。重新打开时，请按最新账单填写预计回款。",
+  overridePrivacy:
+    "结算月份保存在此浏览器。重新打开时请重新填写下月预估。若填了下月预计实付，一并输入的成本变动也只在本次预演中使用。",
 };
 
 export const siteCashCopy = { en, zh };

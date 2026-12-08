@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import {
   getSiteCashPressure,
   siteCashInputSchema,
+  siteCashScenarioOverridesSchema,
   siteCashScheduledPayoutSchema,
 } from "../../src/domain/simulation/siteCashPressure";
 
@@ -13,6 +14,73 @@ const baseline = {
   trafficDropPercent: 40,
   extraCostsCents: 0,
 };
+
+it("applies known scenario receipts and payments before testing a cost change", () => {
+  const result = getSiteCashPressure(baseline, undefined, {
+    otherReceiptsCents: 0,
+    costs: { baseCents: 6_000, changeCents: -2_000 },
+  });
+  expect(result).toMatchObject({
+    actualNetCents: 5_000,
+    projectedTrafficReceiptsCents: 15_000,
+    scenarioNetBeforeCostChangeCents: 9_000,
+    scenarioNetCents: 11_000,
+    breakEvenPageviews: 1_600,
+  });
+});
+
+it("separates a previous annual payment from keeping or cutting future costs", () => {
+  const costs = { baseCents: 6_000, changeCents: 0 };
+  expect(getSiteCashPressure(baseline, undefined, { costs })).toMatchObject({
+    actualNetCents: 5_000,
+    scenarioNetBeforeCostChangeCents: 19_000,
+    scenarioNetCents: 19_000,
+  });
+  expect(
+    getSiteCashPressure(baseline, undefined, {
+      costs: { ...costs, changeCents: -2_000 },
+    }),
+  ).toMatchObject({
+    actualNetCents: 5_000,
+    scenarioNetBeforeCostChangeCents: 19_000,
+    scenarioNetCents: 21_000,
+    breakEvenPageviews: 0,
+  });
+});
+
+it("accepts zero scheduled traffic and costs with a distinct other receipt", () => {
+  expect(
+    getSiteCashPressure(
+      { ...baseline, pageviews: 0, extraCostsCents: -5_000 },
+      0,
+      {
+        otherReceiptsCents: 12_000,
+        costs: { baseCents: 0, changeCents: 0 },
+      },
+    ),
+  ).toEqual({
+    actualNetCents: 5_000,
+    scenarioPageviews: 0,
+    projectedTrafficReceiptsCents: 0,
+    scenarioNetBeforeCostChangeCents: 12_000,
+    scenarioNetCents: 12_000,
+    breakEvenPageviews: null,
+  });
+});
+
+it("rejects a cost reduction larger than the scenario payment baseline", () => {
+  const overrides = { costs: { baseCents: 6_000, changeCents: -6_001 } };
+  expect(() => getSiteCashPressure(baseline, undefined, overrides)).toThrow();
+  expect(
+    siteCashScenarioOverridesSchema.safeParse({ otherReceiptsCents: -1 })
+      .success,
+  ).toBe(false);
+  expect(
+    siteCashScenarioOverridesSchema.safeParse({
+      costs: { baseCents: 6_000, changeCents: -6_000 },
+    }).success,
+  ).toBe(true);
+});
 
 it("compares observed cash and a traffic drop at the observed yield", () => {
   expect(getSiteCashPressure(baseline)).toEqual({
