@@ -1,5 +1,199 @@
 import { test, expect } from "@playwright/test";
 
+test("opens a legacy paid plan and changes to a free trial without losing the observation", async ({
+  page,
+  context,
+}) => {
+  const old = JSON.stringify({
+    schemaVersion: 1,
+    plan: {
+      kind: "tool",
+      inputs: {
+        hours: 4,
+        budget: 5200,
+        runway: 3,
+        reach: 8,
+        launchCost: 100,
+        buildCost: 200,
+      },
+      path: "later",
+      target: 2,
+      savedAt: 1_790_000_000_000,
+    },
+    observation: {
+      kind: "tool",
+      path: "later",
+      reached: 8,
+      paid: 1,
+      target: 2,
+      observedAt: 1_791_000_000_000,
+      planSavedAt: 1_790_000_000_000,
+    },
+  });
+  await page.addInitScript((value) => {
+    localStorage.setItem("gs_decision_plan_v1", value);
+  }, old);
+  await page.goto("/simulator#saas-decision");
+  const projects = page.getByLabel("Saved projects");
+  const outcome = page.getByText(
+    "1 paid commitment from 8 people reached. Target: 2.",
+  );
+  await expect(projects.locator("option:checked")).toHaveText("Project 1");
+  await expect(outcome).toBeVisible();
+
+  const stale = await context.newPage();
+  await stale.goto("/simulator#saas-decision");
+  await expect(
+    stale.getByRole("heading", { name: "Saved plan" }),
+  ).toBeVisible();
+  await page.getByLabel("Project name").fill("Legacy tool");
+  await page.getByLabel("What do you want to test?").selectOption("pilot");
+  await page
+    .getByLabel("What counts as one completion?")
+    .fill("Complete the sample and export the report");
+  await page.getByRole("button", { name: "Compare paths" }).click();
+  await expect(
+    page.getByRole("columnheader", { name: "Run a free pilot now" }),
+  ).toBeVisible();
+  await page.getByLabel("Completed trials target").fill("1");
+  await page.getByRole("button", { name: "Replace saved plan" }).click();
+  await expect(projects.locator("option:checked")).toHaveText("Legacy tool");
+  await expect(outcome).toBeVisible();
+  expect(
+    await page.evaluate(() => localStorage.getItem("gs_decision_plan_v1")),
+  ).toBe(old);
+
+  await stale.getByLabel("Actual paid commitments").fill("2");
+  await stale.getByRole("button", { name: "Record outcome" }).click();
+  await expect(stale.getByRole("status")).toHaveText(
+    "This project changed in another tab. Reload before saving again.",
+  );
+  await stale.reload();
+  await expect(
+    stale.getByText("1 paid commitment from 8 people reached. Target: 2."),
+  ).toBeVisible();
+  await expect(stale.getByLabel("Project name")).toHaveValue("Legacy tool");
+  await expect(stale.getByLabel("What do you want to test?")).toHaveValue(
+    "pilot",
+  );
+  await expect(stale.getByLabel("What counts as one completion?")).toHaveValue(
+    "Complete the sample and export the report",
+  );
+  await stale.getByLabel("People invited to the pilot").fill("3");
+  await stale.getByLabel("People who completed the trial").fill("1");
+  await stale.getByRole("button", { name: "Record outcome" }).click();
+  await expect(
+    stale.getByText("1 of 3 invited people completed the trial. Target: 1."),
+  ).toBeVisible();
+  await stale
+    .getByLabel("What counts as one completion?")
+    .fill("Create a new report instead");
+  await stale.getByRole("button", { name: "Compare paths" }).click();
+  await stale.getByRole("button", { name: "Replace saved plan" }).click();
+  await expect(stale.getByText("Create a new report instead")).toBeVisible();
+  const previous = stale.getByRole("region", {
+    name: "Latest recorded outcome",
+  });
+  await expect(previous).toContainText(
+    "Complete the sample and export the report",
+  );
+  await expect(previous).not.toContainText("Create a new report instead");
+});
+
+test("keeps same-type projects and their observations separate across visits", async ({
+  page,
+  context,
+}) => {
+  const api: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/api/")) api.push(path);
+  });
+  await page.goto("/simulator#saas-decision");
+  const name = page.getByLabel("Project name");
+  const reach = page.getByLabel("People you can reach");
+  const paid = page.getByLabel("Actual paid commitments");
+  const target = page.getByLabel("Paid commitments target");
+  const compare = page.getByRole("button", { name: "Compare paths" });
+  const save = page.getByRole("button", { name: "Save plan on this browser" });
+  const projects = page.getByLabel("Saved projects");
+
+  await name.fill("Image resizer");
+  await page.getByLabel("Hours per week").fill("5");
+  await page.getByLabel("Experiment budget (USD)").fill("100");
+  await page.getByLabel("Cash runway (weeks)").fill("4");
+  await reach.fill("12");
+  await compare.click();
+  await target.fill("3");
+  await save.click();
+  await page.getByLabel("People who saw the offer").fill("12");
+  await paid.fill("1");
+  await page.getByRole("button", { name: "Record outcome" }).click();
+  const firstOutcome = page.getByText(
+    "1 paid commitment from 12 people reached. Target: 3.",
+  );
+  await expect(firstOutcome).toBeVisible();
+
+  await page.getByRole("button", { name: "Start another project" }).click();
+  await expect(firstOutcome).toHaveCount(0);
+  await expect(reach).toHaveValue("");
+  await name.fill("PDF converter");
+  await page.getByLabel("Hours per week").fill("6");
+  await page.getByLabel("Experiment budget (USD)").fill("180");
+  await page.getByLabel("Cash runway (weeks)").fill("8");
+  await reach.fill("25");
+  await compare.click();
+  await target.fill("5");
+  await save.click();
+  await expect(firstOutcome).toHaveCount(0);
+  await page.getByLabel("People who saw the offer").fill("17");
+  await paid.fill("6");
+  await page.getByRole("button", { name: "Record outcome" }).click();
+  const secondOutcome = page.getByText(
+    "6 paid commitments from 17 people reached. Target: 5.",
+  );
+  await expect(secondOutcome).toBeVisible();
+
+  await projects.selectOption({ label: "Image resizer" });
+  await expect(firstOutcome).toBeVisible();
+  await expect(secondOutcome).toHaveCount(0);
+  await expect(reach).toHaveValue("12");
+  await page.reload();
+  await expect(firstOutcome).toBeVisible();
+  await expect(name).toHaveValue("Image resizer");
+  await projects.selectOption({ label: "PDF converter" });
+  await expect(secondOutcome).toBeVisible();
+  await expect(firstOutcome).toHaveCount(0);
+  await expect(reach).toHaveValue("25");
+
+  const other = await context.newPage();
+  await other.goto("/simulator#saas-decision");
+  await other
+    .getByLabel("Saved projects")
+    .selectOption({ label: "Image resizer" });
+  await other.getByLabel("Actual paid commitments").fill("2");
+  await paid.fill("7");
+  await Promise.all([
+    other.getByRole("button", { name: "Record outcome" }).click(),
+    page.getByRole("button", { name: "Record outcome" }).click(),
+  ]);
+  await expect(
+    other.getByText("2 paid commitments from 12 people reached. Target: 3."),
+  ).toBeVisible();
+  await expect(
+    page.getByText("7 paid commitments from 17 people reached. Target: 5."),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByText("7 paid commitments from 17 people reached. Target: 5."),
+  ).toBeVisible();
+  await projects.selectOption({ label: "Image resizer" });
+  await expect(
+    page.getByText("2 paid commitments from 12 people reached. Target: 3."),
+  ).toBeVisible();
+  expect(api).toEqual([]);
+});
+
 test("compares two paths for a side project and reruns locally with edited assumptions", async ({
   page,
 }) => {

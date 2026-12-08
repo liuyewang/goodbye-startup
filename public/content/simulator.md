@@ -13,7 +13,9 @@ Compare putting a price in front of potential customers now with spending two we
 
 Compare offering a paid pilot now with publishing free samples for two weeks first.
 
-The latest plan and recorded outcome stay in this browser. Clearing site data removes them. The worksheet does not use your free simulation allowance.
+Compare inviting people to a free pilot now with spending two weeks preparing for the same pilot.
+
+This browser keeps the latest saved plan and outcome for each project. Switching projects loads its saved inputs. Clearing site data removes these records.
 
 Explore career, life, health and financial trade-offs in Dean Chen’s original Silicon Valley game. The original game is primarily in Chinese.
 

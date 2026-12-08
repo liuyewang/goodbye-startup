@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useI18n } from "../../i18n";
 import ComparisonTable from "./ComparisonTable";
@@ -8,18 +8,30 @@ import DecisionFollowUp from "./DecisionFollowUp";
 import { decisionCopy } from "./decisionCopy";
 import {
   decisionFields,
-  readDecisionRecord,
-  writeDecisionRecord,
+  readDecisionProjects,
+  saveDecisionProject,
 } from "./decisionPlanStorage";
 import type {
   DecisionField,
   DecisionInputs,
+  DecisionProject,
   DecisionRecord,
+  EvidenceMode,
   ProjectKind,
 } from "./decisionPlanStorage";
 import { simulationFormat } from "./format";
+import { pilotDecisionCopy } from "./pilotDecisionCopy";
 
 type Draft = Partial<Record<DecisionField, string>>;
+const projectSelectionKey = "gs_decision_project_selection";
+
+function rememberProject(projectId: string): void {
+  try {
+    window.sessionStorage.setItem(projectSelectionKey, projectId);
+  } catch {
+    // The saved catalog remains available if the tab cannot remember its selection.
+  }
+}
 
 function draftFromPlan(input: DecisionInputs): Draft {
   return Object.fromEntries(
@@ -32,12 +44,24 @@ function draftFromPlan(input: DecisionInputs): Draft {
 
 export default function SaasDecision(): React.JSX.Element {
   const { language } = useI18n();
-  const c = decisionCopy[language];
   const { money } = simulationFormat[language];
   const [kind, setKind] = useState<ProjectKind>("tool");
+  const [mode, setMode] = useState<EvidenceMode>("paid");
+  const [completionCriteria, setCompletionCriteria] = useState("");
+  const c =
+    mode === "pilot"
+      ? { ...decisionCopy[language], ...pilotDecisionCopy[language] }
+      : decisionCopy[language];
   const [draft, setDraft] = useState<Draft>({});
   const [assumptions, setAssumptions] = useState<DecisionInputs | null>(null);
-  const [record, setRecord] = useState<DecisionRecord | null>(null);
+  const [projects, setProjects] = useState<DecisionProject[]>([]);
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const [projectName, setProjectName] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const project = projects.find(({ id }) => id === projectId);
+  const record = project?.record;
+  const nameInput = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<
     "storageUnavailable" | "changedInTab" | "planSaved" | "outcomeSaved" | null
   >(null);
@@ -53,34 +77,77 @@ export default function SaasDecision(): React.JSX.Element {
     if (assumptions) title.current?.focus();
   }, [assumptions]);
 
-  useEffect(() => {
-    try {
-      const saved = readDecisionRecord(window.localStorage);
-      if (!saved) return;
-      setRecord(saved);
-      setKind(saved.plan.kind);
-      setDraft(draftFromPlan(saved.plan.inputs));
-    } catch {
-      setMessage("storageUnavailable");
-    }
+  const loadProject = useCallback((saved?: DecisionProject): void => {
+    setProjectId(saved?.id ?? null);
+    setProjectName(saved?.name ?? "");
+    setKind(saved?.record.plan.kind ?? "tool");
+    setMode(saved?.record.plan.evidenceMode ?? "paid");
+    setCompletionCriteria(saved?.record.plan.completionCriteria ?? "");
+    setDraft(saved ? draftFromPlan(saved.record.plan.inputs) : {});
+    setAssumptions(null);
+    setMessage(null);
+    if (saved) rememberProject(saved.id);
   }, []);
 
-  function persist(
+  useEffect(() => {
+    let cancelled = false;
+    async function restore(): Promise<void> {
+      try {
+        const saved = await readDecisionProjects(
+          window.indexedDB,
+          window.localStorage,
+        );
+        if (cancelled) return;
+        setProjects(saved);
+        let last: string | null = null;
+        try {
+          last = window.sessionStorage.getItem(projectSelectionKey);
+        } catch {
+          // Open the first saved project if session storage is blocked.
+        }
+        loadProject(saved.find(({ id }) => id === last) ?? saved[0]);
+      } catch {
+        if (!cancelled) setMessage("storageUnavailable");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    void restore();
+    return () => {
+      cancelled = true;
+    };
+  }, [loadProject]);
+
+  async function persist(
     next: DecisionRecord,
     success: "planSaved" | "outcomeSaved",
-  ): void {
+    name = project?.name ?? "",
+  ): Promise<void> {
+    if (saving) return;
+    setSaving(true);
+    setMessage(null);
     try {
-      const storage = window.localStorage;
-      if (
-        JSON.stringify(readDecisionRecord(storage)) !== JSON.stringify(record)
-      ) {
+      const id = project?.id ?? crypto.randomUUID();
+      const updated = { id, name: name.trim(), record: next };
+      const saved = await saveDecisionProject(
+        window.indexedDB,
+        window.localStorage,
+        updated,
+        project,
+      );
+      if (!saved) {
         setMessage("changedInTab");
         return;
       }
-      setRecord(writeDecisionRecord(storage, next));
+      setProjects(saved);
+      setProjectId(id);
+      if (success === "planSaved") setProjectName(updated.name);
+      rememberProject(id);
       setMessage(success);
     } catch {
       setMessage("storageUnavailable");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -95,11 +162,13 @@ export default function SaasDecision(): React.JSX.Element {
       (path !== "now" && path !== "later")
     )
       return;
-    persist(
+    void persist(
       {
         plan: {
           kind,
           path,
+          evidenceMode: mode,
+          completionCriteria: mode === "pilot" ? completionCriteria.trim() : "",
           target: target.valueAsNumber,
           inputs: assumptions,
           savedAt: Math.max(Date.now(), (record?.plan.savedAt ?? 0) + 1),
@@ -107,6 +176,7 @@ export default function SaasDecision(): React.JSX.Element {
         observation: record?.observation ?? null,
       },
       "planSaved",
+      projectName,
     );
   }
 
@@ -216,6 +286,14 @@ export default function SaasDecision(): React.JSX.Element {
     ];
   }
 
+  if (loading) {
+    return (
+      <p role="status" className="mx-auto max-w-5xl px-4 py-8">
+        {c.loadingProjects}
+      </p>
+    );
+  }
+
   const launch = content ? c.contentLaunch : c.launch;
   const build = content ? c.contentBuild : c.build;
   return (
@@ -235,13 +313,61 @@ export default function SaasDecision(): React.JSX.Element {
       >
         {message && c[message]}
       </div>
+      {projects.length > 0 && (
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="block min-w-0 w-full max-w-xs text-sm font-medium">
+            {c.savedProjects}
+            <select
+              disabled={saving}
+              value={projectId ?? ""}
+              onChange={(event) => {
+                const selected = projects.find(
+                  ({ id }) => id === event.target.value,
+                );
+                if (selected) loadProject(selected);
+              }}
+              className="mt-1 block min-h-11 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
+            >
+              <option value="" disabled>
+                {c.unsavedProject}
+              </option>
+              {projects.map(({ id, name }, index) => {
+                const label = name || c.unnamedProject(index + 1);
+                const duplicate = projects.some(
+                  (other) => other.id !== id && other.name === name && name,
+                );
+                return (
+                  <option key={id} value={id}>
+                    {duplicate ? `${label} (${index + 1})` : label}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
+          {project && (
+            <button
+              type="button"
+              disabled={saving}
+              className="btn-secondary btn-md min-h-11"
+              onClick={() => {
+                loadProject();
+                nameInput.current?.focus();
+              }}
+            >
+              {c.newProject}
+            </button>
+          )}
+        </div>
+      )}
       {record && (
         <DecisionFollowUp
+          key={projectId}
           headingRef={savedHeading}
           record={record}
-          save={(observation) =>
-            persist({ ...record, observation }, "outcomeSaved")
-          }
+          saving={saving}
+          save={(observation) => {
+            void persist({ ...record, observation }, "outcomeSaved");
+          }}
         />
       )}
       <form
@@ -250,6 +376,19 @@ export default function SaasDecision(): React.JSX.Element {
         onSubmit={submit}
         className="space-y-5 rounded-2xl border border-primary-200 bg-white p-4 sm:p-6"
       >
+        <label className="block max-w-xs text-sm font-medium">
+          {c.projectName}
+          <input
+            ref={nameInput}
+            type="text"
+            disabled={saving}
+            value={projectName}
+            placeholder={c.namePlaceholder}
+            maxLength={80}
+            onChange={(event) => setProjectName(event.target.value)}
+            className="mt-1 block min-h-11 w-full scroll-mt-20 rounded-lg border border-dark-500 bg-white px-3 text-base"
+          />
+        </label>
         <label className="block max-w-xs text-sm font-medium">
           {c.kind}
           <select
@@ -264,6 +403,38 @@ export default function SaasDecision(): React.JSX.Element {
             <option value="content">{c.content}</option>
           </select>
         </label>
+        <label
+          htmlFor="decision-evidence-mode"
+          className="block max-w-xs text-sm font-medium"
+        >
+          {c.evidenceMode}
+          <select
+            id="decision-evidence-mode"
+            value={mode}
+            onChange={(event) => {
+              setMode(event.target.value === "pilot" ? "pilot" : "paid");
+              setAssumptions(null);
+            }}
+            className="mt-1 block min-h-11 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
+          >
+            <option value="paid">{c.paidDemand}</option>
+            <option value="pilot">{c.freePilot}</option>
+          </select>
+        </label>
+        {mode === "pilot" && (
+          <label className="block max-w-xl text-sm font-medium">
+            {c.criteriaLabel}
+            <input
+              type="text"
+              value={completionCriteria}
+              disabled={saving}
+              maxLength={160}
+              placeholder={c.criteriaPlaceholder}
+              onChange={(event) => setCompletionCriteria(event.target.value)}
+              className="mt-1 block min-h-11 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
+            />
+          </label>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           {(["hours", "budget", "runway", "reach"] as const).map(field)}
         </div>
@@ -306,7 +477,10 @@ export default function SaasDecision(): React.JSX.Element {
                 <select
                   name="path"
                   defaultValue={
-                    record?.plan.kind === kind ? record.plan.path : "now"
+                    record?.plan.kind === kind &&
+                    record.plan.evidenceMode === mode
+                      ? record.plan.path
+                      : "now"
                   }
                   className="mt-1 block min-h-11 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
                 >
@@ -325,7 +499,10 @@ export default function SaasDecision(): React.JSX.Element {
                   inputMode="numeric"
                   required
                   defaultValue={
-                    record?.plan.kind === kind ? record.plan.target : ""
+                    record?.plan.kind === kind &&
+                    record.plan.evidenceMode === mode
+                      ? record.plan.target
+                      : ""
                   }
                   className="mt-1 block min-h-11 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
                 />
@@ -334,14 +511,22 @@ export default function SaasDecision(): React.JSX.Element {
             <p id="decision-target-hint" className="text-sm text-dark-700">
               {c.targetHint}
             </p>
-            <button type="submit" className="btn-primary btn-md min-h-12">
+            <button
+              type="submit"
+              disabled={saving}
+              className="btn-primary btn-md min-h-12"
+            >
               {record ? c.replace : c.save}
             </button>
           </form>
           <button
             type="button"
             className="btn-secondary btn-md min-h-12"
-            onClick={() => form.current?.querySelector("input")?.focus()}
+            onClick={() =>
+              form.current
+                ?.querySelector<HTMLInputElement>('input[type="number"]')
+                ?.focus()
+            }
           >
             {c.edit}
           </button>

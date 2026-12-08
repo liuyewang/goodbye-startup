@@ -467,7 +467,7 @@ export const en = {
       {
         title: "Project decision worksheet",
         content:
-          "If you save a worksheet plan or record its outcome, its inputs, target and observed counts remain in this browser. The worksheet does not send them to our server or to an AI model. Clear this site's browser data to remove the saved worksheet.",
+          "If you save a worksheet plan or record its outcome, the optional project name, inputs, completion criteria, target and observed counts remain in this browser. The worksheet does not send them to our server or to an AI model. Clear this site's browser data to remove all saved worksheet projects.",
       },
       {
         title: "What is sent to AI",

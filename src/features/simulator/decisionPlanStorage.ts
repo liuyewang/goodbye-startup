@@ -14,6 +14,7 @@ export type DecisionInputs = Record<DecisionField, number>;
 
 const ProjectKindSchema = z.enum(["tool", "content"]);
 const DecisionPathSchema = z.enum(["now", "later"]);
+const EvidenceModeSchema = z.enum(["paid", "pilot"]);
 const people = z.int().min(0).max(decisionFields.reach.max);
 const target = people.min(1);
 const timestamp = z
@@ -37,58 +38,203 @@ const DecisionInputsSchema = z.strictObject({
   buildCost: inputBounds(decisionFields.buildCost, 100),
 });
 
-const DecisionPlanSchema = z.strictObject({
+const LegacyDecisionPlanSchema = z.strictObject({
   kind: ProjectKindSchema,
   inputs: DecisionInputsSchema,
   path: DecisionPathSchema,
   target,
   savedAt: timestamp,
 });
+const boundedCriteria = z.string().trim().max(160);
+const DecisionPlanSchema = LegacyDecisionPlanSchema.extend({
+  evidenceMode: EvidenceModeSchema,
+  completionCriteria: boundedCriteria,
+});
 
-const DecisionObservationSchema = z
-  .strictObject({
-    kind: ProjectKindSchema,
-    path: DecisionPathSchema,
-    target,
-    reached: people,
-    paid: people,
-    observedAt: timestamp,
-    planSavedAt: timestamp,
-  })
-  .refine((observation) => observation.paid <= observation.reached, {
-    path: ["paid"],
-  });
+const DecisionObservationContextSchema = z.strictObject({
+  kind: ProjectKindSchema,
+  path: DecisionPathSchema,
+  target,
+  reached: people,
+  observedAt: timestamp,
+  planSavedAt: timestamp,
+});
+const LegacyDecisionObservationSchema = DecisionObservationContextSchema.extend(
+  { paid: people },
+).refine((observation) => observation.paid <= observation.reached, {
+  path: ["paid"],
+});
+const DecisionObservationSchema = DecisionObservationContextSchema.extend({
+  evidenceMode: EvidenceModeSchema,
+  completed: people,
+  completionCriteria: boundedCriteria.default(""),
+}).refine((observation) => observation.completed <= observation.reached, {
+  path: ["completed"],
+});
 
-const DecisionEnvelopeSchema = z.strictObject({
-  schemaVersion: z.literal(1),
+const DecisionRecordSchema = z.strictObject({
   plan: DecisionPlanSchema,
   observation: DecisionObservationSchema.nullable(),
 });
 
+const LegacyDecisionEnvelopeSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  plan: LegacyDecisionPlanSchema,
+  observation: LegacyDecisionObservationSchema.nullable(),
+});
+const legacyProjectId = "existing";
+const DecisionProjectSchema = z.strictObject({
+  id: z.union([z.literal(legacyProjectId), z.uuid().toLowerCase()]),
+  name: z.string().trim().max(80),
+  record: DecisionRecordSchema,
+});
+const DecisionProjectsEnvelopeSchema = z.strictObject({
+  schemaVersion: z.literal(2),
+  projects: z
+    .array(DecisionProjectSchema)
+    .refine(
+      (projects) =>
+        new Set(projects.map(({ id }) => id)).size === projects.length,
+      "Project IDs must be unique",
+    ),
+});
+
 export type ProjectKind = z.infer<typeof ProjectKindSchema>;
 export type DecisionPath = z.infer<typeof DecisionPathSchema>;
+export type EvidenceMode = z.infer<typeof EvidenceModeSchema>;
 export type DecisionPlan = z.infer<typeof DecisionPlanSchema>;
 export type DecisionObservation = z.infer<typeof DecisionObservationSchema>;
-export type DecisionRecord = {
-  plan: DecisionPlan;
-  observation: DecisionObservation | null;
-};
+export type DecisionRecord = z.infer<typeof DecisionRecordSchema>;
+export type DecisionProject = z.infer<typeof DecisionProjectSchema>;
 
-const decisionPlanKey = "gs_decision_plan_v1";
+const legacyDecisionPlanKey = "gs_decision_plan_v1";
+const decisionDatabaseName = "goodbye-decision-projects";
+const decisionStoreName = "worksheet";
+const decisionProjectsKey = "projects";
 
-export function readDecisionRecord(storage: Storage): DecisionRecord | null {
-  const raw = storage.getItem(decisionPlanKey);
+function readLegacyDecisionRecord(storage: Storage): DecisionRecord | null {
+  const raw = storage.getItem(legacyDecisionPlanKey);
   if (raw === null) return null;
   const value: unknown = JSON.parse(raw);
-  const { plan, observation } = DecisionEnvelopeSchema.parse(value);
-  return { plan, observation };
+  const { plan, observation } = LegacyDecisionEnvelopeSchema.parse(value);
+  const currentPlan: DecisionPlan = {
+    ...plan,
+    evidenceMode: "paid",
+    completionCriteria: "",
+  };
+  if (!observation) return { plan: currentPlan, observation: null };
+  const { paid, ...context } = observation;
+  return {
+    plan: currentPlan,
+    observation: {
+      ...context,
+      evidenceMode: "paid",
+      completed: paid,
+      completionCriteria: "",
+    },
+  };
 }
 
-export function writeDecisionRecord(
-  storage: Storage,
-  record: DecisionRecord,
-): DecisionRecord {
-  const value = DecisionEnvelopeSchema.parse({ ...record, schemaVersion: 1 });
-  storage.setItem(decisionPlanKey, JSON.stringify(value));
-  return { plan: value.plan, observation: value.observation };
+function openDecisionDatabase(factory: IDBFactory): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = factory.open(decisionDatabaseName, 1);
+    let blocked = false;
+    request.onblocked = () => {
+      blocked = true;
+      reject(
+        new Error("The project database is blocked by another connection."),
+      );
+    };
+    request.onupgradeneeded = () => {
+      request.result.createObjectStore(decisionStoreName);
+    };
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const database = request.result;
+      if (blocked) {
+        database.close();
+        return;
+      }
+      database.onversionchange = () => database.close();
+      resolve(database);
+    };
+  });
+}
+
+async function withDecisionStore<Result>(
+  factory: IDBFactory,
+  mode: "readonly" | "readwrite",
+  operation: (value: unknown, store: IDBObjectStore) => Result,
+): Promise<Result> {
+  const database = await openDecisionDatabase(factory);
+  try {
+    return await new Promise<Result>((resolve, reject) => {
+      const transaction = database.transaction(decisionStoreName, mode);
+      const store = transaction.objectStore(decisionStoreName);
+      let result: Result;
+      let failure: unknown;
+      transaction.oncomplete = () => resolve(result);
+      transaction.onabort = () =>
+        reject(
+          failure ?? transaction.error ?? new Error("Project storage aborted."),
+        );
+      const request = store.get(decisionProjectsKey);
+      request.onsuccess = () => {
+        try {
+          // Keep follow-up requests in this callback while the transaction is active.
+          result = operation(request.result, store);
+        } catch (error) {
+          failure = error;
+          transaction.abort();
+        }
+      };
+    });
+  } finally {
+    database.close();
+  }
+}
+
+function parseDecisionProjects(
+  value: unknown,
+  legacyStorage: Storage,
+): DecisionProject[] {
+  if (value !== undefined)
+    return DecisionProjectsEnvelopeSchema.parse(value).projects;
+  const record = readLegacyDecisionRecord(legacyStorage);
+  return record ? [{ id: legacyProjectId, name: "", record }] : [];
+}
+
+export function readDecisionProjects(
+  factory: IDBFactory,
+  legacyStorage: Storage,
+): Promise<DecisionProject[]> {
+  return withDecisionStore(factory, "readonly", (value) =>
+    parseDecisionProjects(value, legacyStorage),
+  );
+}
+
+export function saveDecisionProject(
+  factory: IDBFactory,
+  legacyStorage: Storage,
+  updated: DecisionProject,
+  previous: DecisionProject | undefined,
+): Promise<DecisionProject[] | null> {
+  return withDecisionStore(factory, "readwrite", (value, store) => {
+    const projects = parseDecisionProjects(value, legacyStorage);
+    const incoming = DecisionProjectSchema.parse(updated);
+    const expected = previous && DecisionProjectSchema.parse(previous);
+    const current = projects.find(({ id }) => id === incoming.id);
+    if (JSON.stringify(current) !== JSON.stringify(expected)) return null;
+
+    const envelope = DecisionProjectsEnvelopeSchema.parse({
+      schemaVersion: 2,
+      projects: current
+        ? projects.map((project) =>
+            project.id === incoming.id ? incoming : project,
+          )
+        : [...projects, incoming],
+    });
+    store.put(envelope, decisionProjectsKey);
+    return envelope.projects;
+  });
 }

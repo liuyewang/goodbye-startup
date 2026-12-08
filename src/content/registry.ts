@@ -1,4 +1,5 @@
 import { decisionCopy } from "../features/simulator/decisionCopy.ts";
+import { pilotDecisionCopy } from "../features/simulator/pilotDecisionCopy.ts";
 import { lifeCopy, LIFE_URL, LIFE_SOURCE } from "../features/life/copy.ts";
 import type { Metadata } from "next";
 import { articles } from "./articles.ts";
@@ -177,6 +178,7 @@ export function publicMarkdown(path: string): string {
             decisionCopy.en.title,
             decisionCopy.en.description,
             decisionCopy.en.contentDescription,
+            pilotDecisionCopy.en.description,
             decisionCopy.en.privacy,
             lifeCopy.en.description,
             lifeCopy.en.boundary,
