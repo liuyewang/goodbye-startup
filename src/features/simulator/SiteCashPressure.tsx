@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   getSiteCashPressure,
   siteCashInputSchema,
+  siteCashScheduledPayoutSchema,
   type SiteCashInputs,
 } from "../../domain/simulation/siteCashPressure";
 import { useI18n } from "../../i18n";
@@ -23,15 +24,26 @@ const lastClosedMonth = (): string => {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 };
 
-const moneyFields = new Set<keyof SiteCashInputs>([
+function followingMonth(month: string): string {
+  const [year, number] = month.split("-").map(Number);
+  return number === 12
+    ? `${year + 1}-01`
+    : `${year}-${String(number + 1).padStart(2, "0")}`;
+}
+
+type CashField = keyof SiteCashInputs | "scheduledTrafficPayoutCents";
+type ComparedSiteMonth = SavedSiteMonth & {
+  scheduledTrafficPayoutCents?: number;
+};
+
+const moneyFields = new Set<CashField>([
   "trafficReceiptsCents",
   "otherReceiptsCents",
   "costsCents",
   "extraCostsCents",
+  "scheduledTrafficPayoutCents",
 ]);
-const draftFrom = (
-  report?: SavedSiteMonth,
-): Record<keyof SiteCashInputs, string> => ({
+const draftFrom = (report?: SavedSiteMonth): Record<CashField, string> => ({
   pageviews: report ? String(report.inputs.pageviews) : "",
   trafficReceiptsCents: report
     ? String(report.inputs.trafficReceiptsCents / 100)
@@ -42,6 +54,7 @@ const draftFrom = (
   costsCents: report ? String(report.inputs.costsCents / 100) : "",
   trafficDropPercent: report ? String(report.inputs.trafficDropPercent) : "",
   extraCostsCents: report ? String(report.inputs.extraCostsCents / 100) : "0",
+  scheduledTrafficPayoutCents: "",
 });
 
 const keyOf = (item: Pick<SavedSiteMonth, "siteName" | "month">): string =>
@@ -58,7 +71,7 @@ export default function SiteCashPressure(): React.JSX.Element {
   const [siteName, setSiteName] = useState("");
   const [month, setMonth] = useState(lastClosedMonth);
   const [draft, setDraft] = useState(draftFrom);
-  const [report, setReport] = useState<SavedSiteMonth | null>(null);
+  const [report, setReport] = useState<ComparedSiteMonth | null>(null);
   const [months, setMonths] = useState<SavedSiteMonth[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -92,8 +105,9 @@ export default function SiteCashPressure(): React.JSX.Element {
 
   function compare(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
+    const { scheduledTrafficPayoutCents: payoutDraft, ...monthDraft } = draft;
     const values = Object.fromEntries(
-      Object.entries(draft).map(([key, raw]) => [
+      Object.entries(monthDraft).map(([key, raw]) => [
         key,
         raw === ""
           ? undefined
@@ -103,17 +117,26 @@ export default function SiteCashPressure(): React.JSX.Element {
       ]),
     );
     const parsed = siteCashInputSchema.safeParse(values);
+    const payout = siteCashScheduledPayoutSchema.safeParse(
+      payoutDraft === "" ? undefined : Math.round(Number(payoutDraft) * 100),
+    );
     if (
       !siteName.trim() ||
       !/^(?:19\d{2}|[2-9]\d{3})-(?:0[1-9]|1[0-2])$/u.test(month) ||
       month > lastClosedMonth() ||
-      !parsed.success
+      !parsed.success ||
+      !payout.success
     ) {
       setStatus("invalid");
       return;
     }
     setStatus(null);
-    setReport({ siteName: siteName.trim(), month, inputs: parsed.data });
+    setReport({
+      siteName: siteName.trim(),
+      month,
+      inputs: parsed.data,
+      scheduledTrafficPayoutCents: payout.data,
+    });
   }
 
   function load(key: string): void {
@@ -133,9 +156,10 @@ export default function SiteCashPressure(): React.JSX.Element {
     if (!report || saving) return;
     setSaving(true);
     try {
+      const { siteName, month, inputs } = report;
       const updated = await saveSiteCashMonth(
         window.indexedDB,
-        report,
+        { siteName, month, inputs },
         existing,
       );
       if (updated) {
@@ -156,8 +180,13 @@ export default function SiteCashPressure(): React.JSX.Element {
     setStatus(null);
   }
 
+  function clearPayoutComparison(): void {
+    setDraft((previous) => ({ ...previous, scheduledTrafficPayoutCents: "" }));
+    clearComparison();
+  }
+
   function field(
-    key: keyof SiteCashInputs,
+    key: CashField,
     max: number,
     hint?: string,
     min = 0,
@@ -182,7 +211,7 @@ export default function SiteCashPressure(): React.JSX.Element {
           min={min}
           max={max}
           step={dollars ? "0.01" : "1"}
-          required
+          required={key !== "scheduledTrafficPayoutCents"}
           value={draft[key]}
           className={inputClass}
           onChange={(event) => {
@@ -203,7 +232,10 @@ export default function SiteCashPressure(): React.JSX.Element {
         )
         .sort((a, b) => b.month.localeCompare(a.month))[0]
     : undefined;
-  const result = report ? getSiteCashPressure(report.inputs) : null;
+  const usesScheduledPayout = report?.scheduledTrafficPayoutCents !== undefined;
+  const result = report
+    ? getSiteCashPressure(report.inputs, report.scheduledTrafficPayoutCents)
+    : null;
   const maxCostCut = Math.min(
     1_000_000,
     Math.max(0, Math.round(Number(draft.costsCents) * 100) / 100 || 0),
@@ -280,7 +312,7 @@ export default function SiteCashPressure(): React.JSX.Element {
                 className={inputClass}
                 onChange={(event) => {
                   setSiteName(event.target.value);
-                  clearComparison();
+                  clearPayoutComparison();
                 }}
               />
             </label>
@@ -298,7 +330,7 @@ export default function SiteCashPressure(): React.JSX.Element {
                 className={inputClass}
                 onChange={(event) => {
                   setMonth(event.target.value);
-                  clearComparison();
+                  clearPayoutComparison();
                 }}
               />
             </label>
@@ -313,6 +345,7 @@ export default function SiteCashPressure(): React.JSX.Element {
           <div className="grid gap-4 sm:grid-cols-2">
             {field("trafficDropPercent", 100)}
             {field("extraCostsCents", 1_000_000, c.costChangeHint, -maxCostCut)}
+            {field("scheduledTrafficPayoutCents", 1_000_000, c.payoutHint)}
           </div>
         </fieldset>
         <button
@@ -340,7 +373,13 @@ export default function SiteCashPressure(): React.JSX.Element {
             {report.siteName} · {report.month}
           </p>
           <ComparisonTable
-            columns={[c.metric, c.recorded, c.stressed]}
+            columns={[
+              c.metric,
+              c.recorded,
+              usesScheduledPayout
+                ? c.payoutScenario(followingMonth(report.month))
+                : c.stressed,
+            ]}
             rows={[
               [
                 c.viewRow,
@@ -375,7 +414,9 @@ export default function SiteCashPressure(): React.JSX.Element {
           />
           {report.inputs.extraCostsCents !== 0 && (
             <p className="text-sm text-dark-700">
-              {c.unchangedCosts(
+              {(usesScheduledPayout
+                ? c.unchangedPayoutCosts
+                : c.unchangedCosts)(
                 result.scenarioNetBeforeCostChangeCents === null
                   ? c.noYield
                   : money(result.scenarioNetBeforeCostChangeCents),
@@ -383,13 +424,15 @@ export default function SiteCashPressure(): React.JSX.Element {
             </p>
           )}
           <p className="font-semibold">
-            {result.breakEvenPageviews === null
-              ? report.inputs.pageviews > 0
-                ? c.noFiniteBreakEven
-                : c.noBreakEven
-              : result.breakEvenPageviews === 0
-                ? c.coveredByOtherCash
-                : c.breakEven(number.format(result.breakEvenPageviews))}
+            {usesScheduledPayout
+              ? c.payoutTiming
+              : result.breakEvenPageviews === null
+                ? report.inputs.pageviews > 0
+                  ? c.noFiniteBreakEven
+                  : c.noBreakEven
+                : result.breakEvenPageviews === 0
+                  ? c.coveredByOtherCash
+                  : c.breakEven(number.format(result.breakEvenPageviews))}
           </p>
           {result.scenarioNetCents !== null && result.scenarioNetCents < 0 && (
             <p className="font-medium text-rose-800">
@@ -404,7 +447,9 @@ export default function SiteCashPressure(): React.JSX.Element {
               )}
             </p>
           )}
-          <p className="text-sm text-dark-700">{c.assumptions}</p>
+          <p className="text-sm text-dark-700">
+            {usesScheduledPayout ? c.payoutAssumptions : c.assumptions}
+          </p>
           <div className="space-y-2">
             <button
               type="button"
@@ -414,7 +459,9 @@ export default function SiteCashPressure(): React.JSX.Element {
             >
               {existing ? c.replace : c.save}
             </button>
-            <p className="text-sm text-dark-600">{c.privacy}</p>
+            <p className="text-sm text-dark-600">
+              {usesScheduledPayout ? c.payoutPrivacy : c.privacy}
+            </p>
           </div>
         </section>
       )}

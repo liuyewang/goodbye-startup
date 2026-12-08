@@ -25,6 +25,7 @@ test("stress-tests paid costs and returns to compare a second month on the same 
   const costs = page.getByLabel("Cash paid (USD)");
   const decline = page.getByLabel("Page views decline (%)");
   const costChange = page.getByLabel("Monthly cost change (USD)");
+  const scheduled = page.getByLabel("Scheduled traffic-linked cash next month");
   const compare = page.getByRole("button", { name: "Compare cash scenarios" });
   const balance = page
     .getByRole("row", { name: /Net cash flow/ })
@@ -62,6 +63,31 @@ test("stress-tests paid costs and returns to compare a second month on the same 
     ),
   ).toBeVisible();
   await expect(page.getByText("Break-even page views: 6,000")).toBeVisible();
+
+  await scheduled.fill("0");
+  await compare.click();
+  await expect(balance).toHaveText(["$50.00", "-$150.00"]);
+  await scheduled.fill("260");
+  await decline.fill("100");
+  await compare.click();
+  await expect(
+    page.getByRole("columnheader", { name: "Scheduled cash for 2025-11" }),
+  ).toBeVisible();
+  await expect(balance).toHaveText(["$50.00", "$110.00"]);
+  await expect(page.getByText(/Break-even page views/u)).toHaveCount(0);
+  await decline.fill("40");
+  await compare.click();
+  await expect(balance).toHaveText(["$50.00", "$110.00"]);
+
+  await month.fill("2025-11");
+  await expect(scheduled).toHaveValue("");
+  await month.fill("2025-10");
+  await scheduled.fill("260");
+  await site.fill("Different site");
+  await expect(scheduled).toHaveValue("");
+  await site.fill("Ad-supported guide");
+  await scheduled.fill("260");
+  await compare.click();
   await save.click();
   await expect(page.getByRole("status")).toHaveText(
     "Month saved in this browser.",
@@ -71,6 +97,7 @@ test("stress-tests paid costs and returns to compare a second month on the same 
   const saved = page.getByLabel("Saved site months");
   await saved.selectOption({ label: "Ad-supported guide · 2025-10" });
   await expect(balance).toHaveText(["$50.00", "$0.00"]);
+  await expect(scheduled).toHaveValue("");
   await expect(costChange).toHaveValue("-50");
   await page.getByRole("button", { name: "Enter another month" }).click();
   await expect(site).toHaveValue("Ad-supported guide");
@@ -104,6 +131,7 @@ test("stress-tests paid costs and returns to compare a second month on the same 
     page.getByRole("heading", { name: "站点现金压力预演" }),
   ).toBeVisible();
   await expect(page.getByLabel("情景成本变动（美元）")).toBeVisible();
+  await expect(page.getByLabel("下月已排期的流量相关回款")).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);

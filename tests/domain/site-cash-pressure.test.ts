@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import {
   getSiteCashPressure,
   siteCashInputSchema,
+  siteCashScheduledPayoutSchema,
 } from "../../src/domain/simulation/siteCashPressure";
 
 const baseline = {
@@ -22,6 +23,75 @@ it("compares observed cash and a traffic drop at the observed yield", () => {
     scenarioNetCents: -5_000,
     breakEvenPageviews: 8_000,
   });
+});
+
+it("counts a scheduled payout once at different traffic levels and applies a cost cut", () => {
+  const input = { ...baseline, extraCostsCents: -5_000 };
+  expect(getSiteCashPressure(input, 20_000)).toEqual({
+    actualNetCents: 5_000,
+    scenarioPageviews: 6_000,
+    projectedTrafficReceiptsCents: 20_000,
+    scenarioNetBeforeCostChangeCents: 0,
+    scenarioNetCents: 5_000,
+    breakEvenPageviews: null,
+  });
+  expect(
+    getSiteCashPressure({ ...input, trafficDropPercent: 100 }, 20_000),
+  ).toMatchObject({
+    scenarioPageviews: 0,
+    projectedTrafficReceiptsCents: 20_000,
+    scenarioNetCents: 5_000,
+  });
+});
+
+it("uses a scheduled zero and omits break-even views even when other receipts cover costs", () => {
+  expect(
+    getSiteCashPressure({ ...baseline, otherReceiptsCents: 30_000 }, 0),
+  ).toMatchObject({
+    projectedTrafficReceiptsCents: 0,
+    scenarioNetCents: 0,
+    breakEvenPageviews: null,
+  });
+});
+
+it("uses an explicit payout without recorded views", () => {
+  expect(getSiteCashPressure({ ...baseline, pageviews: 0 }, 30_000)).toEqual({
+    actualNetCents: 5_000,
+    scenarioPageviews: 0,
+    projectedTrafficReceiptsCents: 30_000,
+    scenarioNetBeforeCostChangeCents: 10_000,
+    scenarioNetCents: 10_000,
+    breakEvenPageviews: null,
+  });
+});
+
+it("uses the disclosed Midwest Foodie scheduled ad receipts for that line only", () => {
+  const result = getSiteCashPressure(
+    {
+      pageviews: 699_282,
+      trafficReceiptsCents: 4_992_000,
+      // This public example does not establish actual other receipts or costs.
+      otherReceiptsCents: 0,
+      costsCents: 0,
+      trafficDropPercent: 19,
+      extraCostsCents: 0,
+    },
+    4_243_400,
+  );
+  expect(result.projectedTrafficReceiptsCents).toBe(4_243_400);
+});
+
+it("validates the optional payout as nonnegative whole cents", () => {
+  expect(siteCashScheduledPayoutSchema.safeParse(undefined).success).toBe(true);
+  expect(siteCashScheduledPayoutSchema.safeParse(100_000_000).success).toBe(
+    true,
+  );
+  for (const invalid of [-1, 0.5, 100_000_001, Infinity]) {
+    expect(siteCashScheduledPayoutSchema.safeParse(invalid).success).toBe(
+      false,
+    );
+    expect(() => getSiteCashPressure(baseline, invalid)).toThrow();
+  }
 });
 
 it.each([

@@ -21,11 +21,16 @@ const en = {
   extraCostsCents: "Monthly cost change (USD)",
   costChangeHint:
     "Use a negative amount for spending you could cut (for example, -50), or a positive amount for added spending.",
+  scheduledTrafficPayoutCents:
+    "Scheduled traffic-linked cash next month (USD, optional)",
+  payoutHint:
+    "Use the full payout total already earned and due the month after your closed month. Leave this blank if the total is unknown. Enter 0 only if you expect no traffic-linked payout.",
   compare: "Compare cash scenarios",
   result: "Cash comparison",
   metric: "Metric",
   recorded: "Recorded month",
   stressed: "Stress scenario",
+  payoutScenario: (month: string) => `Scheduled cash for ${month}`,
   viewRow: "Page views",
   trafficRow: "Traffic-linked cash",
   otherRow: "Other cash received",
@@ -33,6 +38,10 @@ const en = {
   balance: "Net cash flow",
   unchangedCosts: (balance: string) =>
     `Net cash flow at the same traffic with costs unchanged: ${balance}`,
+  unchangedPayoutCosts: (balance: string) =>
+    `Net cash flow with this payout and costs unchanged: ${balance}`,
+  payoutTiming:
+    "This payout reflects prior activity. Lower traffic affects cash when the platform pays out the new earnings.",
   breakEven: (views: string) => `Break-even page views: ${views}`,
   noBreakEven: "Break-even page views are unknown without recorded traffic.",
   noFiniteBreakEven:
@@ -43,6 +52,8 @@ const en = {
     `Previous recorded net cash flow (${month}): ${balance}`,
   assumptions:
     "The scenario keeps cash per page view and other receipts fixed. The cost change applies to the scenario month only. Cash is rounded to cents. Break-even uses the unrounded yield. A different traffic mix or payout schedule can change the result.",
+  payoutAssumptions:
+    "Net cash assumes the payout arrives as scheduled, other receipts stay the same, and the cost change applies to the payout month.",
   cashGap: (value: string) =>
     `Cash paid exceeds receipts by ${value} in this scenario.`,
   noYield: "Unknown without recorded page views",
@@ -52,11 +63,13 @@ const en = {
   save: "Save month in this browser",
   replace: "Update saved month",
   saved: "Month saved in this browser.",
-  invalid: "Use a completed month and fill in each field.",
+  invalid: "Use a completed month and fill in the required fields.",
   unavailable:
     "Saving or reading months is unavailable in this browser. You can still calculate a scenario.",
   changed: "This month changed in another tab. Reload it before saving again.",
   privacy: "Saved site names and figures stay in this browser.",
+  payoutPrivacy:
+    "The closed month stays in this browser when saved. Re-enter the scheduled payout after reopening the month.",
 };
 
 const zh: typeof en = {
@@ -79,17 +92,25 @@ const zh: typeof en = {
   trafficDropPercent: "页面浏览量降幅（%）",
   extraCostsCents: "情景成本变动（美元）",
   costChangeHint: "削减可取消的支出填负数（例如 -50），增加支出填正数。",
+  scheduledTrafficPayoutCents: "下月已排期的流量相关回款（美元，选填）",
+  payoutHint:
+    "填写结算月后一个月应到账、且已赚取的流量相关回款合计。合计未知时留空，预计没有这类回款才填 0。",
   compare: "比较现金情景",
   result: "现金对照",
   metric: "指标",
   recorded: "已结算月份",
   stressed: "压力情景",
+  payoutScenario: (month) => `${month} 按计划到账`,
   viewRow: "页面浏览量",
   trafficRow: "流量相关实收",
   otherRow: "其他实收",
   costRow: "现金支出",
   balance: "净现金流",
   unchangedCosts: (balance) => `同样流量下维持原支出时的净现金流：${balance}`,
+  unchangedPayoutCosts: (balance) =>
+    `按计划到账且维持原支出时的净现金流：${balance}`,
+  payoutTiming:
+    "这笔回款来自之前的流量。流量下降的现金影响会在新一期收入到账时体现。",
   breakEven: (views) => `收支平衡所需浏览量：${views}`,
   noBreakEven: "缺少实际浏览量，无法确定收支平衡所需的浏览量。",
   noFiniteBreakEven:
@@ -99,6 +120,8 @@ const zh: typeof en = {
     `上次记录的净现金流（${month}）：${balance}`,
   assumptions:
     "情景假定每次浏览收益和其他实收保持不变。成本变动只计入情景月。现金四舍五入到分，收支平衡使用舍入前的每次浏览收益。流量结构或到账时间变化会影响结果。",
+  payoutAssumptions:
+    "此处假设回款按计划到账，其他收款维持原金额，成本变动计入回款月。",
   cashGap: (value) => `此情景下，实付将比实收多 ${value}。`,
   noYield: "缺少实际浏览量，结果未知",
   savedMonths: "已保存的站点月份",
@@ -107,10 +130,12 @@ const zh: typeof en = {
   save: "将本月保存到此浏览器",
   replace: "更新已保存月份",
   saved: "月份已保存到此浏览器。",
-  invalid: "请选择一个已结束的月份并填完各项数据。",
+  invalid: "请选择一个已结束的月份并填完必填数据。",
   unavailable: "此浏览器无法读取或保存月份。你仍可计算情景。",
   changed: "该月记录已在另一个标签页更新。请刷新后再保存。",
   privacy: "保存的站点名称和数据只留在此浏览器。",
+  payoutPrivacy:
+    "结算月份保存在此浏览器。重新打开时，请按最新账单填写预计回款。",
 };
 
 export const siteCashCopy = { en, zh };
