@@ -11,11 +11,15 @@ import {
 } from "../../domain/simulation/siteCashPressure";
 import { useI18n } from "../../i18n";
 import ComparisonTable from "./ComparisonTable";
+import SiteCashForecastReview from "./SiteCashForecastReview";
 import { simulationFormat } from "./format";
 import { siteCashCopy } from "./siteCashCopy";
 import {
+  readSiteCashForecasts,
   readSiteCashMonths,
+  saveSiteCashForecast,
   saveSiteCashMonth,
+  type SavedSiteCashForecast,
   type SavedSiteMonth,
 } from "./siteCashStorage";
 
@@ -91,10 +95,20 @@ export default function SiteCashPressure(): React.JSX.Element {
   const [draft, setDraft] = useState(draftFrom);
   const [report, setReport] = useState<ComparedSiteMonth | null>(null);
   const [months, setMonths] = useState<SavedSiteMonth[]>([]);
+  const [forecasts, setForecasts] = useState<SavedSiteCashForecast[]>([]);
+  const [forecastStorageError, setForecastStorageError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<
-    "saved" | "invalid" | "unavailable" | "changed" | null
+    | "saved"
+    | "invalid"
+    | "unavailable"
+    | "changed"
+    | "forecastSaved"
+    | "forecastChanged"
+    | "forecastUnavailable"
+    | "forecastClosed"
+    | null
   >(null);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
   const monthInput = useRef<HTMLInputElement>(null);
@@ -102,14 +116,17 @@ export default function SiteCashPressure(): React.JSX.Element {
   useEffect(() => {
     let cancelled = false;
     async function restore(): Promise<void> {
-      try {
-        const stored = await readSiteCashMonths(window.indexedDB);
-        if (!cancelled) setMonths(stored);
-      } catch {
-        if (!cancelled) setStatus("unavailable");
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+      const [savedMonths, savedForecasts] = await Promise.allSettled([
+        Promise.resolve().then(() => readSiteCashMonths(window.indexedDB)),
+        Promise.resolve().then(() => readSiteCashForecasts(window.indexedDB)),
+      ]);
+      if (cancelled) return;
+      if (savedMonths.status === "fulfilled") setMonths(savedMonths.value);
+      else setStatus("unavailable");
+      if (savedForecasts.status === "fulfilled")
+        setForecasts(savedForecasts.value);
+      else setForecastStorageError(true);
+      setLoading(false);
     }
     void restore();
     return () => {
@@ -293,6 +310,17 @@ export default function SiteCashPressure(): React.JSX.Element {
   const scenarioCosts =
     (report?.overrides?.costs?.baseCents ?? report?.inputs.costsCents ?? 0) +
     costChange;
+  const nextMonth = report ? followingMonth(report.month) : null;
+  const canForecastNextMonth =
+    nextMonth !== null && nextMonth > lastClosedMonth();
+  const forecastForNextMonth = forecasts.find(
+    (forecast) =>
+      forecast.siteName === report?.siteName && forecast.month === nextMonth,
+  );
+  const forecastToReview = forecasts.find(
+    (forecast) =>
+      forecast.siteName === report?.siteName && forecast.month === report.month,
+  );
   const maxCostCut = Math.min(
     1_000_000,
     Math.max(
@@ -301,6 +329,56 @@ export default function SiteCashPressure(): React.JSX.Element {
         100 || 0,
     ),
   );
+
+  async function saveForecast(): Promise<void> {
+    if (
+      !report ||
+      !nextMonth ||
+      !result ||
+      loading ||
+      saving ||
+      forecastStorageError
+    )
+      return;
+    if (nextMonth <= lastClosedMonth()) {
+      setStatus("forecastClosed");
+      return;
+    }
+    setSaving(true);
+    try {
+      const saved = await saveSiteCashForecast(
+        window.indexedDB,
+        {
+          schemaVersion: 1,
+          siteName: report.siteName,
+          sourceMonth: report.month,
+          month: nextMonth,
+          savedAt: Date.now(),
+          pageviews: result.scenarioPageviews,
+          trafficReceiptsCents: result.projectedTrafficReceiptsCents,
+          otherReceiptsCents:
+            report.overrides?.otherReceiptsCents ??
+            report.inputs.otherReceiptsCents,
+          costsCents: scenarioCosts,
+        },
+        forecastForNextMonth,
+      );
+      if (saved) {
+        setForecasts(saved);
+        setStatus("forecastSaved");
+      } else {
+        setStatus("forecastChanged");
+      }
+    } catch {
+      setStatus(
+        nextMonth <= lastClosedMonth()
+          ? "forecastClosed"
+          : "forecastUnavailable",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <section
@@ -529,14 +607,27 @@ export default function SiteCashPressure(): React.JSX.Element {
                 : c.assumptions}
           </p>
           <div className="space-y-2">
-            <button
-              type="button"
-              disabled={loading || saving}
-              className="btn-secondary btn-md min-h-11"
-              onClick={() => void save()}
-            >
-              {existing ? c.replace : c.save}
-            </button>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                disabled={loading || saving}
+                className="btn-secondary btn-md min-h-11"
+                onClick={() => void save()}
+              >
+                {existing ? c.replace : c.save}
+              </button>
+              {canForecastNextMonth && (
+                <button
+                  type="button"
+                  disabled={loading || saving || forecastStorageError}
+                  aria-describedby="site-cash-forecast-hint"
+                  className="btn-secondary btn-md min-h-11"
+                  onClick={() => void saveForecast()}
+                >
+                  {forecastForNextMonth ? c.replaceForecast : c.saveForecast}
+                </button>
+              )}
+            </div>
             <p className="text-sm text-dark-600">
               {usesOverrides
                 ? c.overridePrivacy
@@ -544,7 +635,26 @@ export default function SiteCashPressure(): React.JSX.Element {
                   ? c.payoutPrivacy
                   : c.privacy}
             </p>
+            {canForecastNextMonth && (
+              <p id="site-cash-forecast-hint" className="text-sm text-dark-600">
+                {forecastStorageError
+                  ? c.forecastUnavailable
+                  : c.forecastSaveHint(nextMonth)}
+              </p>
+            )}
+            {canForecastNextMonth && forecastForNextMonth && (
+              <p className="text-sm font-medium">
+                {c.forecastSavedFor(nextMonth)}
+              </p>
+            )}
           </div>
+          {forecastToReview && (
+            <SiteCashForecastReview
+              forecast={forecastToReview}
+              actual={report.inputs}
+              actualNetCents={result.actualNetCents}
+            />
+          )}
         </section>
       )}
     </section>

@@ -75,6 +75,27 @@ const en = {
   save: "Save month in this browser",
   replace: "Update saved month",
   saved: "Month saved in this browser.",
+  saveForecast: "Save next-month forecast",
+  replaceForecast: "Update saved forecast",
+  forecastSaved: "Forecast saved in this browser.",
+  forecastChanged:
+    "This forecast changed in another tab. Reload before saving again.",
+  forecastUnavailable:
+    "This browser could not read or save the forecast. You can still compare cash scenarios.",
+  forecastClosed:
+    "That forecast month has already closed. Enter its actuals to review any saved forecast.",
+  forecastSaveHint: (month: string) =>
+    `Save this forecast for ${month} in this browser. After the month closes, enter its actuals to compare them.`,
+  forecastSavedFor: (month: string) => `Saved forecast for ${month}`,
+  forecastReview: (month: string) => `Forecast review for ${month}`,
+  forecastMadeFrom: (month: string) =>
+    `This forecast used the closed month of ${month} as its baseline.`,
+  forecastColumn: "Forecast",
+  actualColumn: "Actual",
+  differenceColumn: "Difference",
+  forecastUnknown: "Unknown",
+  forecastDifferenceHint:
+    "Difference is actual minus forecast. A positive difference for cash paid means you paid more than forecast.",
   invalid: "Use a completed month and fill in the required fields.",
   unavailable:
     "Saving or reading months is unavailable in this browser. You can still calculate a scenario.",
@@ -155,6 +176,23 @@ const zh: typeof en = {
   save: "将本月保存到此浏览器",
   replace: "更新已保存月份",
   saved: "月份已保存到此浏览器。",
+  saveForecast: "保存下月预测",
+  replaceForecast: "更新已保存预测",
+  forecastSaved: "预测已保存到此浏览器。",
+  forecastChanged: "预测已在另一个标签页更新。请刷新后再保存。",
+  forecastUnavailable: "此浏览器无法读取或保存预测。你仍可比较现金情景。",
+  forecastClosed: "预测月份已经结束。录入该月实绩后，可复盘已保存的预测。",
+  forecastSaveHint: (month) =>
+    `将 ${month} 的预测保存到此浏览器。该月结束后，录入实绩即可对照。`,
+  forecastSavedFor: (month) => `${month} 的已保存预测`,
+  forecastReview: (month) => `${month} 预测复盘`,
+  forecastMadeFrom: (month) => `此预测以 ${month} 的结算记录为基准。`,
+  forecastColumn: "预测",
+  actualColumn: "实绩",
+  differenceColumn: "差额",
+  forecastUnknown: "未知",
+  forecastDifferenceHint:
+    "差额为实绩减去预测。现金支出差额为正表示比预测多付。",
   invalid: "请选择一个已结束的月份并填完必填数据。",
   unavailable: "此浏览器无法读取或保存月份。你仍可计算情景。",
   changed: "该月记录已在另一个标签页更新。请刷新后再保存。",

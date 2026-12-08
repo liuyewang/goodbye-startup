@@ -1,5 +1,111 @@
 import { expect, test } from "@playwright/test";
 
+test("returns at month end to compare the saved forecast with actuals", async ({
+  page,
+}) => {
+  const api: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/api/")) api.push(path);
+  });
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.clock.setFixedTime(new Date("2026-11-10T12:00:00Z"));
+  await page.goto("/simulator#cash-pressure");
+  const site = page.getByLabel("Site name");
+  const month = page.getByLabel("Closed month");
+  const views = page.getByLabel("Recorded page views");
+  const linked = page.getByLabel("Traffic-linked cash received (USD)");
+  const other = page.getByLabel("Other cash received (USD)", { exact: true });
+  const paid = page.getByLabel("Cash paid (USD)");
+  const decline = page.getByLabel("Page views decline (%)");
+  const compare = page.getByRole("button", { name: "Compare cash scenarios" });
+  const saveForecast = page.getByRole("button", {
+    name: "Save next-month forecast",
+  });
+  const saveMonth = page.getByRole("button", {
+    name: "Save month in this browser",
+  });
+  const review = page.getByRole("table", {
+    name: "Forecast review for 2026-11",
+  });
+  await site.fill("Monthly content decisions");
+  await month.fill("2026-10");
+  await views.fill("10000");
+  await linked.fill("250");
+  await other.fill("100");
+  await paid.fill("300");
+  await decline.fill("40");
+  await page.getByLabel("Expected other cash next month").fill("0");
+  await page
+    .getByLabel("Expected cash paid next month before changes")
+    .fill("60");
+  await compare.click();
+  await expect(
+    page.getByRole("row", { name: /Net cash flow/ }).getByRole("cell"),
+  ).toHaveText(["$50.00", "$90.00"]);
+  await saveMonth.click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Month saved in this browser.",
+  );
+  await expect(saveForecast).toBeVisible();
+  await saveForecast.click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Forecast saved in this browser.",
+  );
+  await expect(review).toHaveCount(0);
+  await page.reload();
+  await page.getByLabel("Saved site months").selectOption({
+    label: "Monthly content decisions · 2026-10",
+  });
+  await expect(
+    page.getByRole("button", { name: "Update saved forecast" }),
+  ).toBeVisible();
+
+  await page.clock.setFixedTime(new Date("2026-12-10T12:00:00Z"));
+  await page.reload();
+  await page.getByLabel("Saved site months").selectOption({
+    label: "Monthly content decisions · 2026-10",
+  });
+  await expect(saveForecast).toHaveCount(0);
+  await page.getByRole("button", { name: "Enter another month" }).click();
+  await month.fill("2026-11");
+  await views.fill("6500");
+  await linked.fill("140");
+  await other.fill("30");
+  await paid.fill("90");
+  await compare.click();
+  await expect(
+    review.getByRole("row", { name: /Net cash flow/ }).getByRole("cell"),
+  ).toHaveText(["$90.00", "$80.00", "-$10.00"]);
+  await expect(
+    review.getByRole("row", { name: /Other cash received/ }).getByRole("cell"),
+  ).toHaveText(["$0.00", "$30.00", "+$30.00"]);
+  await expect(
+    review.getByRole("row", { name: /Cash paid/ }).getByRole("cell"),
+  ).toHaveText(["$60.00", "$90.00", "+$30.00"]);
+  await expect(
+    page.getByRole("region", { name: "Forecast review for 2026-11" }),
+  ).toHaveAttribute("tabindex", "0");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  await saveMonth.click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Month saved in this browser.",
+  );
+  await page.reload();
+  await page.getByLabel("Saved site months").selectOption({
+    label: "Monthly content decisions · 2026-11",
+  });
+  await expect(
+    review.getByRole("row", { name: /Net cash flow/ }).getByRole("cell"),
+  ).toHaveText(["$90.00", "$80.00", "-$10.00"]);
+  await site.fill("Another site");
+  await compare.click();
+  await expect(review).toHaveCount(0);
+  expect(api).toEqual([]);
+});
+
 test("checks the next month against its own expected receipts and bills", async ({
   page,
 }) => {
