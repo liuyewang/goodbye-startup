@@ -1,5 +1,6 @@
 import { decisionCopy } from "../features/simulator/decisionCopy.ts";
 import { pilotDecisionCopy } from "../features/simulator/pilotDecisionCopy.ts";
+import { siteCashCopy } from "../features/simulator/siteCashCopy.ts";
 import { lifeCopy, LIFE_URL, LIFE_SOURCE } from "../features/life/copy.ts";
 import type { Metadata } from "next";
 import { articles } from "./articles.ts";
@@ -149,6 +150,7 @@ export function publicMarkdown(path: string): string {
           en.pricing.free,
           en.faq,
           decisionCopy.en.label,
+          siteCashCopy.en.title,
           lifeCopy.en.description,
           lifeCopy.en.boundary,
         ]
@@ -180,6 +182,9 @@ export function publicMarkdown(path: string): string {
             decisionCopy.en.contentDescription,
             pilotDecisionCopy.en.description,
             decisionCopy.en.privacy,
+            siteCashCopy.en.title,
+            siteCashCopy.en.description,
+            siteCashCopy.en.privacy,
             lifeCopy.en.description,
             lifeCopy.en.boundary,
             lifeCopy.en.privacy,

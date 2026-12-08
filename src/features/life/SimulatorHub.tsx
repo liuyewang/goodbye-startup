@@ -3,11 +3,18 @@ import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../../i18n";
 import Simulator from "../simulator/Simulator";
 import SaasDecision from "../simulator/SaasDecision";
+import SiteCashPressure from "../simulator/SiteCashPressure";
+import { siteCashCopy } from "../simulator/siteCashCopy";
 import { decisionCopy } from "../simulator/decisionCopy";
 import LifeModule from "./LifeModule";
 import { lifeCopy } from "./copy";
 
-const modules = ["startup", "saas-decision", "silicon-valley"] as const;
+const modules = [
+  "startup",
+  "saas-decision",
+  "cash-pressure",
+  "silicon-valley",
+] as const;
 type Module = (typeof modules)[number];
 
 /** Keep local inputs mounted while switching simulator modules. */
@@ -17,17 +24,29 @@ export default function SimulatorHub(): React.JSX.Element {
   const labels = {
     startup: c.startup,
     "saas-decision": decisionCopy[language].label,
+    "cash-pressure": siteCashCopy[language].title,
     "silicon-valley": c.life,
   };
-  const [{ active, openedDecision, openedStartup }, setSelection] = useState<{
+  const [
+    { active, openedDecision, openedCashPressure, openedStartup },
+    setSelection,
+  ] = useState<{
     active: Module;
     openedDecision: boolean;
+    openedCashPressure: boolean;
     openedStartup: boolean;
-  }>({ active: "startup", openedDecision: false, openedStartup: false });
+  }>({
+    active: "startup",
+    openedDecision: false,
+    openedCashPressure: false,
+    openedStartup: false,
+  });
   const activate = useCallback((module: Module): void => {
     setSelection((previous) => ({
       active: module,
       openedDecision: previous.openedDecision || module === "saas-decision",
+      openedCashPressure:
+        previous.openedCashPressure || module === "cash-pressure",
       openedStartup: previous.openedStartup || module === "startup",
     }));
   }, []);
@@ -65,7 +84,11 @@ export default function SimulatorHub(): React.JSX.Element {
           {modules.map((value) => (
             <button
               key={value}
-              id={value === "saas-decision" ? value : undefined}
+              id={
+                value === "saas-decision" || value === "cash-pressure"
+                  ? value
+                  : undefined
+              }
               type="button"
               aria-pressed={active === value}
               onClick={() => choose(value)}
@@ -85,6 +108,11 @@ export default function SimulatorHub(): React.JSX.Element {
       {openedDecision && (
         <div hidden={active !== "saas-decision"}>
           <SaasDecision />
+        </div>
+      )}
+      {openedCashPressure && (
+        <div hidden={active !== "cash-pressure"}>
+          <SiteCashPressure />
         </div>
       )}
       {active === "silicon-valley" && <LifeModule />}

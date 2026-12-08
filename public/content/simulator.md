@@ -17,6 +17,12 @@ Compare inviting people to a free pilot now with spending two weeks preparing fo
 
 This browser keeps the latest saved plan and outcome for each project. Switching projects loads its saved inputs. Clearing site data removes these records.
 
+Site cash stress test
+
+See what a slower month could do to an online tool or content site before you commit to more spending.
+
+Saved site names and figures stay in this browser.
+
 Explore career, life, health and financial trade-offs in Dean Chen’s original Silicon Valley game. The original game is primarily in Chinese.
 
 External experience, separate from the 180-day startup simulation. Fictional career, investment and immigration scenarios are not professional advice.

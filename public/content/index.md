@@ -137,6 +137,8 @@ They are assumption-based educational scenarios, not market research or success 
 
 My project decision
 
+Site cash stress test
+
 Explore career, life, health and financial trade-offs in Dean Chen’s original Silicon Valley game. The original game is primarily in Chinese.
 
 External experience, separate from the 180-day startup simulation. Fictional career, investment and immigration scenarios are not professional advice.

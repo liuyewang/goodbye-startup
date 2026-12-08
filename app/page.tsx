@@ -3,6 +3,7 @@
 import { useI18n } from "@/src/i18n";
 import Link from "next/link";
 import { decisionCopy } from "@/src/features/simulator/decisionCopy";
+import { siteCashCopy } from "@/src/features/simulator/siteCashCopy";
 import { reviewCopy } from "@/src/features/simulator/reviewCopy";
 import LifeTeaser from "@/src/features/life/LifeTeaser";
 import FreeSimulationCard from "@/src/content/FreeSimulationCard";
@@ -76,12 +77,20 @@ export default function Home() {
               <p className="mt-2 text-xs leading-relaxed text-dark-500">
                 {reviewCopy[language].exampleNote}
               </p>
-              <Link
-                href="/simulator#saas-decision"
-                className="mt-2 inline-flex min-h-11 items-center font-medium text-primary-700 underline underline-offset-4"
-              >
-                {decisionCopy[language].label}
-              </Link>
+              <div className="mt-2 flex flex-wrap gap-x-5">
+                <Link
+                  href="/simulator#saas-decision"
+                  className="inline-flex min-h-11 items-center font-medium text-primary-700 underline underline-offset-4"
+                >
+                  {decisionCopy[language].label}
+                </Link>
+                <Link
+                  href="/simulator#cash-pressure"
+                  className="inline-flex min-h-11 items-center font-medium text-primary-700 underline underline-offset-4"
+                >
+                  {siteCashCopy[language].title}
+                </Link>
+              </div>
             </aside>
           </div>
 

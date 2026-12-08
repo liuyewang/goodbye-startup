@@ -1,0 +1,86 @@
+import { expect, test } from "@playwright/test";
+
+test("stress-tests paid costs and returns to compare a second month on the same site", async ({
+  page,
+}) => {
+  const api: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/api/")) api.push(path);
+  });
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  const entry = page.getByRole("link", { name: "Site cash stress test" });
+  await expect(entry).toHaveAttribute("href", "/simulator#cash-pressure");
+  await entry.click();
+  await expect(page).toHaveURL(/\/simulator#cash-pressure$/u);
+  await expect(
+    page.getByRole("button", { name: "Site cash stress test" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  const site = page.getByLabel("Site name");
+  const month = page.getByLabel("Closed month");
+  const views = page.getByLabel("Recorded page views");
+  const linked = page.getByLabel("Traffic-linked cash received (USD)");
+  const independent = page.getByLabel("Other cash received (USD)");
+  const costs = page.getByLabel("Cash paid (USD)");
+  const decline = page.getByLabel("Page views decline (%)");
+  const compare = page.getByRole("button", { name: "Compare cash scenarios" });
+  const balance = page
+    .getByRole("row", { name: /Net cash flow/ })
+    .getByRole("cell");
+  const save = page.getByRole("button", { name: "Save month in this browser" });
+
+  await site.fill("Ad-supported guide");
+  await month.fill("2025-10");
+  await views.fill("10000");
+  await linked.fill("250");
+  await independent.fill("100");
+  await costs.fill("300");
+  await decline.fill("40");
+  await compare.click();
+  await expect(balance).toHaveText(["$50.00", "-$50.00"]);
+  await expect(page.getByText("Break-even page views: 8,000")).toBeVisible();
+  await save.click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Month saved in this browser.",
+  );
+
+  await page.reload();
+  const saved = page.getByLabel("Saved site months");
+  await saved.selectOption({ label: "Ad-supported guide · 2025-10" });
+  await expect(balance).toHaveText(["$50.00", "-$50.00"]);
+  await page.getByRole("button", { name: "Enter another month" }).click();
+  await expect(site).toHaveValue("Ad-supported guide");
+  await expect(linked).toHaveValue("");
+
+  await month.fill("2025-11");
+  await views.fill("8000");
+  await linked.fill("150");
+  await independent.fill("100");
+  await costs.fill("300");
+  await compare.click();
+  await expect(balance).toHaveText(["-$50.00", "-$110.00"]);
+  await expect(
+    page.getByText("Previous recorded net cash flow (2025-10): $50.00"),
+  ).toBeVisible();
+  await save.click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Month saved in this browser.",
+  );
+
+  await views.fill("0");
+  await compare.click();
+  await expect(balance).toHaveText([
+    "-$50.00",
+    "Unknown without recorded page views",
+  ]);
+  await expect(page.getByRole("status")).toBeEmpty();
+  await page.getByRole("combobox").first().selectOption("zh");
+  await expect(
+    page.getByRole("heading", { name: "站点现金压力预演" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  expect(api).toEqual([]);
+});
