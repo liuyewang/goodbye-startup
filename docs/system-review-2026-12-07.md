@@ -63,6 +63,8 @@ flowchart LR
 
 2026-12-08 存储补记。上表的 SaaS 内存状态描述 12 月 7 日基线。当前已保存的项目计划、周期和历史为浏览器 IndexedDB `goodbye-decision-projects` v1、对象仓 `worksheet`。其中 `projects` v2 保存当前计划，以项目 ID 唯一定位，`outcomeHistory` v1 保存已记录结果，`reviewDays` v1 保存各轮检查天数。新增 `progressNotes` v1，结构为 `projects[projectId][planSavedAt] = {text, notedAt}`。两个时间为毫秒，当前轮次文本可选，清除后移除该轮键，非空文本最多 400 字符。保存时在同一个事务核对轮次和旧备注。每台设备数量未知，正式 D1 聚合不包含这些行。 [复验及旧版行为](refactor-progress-2026-11-09.md#2026-12-08-人数未知时记录试验进展)
 
+同日补记 `pilotObservationTiming` v1。以项目 ID 和轮次 `savedAt` 索引 `{timing: {startedOn, observedOn}, recordedAt}`。前两项为 ISO 日历日期，首次实际邀请日可空，日期不随查看设备时区换日。 `recordedAt` 对应计数观测的毫秒标识，日期和计数在同一事务内写入，展示时只接受与当前观测匹配的日期。严格格式的项目和历史行结构保持兼容，旧版改写某轮观测后需在新版重核该轮日期。日期没有上传到 Worker、D1 或模型。 [试用窗口复验](refactor-progress-2026-11-09.md#2026-12-08-从首次实际邀请起算试用窗口)
+
 ### 来源、统一与缺口
 
 | 来源               | 采集、权威及更新                                                                                               | 处理方式                                                                                                                            |
