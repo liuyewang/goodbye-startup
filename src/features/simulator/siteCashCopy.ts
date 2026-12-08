@@ -1,7 +1,7 @@
 const en = {
   title: "Site cash stress test",
   description:
-    "See what a slower month could do to an online tool or content site before you commit to more spending.",
+    "See what a slower month could do to your online tool or content site. Compare keeping, cutting or adding costs.",
   actuals: "One closed month",
   instructions:
     "Use page views from site analytics, cash received and cash paid from the same completed calendar month. Enter zero only when you know the amount was zero.",
@@ -16,9 +16,11 @@ const en = {
   otherHint:
     "For example, sponsor cash that you expect to stay fixed in this scenario.",
   costsCents: "Cash paid (USD)",
-  scenario: "Test lower traffic or higher costs",
+  scenario: "Test lower traffic and a change in costs",
   trafficDropPercent: "Page views decline (%)",
-  extraCostsCents: "Additional cash costs (USD)",
+  extraCostsCents: "Monthly cost change (USD)",
+  costChangeHint:
+    "Use a negative amount for spending you could cut (for example, -50), or a positive amount for added spending.",
   compare: "Compare cash scenarios",
   result: "Cash comparison",
   metric: "Metric",
@@ -29,6 +31,8 @@ const en = {
   otherRow: "Other cash received",
   costRow: "Cash paid",
   balance: "Net cash flow",
+  unchangedCosts: (balance: string) =>
+    `Net cash flow at the same traffic with costs unchanged: ${balance}`,
   breakEven: (views: string) => `Break-even page views: ${views}`,
   noBreakEven: "Break-even page views are unknown without recorded traffic.",
   noFiniteBreakEven:
@@ -38,7 +42,7 @@ const en = {
   previousBalance: (month: string, balance: string) =>
     `Previous recorded net cash flow (${month}): ${balance}`,
   assumptions:
-    "The scenario keeps cash per page view, other receipts and baseline costs fixed. The added cost applies to the scenario month. Cash is rounded to cents. Break-even uses the unrounded yield. A different traffic mix or payout schedule can change the result.",
+    "The scenario keeps cash per page view and other receipts fixed. The cost change applies to the scenario month only. Cash is rounded to cents. Break-even uses the unrounded yield. A different traffic mix or payout schedule can change the result.",
   cashGap: (value: string) =>
     `Cash paid exceeds receipts by ${value} in this scenario.`,
   noYield: "Unknown without recorded page views",
@@ -58,7 +62,7 @@ const en = {
 const zh: typeof en = {
   title: "站点现金压力预演",
   description:
-    "为线上工具或内容站增加开支前，先看看流量较低的月份会留下多少现金缺口。",
+    "先看看流量较低的月份会怎样影响线上工具或内容站的现金。对照维持、削减或增加支出的结果。",
   actuals: "一个已结算月份",
   instructions:
     "填写同一个已结束日历月的站内统计浏览量、实收和实付。只有确认实际为零时才填 0。",
@@ -71,9 +75,10 @@ const zh: typeof en = {
   otherReceiptsCents: "其他实收（美元）",
   otherHint: "例如在本情景下预计保持不变的赞助款。",
   costsCents: "实付成本（美元）",
-  scenario: "预演流量下降或成本增加",
+  scenario: "预演流量下降和成本变动",
   trafficDropPercent: "页面浏览量降幅（%）",
-  extraCostsCents: "新增现金支出（美元）",
+  extraCostsCents: "情景成本变动（美元）",
+  costChangeHint: "削减可取消的支出填负数（例如 -50），增加支出填正数。",
   compare: "比较现金情景",
   result: "现金对照",
   metric: "指标",
@@ -84,6 +89,7 @@ const zh: typeof en = {
   otherRow: "其他实收",
   costRow: "现金支出",
   balance: "净现金流",
+  unchangedCosts: (balance) => `同样流量下维持原支出时的净现金流：${balance}`,
   breakEven: (views) => `收支平衡所需浏览量：${views}`,
   noBreakEven: "缺少实际浏览量，无法确定收支平衡所需的浏览量。",
   noFiniteBreakEven:
@@ -92,7 +98,7 @@ const zh: typeof en = {
   previousBalance: (month, balance) =>
     `上次记录的净现金流（${month}）：${balance}`,
   assumptions:
-    "情景假定每次浏览收益、其他实收和原有成本保持不变。新增成本只计入情景月。现金四舍五入到分，收支平衡使用舍入前的每次浏览收益。流量结构或到账时间变化会影响结果。",
+    "情景假定每次浏览收益和其他实收保持不变。成本变动只计入情景月。现金四舍五入到分，收支平衡使用舍入前的每次浏览收益。流量结构或到账时间变化会影响结果。",
   cashGap: (value) => `此情景下，实付将比实收多 ${value}。`,
   noYield: "缺少实际浏览量，结果未知",
   savedMonths: "已保存的站点月份",

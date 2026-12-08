@@ -18,10 +18,30 @@ it("compares observed cash and a traffic drop at the observed yield", () => {
     actualNetCents: 5_000,
     scenarioPageviews: 6_000,
     projectedTrafficReceiptsCents: 15_000,
+    scenarioNetBeforeCostChangeCents: -5_000,
     scenarioNetCents: -5_000,
     breakEvenPageviews: 8_000,
   });
 });
+
+it.each([
+  { costChange: -5_000, after: 0, breakEven: 6_000 },
+  { costChange: 5_000, after: -10_000, breakEven: 10_000 },
+])(
+  "compares unchanged spending with a $costChange-cent change at the same stressed traffic",
+  ({ costChange, after, breakEven }) => {
+    expect(
+      getSiteCashPressure({ ...baseline, extraCostsCents: costChange }),
+    ).toEqual({
+      actualNetCents: 5_000,
+      scenarioPageviews: 6_000,
+      projectedTrafficReceiptsCents: 15_000,
+      scenarioNetBeforeCostChangeCents: -5_000,
+      scenarioNetCents: after,
+      breakEvenPageviews: breakEven,
+    });
+  },
+);
 
 it("keeps projections unknown without observed pageviews", () => {
   expect(
@@ -34,6 +54,7 @@ it("keeps projections unknown without observed pageviews", () => {
     actualNetCents: -20_000,
     scenarioPageviews: 0,
     projectedTrafficReceiptsCents: null,
+    scenarioNetBeforeCostChangeCents: null,
     scenarioNetCents: null,
     breakEvenPageviews: null,
   });
@@ -66,6 +87,7 @@ it("distinguishes observed zero traffic yield from missing information", () => {
     actualNetCents: -20_000,
     scenarioPageviews: 6_000,
     projectedTrafficReceiptsCents: 0,
+    scenarioNetBeforeCostChangeCents: -20_000,
     scenarioNetCents: -20_500,
     breakEvenPageviews: null,
   });
@@ -82,6 +104,7 @@ it("holds other receipts flat even when all traffic disappears", () => {
     actualNetCents: 5_000,
     scenarioPageviews: 0,
     projectedTrafficReceiptsCents: 0,
+    scenarioNetBeforeCostChangeCents: -20_000,
     scenarioNetCents: -25_000,
     breakEvenPageviews: 10_000,
   });
@@ -160,10 +183,27 @@ it("bounds whole pageviews, cents, and drop percentages", () => {
   };
   expect(siteCashInputSchema.safeParse(max).success).toBe(true);
   for (const [field, limit] of Object.entries(max)) {
-    for (const value of [-1, 0.5, limit + 1, Infinity]) {
+    const belowMin = field === "extraCostsCents" ? -limit - 1 : -1;
+    for (const value of [belowMin, 0.5, limit + 1, Infinity]) {
       expect(
         siteCashInputSchema.safeParse({ ...baseline, [field]: value }).success,
       ).toBe(false);
     }
   }
+});
+
+it("allows cutting all spending and rejects reductions below zero scenario spending", () => {
+  expect(
+    siteCashInputSchema.safeParse({
+      ...baseline,
+      costsCents: 100_000_000,
+      extraCostsCents: -100_000_000,
+    }).success,
+  ).toBe(true);
+  expect(
+    siteCashInputSchema.safeParse({ ...baseline, extraCostsCents: -30_001 }),
+  ).toMatchObject({
+    success: false,
+    error: { issues: [{ path: ["extraCostsCents"] }] },
+  });
 });

@@ -19,7 +19,7 @@ This browser keeps the latest saved plan and outcome for each project. Switching
 
 Site cash stress test
 
-See what a slower month could do to an online tool or content site before you commit to more spending.
+See what a slower month could do to your online tool or content site. Compare keeping, cutting or adding costs.
 
 Saved site names and figures stay in this browser.
 

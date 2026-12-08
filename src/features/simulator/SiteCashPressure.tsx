@@ -160,6 +160,7 @@ export default function SiteCashPressure(): React.JSX.Element {
     key: keyof SiteCashInputs,
     max: number,
     hint?: string,
+    min = 0,
   ): React.JSX.Element {
     const id = `site-cash-${key}`;
     const dollars = moneyFields.has(key);
@@ -176,9 +177,9 @@ export default function SiteCashPressure(): React.JSX.Element {
         <input
           id={id}
           type="number"
-          inputMode={dollars ? "decimal" : "numeric"}
+          inputMode={min < 0 ? "text" : dollars ? "decimal" : "numeric"}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          min={0}
+          min={min}
           max={max}
           step={dollars ? "0.01" : "1"}
           required
@@ -203,6 +204,10 @@ export default function SiteCashPressure(): React.JSX.Element {
         .sort((a, b) => b.month.localeCompare(a.month))[0]
     : undefined;
   const result = report ? getSiteCashPressure(report.inputs) : null;
+  const maxCostCut = Math.min(
+    1_000_000,
+    Math.max(0, Math.round(Number(draft.costsCents) * 100) / 100 || 0),
+  );
 
   return (
     <section
@@ -249,7 +254,6 @@ export default function SiteCashPressure(): React.JSX.Element {
                 setDraft((previous) => ({
                   ...draftFrom(),
                   trafficDropPercent: previous.trafficDropPercent,
-                  extraCostsCents: previous.extraCostsCents,
                 }));
                 monthInput.current?.focus();
               }}
@@ -308,7 +312,7 @@ export default function SiteCashPressure(): React.JSX.Element {
           <legend className="font-semibold">{c.scenario}</legend>
           <div className="grid gap-4 sm:grid-cols-2">
             {field("trafficDropPercent", 100)}
-            {field("extraCostsCents", 1_000_000)}
+            {field("extraCostsCents", 1_000_000, c.costChangeHint, -maxCostCut)}
           </div>
         </fieldset>
         <button
@@ -369,6 +373,15 @@ export default function SiteCashPressure(): React.JSX.Element {
               ],
             ]}
           />
+          {report.inputs.extraCostsCents !== 0 && (
+            <p className="text-sm text-dark-700">
+              {c.unchangedCosts(
+                result.scenarioNetBeforeCostChangeCents === null
+                  ? c.noYield
+                  : money(result.scenarioNetBeforeCostChangeCents),
+              )}
+            </p>
+          )}
           <p className="font-semibold">
             {result.breakEvenPageviews === null
               ? report.inputs.pageviews > 0
