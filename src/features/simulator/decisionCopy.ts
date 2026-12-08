@@ -7,6 +7,9 @@ const en = {
   budget: "Experiment budget (USD)",
   runway: "Cash runway (weeks)",
   reach: "People you can reach",
+  reviewDays: "Days from test start to evidence check",
+  reviewDaysHint:
+    "Allow at least 30 days to check payments after a 30-day trial. Dates assume the test starts today or after two weeks of preparation.",
   costLegend: "Cash assumptions",
   launchCost: "Paid page and outreach cost (USD)",
   buildCost: "Extra cost of two weeks of development (USD)",
@@ -39,11 +42,12 @@ const en = {
   buildAction:
     "Pick one feature a potential customer has asked for and time-box it to one week.",
   week: (week: number) => `Week ${week}`,
+  day: (day: number) => `Day ${day}`,
   launchHours: (hours: number) =>
     `Allow ${hours} hours to publish the offer and invite prospects.`,
   buildHours: (hours: number, launch: number) =>
     `Allow ${hours} hours for features and ${launch} hours for the same offer and outreach.`,
-  note: "Check at the end of the first week you share the offer. Use replies or paid-pilot commitments as evidence. Costs are your estimates and exclude unpaid time.",
+  note: "Use paid-pilot commitments by your planned check date. Costs are your estimates and exclude unpaid time.",
   edit: "Edit assumptions",
   kind: "Project type",
   tool: "Online tool",
@@ -84,6 +88,8 @@ const en = {
   noExposure:
     "The offer reached no one. Try reaching people before drawing a conclusion about demand.",
   below: "Below target.",
+  inProgress: (date: string) =>
+    `Still in progress. The planned evidence check is ${date}.`,
   met: "Target reached.",
   compareAgain:
     "Use this outcome to update the assumptions below and compare your next step.",
@@ -118,6 +124,9 @@ const zh: typeof en = {
   budget: "试验预算（美元）",
   runway: "现金还能支撑几周",
   reach: "能触达的人数",
+  reviewDays: "从开始试验到检查证据的天数",
+  reviewDaysHint:
+    "如果要看 30 天试用结束后的付费情况，至少填 30 天。预演假设今天开始试验，或准备两周后开始。",
   costLegend: "支出假设",
   launchCost: "付费页和邀约支出（美元）",
   buildCost: "两周开发的额外支出（美元）",
@@ -146,10 +155,11 @@ const zh: typeof en = {
   invite: (count) => `邀请 ${count} 位潜在客户参加付费试用并记录回复。`,
   buildAction: "选一个潜在客户提过的功能，把开发时间限定为一周。",
   week: (week) => `第 ${week} 周`,
+  day: (day) => `第 ${day} 天`,
   launchHours: (hours) => `预留 ${hours} 小时发布报价和邀约。`,
   buildHours: (hours, launch) =>
     `补功能用 ${hours} 小时，发布相同报价和邀约用 ${launch} 小时。`,
-  note: "在向潜在客户发出报价的那一周结束时做首次检查，记录回复或付费试用承诺。支出使用你的估算，不含自己投入的时间。",
+  note: "在计划日期检查有多少人承诺付费。支出使用你的估算，不含自己投入的时间。",
   edit: "修改假设",
   kind: "项目类型",
   tool: "线上工具",
@@ -186,6 +196,7 @@ const zh: typeof en = {
     `触达 ${reached} 人，${paid} 人承诺付费。目标为 ${target} 人。`,
   noExposure: "还没有人看到报价。先触达目标用户，再判断需求。",
   below: "未达到目标。",
+  inProgress: (date) => `仍在进行中，计划在 ${date} 检查证据。`,
   met: "已达到目标。",
   compareAgain: "参考这次结果，修改下方的假设，再比较下一步。",
   badOutcome: "承诺付费的人数不能超过看到报价的人数。",

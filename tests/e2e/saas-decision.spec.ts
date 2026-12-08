@@ -326,6 +326,7 @@ test("the home example links directly to the local decision worksheet", async ({
 test("returns to a content decision with real evidence and compares the next plan", async ({
   page,
 }) => {
+  await page.clock.setFixedTime(new Date("2026-02-01T12:00:00Z"));
   const api: string[] = [];
   page.on("request", (request) => {
     const path = new URL(request.url()).pathname;
@@ -354,6 +355,7 @@ test("returns to a content decision with real evidence and compares the next pla
   await page.reload();
   await expect(page.getByLabel("Project type")).toHaveValue("content");
   await expect(page.getByLabel("People you can reach")).toHaveValue("30");
+  await page.clock.setFixedTime(new Date("2026-02-25T12:00:00Z"));
   await page.getByLabel("People who saw the offer").fill("12");
   await page.getByLabel("Actual paid commitments").fill("1");
   await page.getByRole("button", { name: "Record outcome" }).click();
@@ -400,4 +402,55 @@ test("returns to a content decision with real evidence and compares the next pla
     page.getByText("0 paid commitments from 0 people reached. Target: 2."),
   ).toBeVisible();
   expect(api).toEqual([]);
+});
+
+test.describe("evidence check date", () => {
+  test.use({ timezoneId: "UTC" });
+  test("uses a 30-day evidence window and distinguishes interim counts from the verdict", async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date("2026-02-01T12:00:00Z"));
+    await page.goto("/simulator#saas-decision");
+    await page.getByLabel("Hours per week").fill("8");
+    await page.getByLabel("Experiment budget (USD)").fill("0");
+    await page.getByLabel("Cash runway (weeks)").fill("4");
+    await page.getByLabel("People you can reach").fill("3");
+    await page.getByLabel("Days from test start to evidence check").fill("30");
+    await page.getByRole("button", { name: "Compare paths" }).click();
+    await expect(
+      page.getByRole("row", { name: /First evidence check/ }).getByRole("cell"),
+    ).toHaveText(["Day 30", "Day 44"]);
+    await expect(
+      page.getByRole("row", { name: /Fits your limits/ }).getByRole("cell"),
+    ).toHaveText(["Beyond your cash runway.", "Beyond your cash runway."]);
+    await page.getByLabel("Paid commitments target").fill("1");
+    await page
+      .getByRole("button", { name: "Save plan on this browser" })
+      .click();
+    await expect(page.getByRole("status")).toHaveText(
+      "Plan saved on this browser.",
+    );
+    await page.reload();
+    await expect(
+      page.getByLabel("Days from test start to evidence check"),
+    ).toHaveValue("30");
+    await expect(
+      page.getByText("Check your progress on or around Mar 3, 2026.", {
+        exact: false,
+      }),
+    ).toBeVisible();
+
+    await page.clock.setFixedTime(new Date("2026-02-08T12:00:00Z"));
+    await page.getByLabel("People who saw the offer").fill("3");
+    await page.getByLabel("Actual paid commitments").fill("0");
+    await page.getByRole("button", { name: "Record outcome" }).click();
+    await expect(
+      page.getByText(
+        "Still in progress. The planned evidence check is Mar 3, 2026.",
+      ),
+    ).toBeVisible();
+    await page.clock.setFixedTime(new Date("2026-03-03T12:00:00Z"));
+    await page.getByRole("button", { name: "Record outcome" }).click();
+    await expect(page.getByText("Below target.")).toBeVisible();
+  });
 });

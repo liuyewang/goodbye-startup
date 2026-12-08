@@ -4,7 +4,9 @@ import { useState } from "react";
 import type { FormEvent, Ref } from "react";
 import { useI18n } from "../../i18n";
 import { decisionCopy } from "./decisionCopy";
+import { decisionReviewDays } from "./decisionPlanStorage";
 import { pilotDecisionCopy } from "./pilotDecisionCopy";
+import { evidenceCheckDate } from "./decisionTiming";
 import type {
   DecisionObservation,
   DecisionPath,
@@ -17,12 +19,14 @@ export default function DecisionFollowUp({
   headingRef,
   record,
   outcomeHistory,
+  reviewDaysByPlan,
   saving,
   save,
 }: {
   headingRef: Ref<HTMLHeadingElement>;
   record: DecisionRecord;
   outcomeHistory: DecisionObservation[];
+  reviewDaysByPlan: Readonly<Record<number, number | undefined>>;
   saving: boolean;
   save: (observation: DecisionObservation) => void;
 }): React.JSX.Element {
@@ -34,8 +38,11 @@ export default function DecisionFollowUp({
       : decisionCopy[language];
   const c = copyFor(plan.evidenceMode);
   const [invalid, setInvalid] = useState(false);
-  const checkOn = new Date(plan.savedAt);
-  checkOn.setDate(checkOn.getDate() + (plan.path === "now" ? 7 : 21));
+  const checkOn = evidenceCheckDate(
+    plan.savedAt,
+    plan.path,
+    reviewDaysByPlan[plan.savedAt] ?? decisionReviewDays.defaultValue,
+  );
   const formatDate = new Intl.DateTimeFormat(language, { dateStyle: "medium" });
   const date = formatDate.format(checkOn);
   function pathLabel(
@@ -53,6 +60,18 @@ export default function DecisionFollowUp({
 
   function outcomeDetails(outcome: DecisionObservation): React.JSX.Element {
     const copy = copyFor(outcome.evidenceMode);
+    const reviewDays = reviewDaysByPlan[outcome.planSavedAt];
+    const checkDate =
+      reviewDays === undefined
+        ? null
+        : evidenceCheckDate(outcome.planSavedAt, outcome.path, reviewDays);
+    let status = copy.met;
+    if (outcome.reached === 0) status = copy.noExposure;
+    else if (outcome.completed < outcome.target)
+      status =
+        checkDate && outcome.observedAt < checkDate.getTime()
+          ? copy.inProgress(formatDate.format(checkDate))
+          : copy.below;
     return (
       <>
         <p className="mt-1 text-sm text-dark-700">
@@ -69,13 +88,7 @@ export default function DecisionFollowUp({
             {outcome.completionCriteria}
           </p>
         )}
-        <p className="text-sm text-dark-700">
-          {outcome.reached === 0
-            ? copy.noExposure
-            : outcome.completed < outcome.target
-              ? copy.below
-              : copy.met}
-        </p>
+        <p className="text-sm text-dark-700">{status}</p>
       </>
     );
   }

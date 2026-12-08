@@ -8,9 +8,11 @@ import DecisionFollowUp from "./DecisionFollowUp";
 import { decisionCopy } from "./decisionCopy";
 import {
   decisionFields,
+  decisionReviewDays,
   readDecisionProjects,
   saveDecisionProject,
 } from "./decisionPlanStorage";
+import { daysToEvidence } from "./decisionTiming";
 import type {
   DecisionField,
   DecisionInputs,
@@ -23,6 +25,7 @@ import { simulationFormat } from "./format";
 import { pilotDecisionCopy } from "./pilotDecisionCopy";
 
 type Draft = Partial<Record<DecisionField, string>>;
+type ComparisonInputs = DecisionInputs & { reviewDays: number };
 const projectSelectionKey = "gs_decision_project_selection";
 
 function rememberProject(projectId: string): void {
@@ -53,7 +56,10 @@ export default function SaasDecision(): React.JSX.Element {
       ? { ...decisionCopy[language], ...pilotDecisionCopy[language] }
       : decisionCopy[language];
   const [draft, setDraft] = useState<Draft>({});
-  const [assumptions, setAssumptions] = useState<DecisionInputs | null>(null);
+  const [reviewDays, setReviewDays] = useState(
+    String(decisionReviewDays.defaultValue),
+  );
+  const [assumptions, setAssumptions] = useState<ComparisonInputs | null>(null);
   const [projects, setProjects] = useState<DecisionProject[]>([]);
   const [projectId, setProjectId] = useState<string | null>(null);
   const [projectName, setProjectName] = useState("");
@@ -84,6 +90,12 @@ export default function SaasDecision(): React.JSX.Element {
     setMode(saved?.record.plan.evidenceMode ?? "paid");
     setCompletionCriteria(saved?.record.plan.completionCriteria ?? "");
     setDraft(saved ? draftFromPlan(saved.record.plan.inputs) : {});
+    setReviewDays(
+      String(
+        saved?.reviewDaysByPlan[saved.record.plan.savedAt] ??
+          decisionReviewDays.defaultValue,
+      ),
+    );
     setAssumptions(null);
     setMessage(null);
     if (saved) rememberProject(saved.id);
@@ -122,6 +134,7 @@ export default function SaasDecision(): React.JSX.Element {
     next: DecisionRecord,
     success: "planSaved" | "outcomeSaved",
     name = project?.name ?? "",
+    planReviewDays?: number,
   ): Promise<void> {
     if (saving) return;
     setSaving(true);
@@ -134,6 +147,7 @@ export default function SaasDecision(): React.JSX.Element {
         window.localStorage,
         updated,
         project,
+        planReviewDays,
       );
       if (!saved) {
         setMessage("changedInTab");
@@ -162,6 +176,7 @@ export default function SaasDecision(): React.JSX.Element {
       (path !== "now" && path !== "later")
     )
       return;
+    const { reviewDays: planReviewDays, ...inputs } = assumptions;
     void persist(
       {
         plan: {
@@ -170,13 +185,14 @@ export default function SaasDecision(): React.JSX.Element {
           evidenceMode: mode,
           completionCriteria: mode === "pilot" ? completionCriteria.trim() : "",
           target: target.valueAsNumber,
-          inputs: assumptions,
+          inputs,
           savedAt: Math.max(Date.now(), (record?.plan.savedAt ?? 0) + 1),
         },
         observation: record?.observation ?? null,
       },
       "planSaved",
       projectName,
+      planReviewDays,
     );
   }
 
@@ -194,8 +210,13 @@ export default function SaasDecision(): React.JSX.Element {
       reach: value("reach"),
       launchCost: Math.round(value("launchCost") * 100),
       buildCost: Math.round(value("buildCost") * 100),
+      reviewDays: Number(reviewDays),
     };
-    if (Object.values(inputs).every(Number.isSafeInteger))
+    if (
+      Object.values(inputs).every(Number.isSafeInteger) &&
+      inputs.reviewDays >= decisionReviewDays.min &&
+      inputs.reviewDays <= decisionReviewDays.max
+    )
       setAssumptions(inputs);
   }
 
@@ -238,22 +259,29 @@ export default function SaasDecision(): React.JSX.Element {
   }
 
   function rows(
-    input: DecisionInputs,
+    input: ComparisonInputs,
   ): readonly (readonly [string, string, string])[] {
     const launchSpend = input.launchCost;
     const buildSpend = launchSpend + input.buildCost;
-    const fit = (spend: number, week: number): string =>
+    const launchDay = daysToEvidence("now", input.reviewDays);
+    const buildDay = daysToEvidence("later", input.reviewDays);
+    const daysInRunway = input.runway * 7;
+    const evidenceLabel = (days: number): string => {
+      if (input.reach === 0) return c.noReach;
+      return days % 7 === 0 ? c.week(days / 7) : c.day(days);
+    };
+    const fit = (spend: number, days: number): string =>
       [
         spend > input.budget && c.overBudget,
-        week > input.runway && c.shortRunway,
+        days > daysInRunway && c.shortRunway,
         input.reach === 0 && c.timingUnknown,
       ]
         .filter(Boolean)
         .join(" ") || c.within;
-    const next = (spend: number, week: number, action: string): string => {
+    const next = (spend: number, days: number, action: string): string => {
       if (input.runway === 0) return c.noRunway;
       if (input.reach === 0) return c.findPeople;
-      if (week > input.runway) return c.startSooner;
+      if (days > daysInRunway) return c.startSooner;
       if (spend > input.budget) return c.reduceCost;
       return action;
     };
@@ -268,20 +296,20 @@ export default function SaasDecision(): React.JSX.Element {
           : c.buildHours(2 * input.hours, input.hours),
       ],
       [c.spend, money(launchSpend), money(buildSpend)],
-      [
-        c.evidence,
-        input.reach === 0 ? c.noReach : c.week(1),
-        input.reach === 0 ? c.noReach : c.week(3),
-      ],
-      [c.fit, fit(launchSpend, 1), fit(buildSpend, 3)],
+      [c.evidence, evidenceLabel(launchDay), evidenceLabel(buildDay)],
+      [c.fit, fit(launchSpend, launchDay), fit(buildSpend, buildDay)],
       [
         c.next,
         next(
           launchSpend,
-          1,
+          launchDay,
           (content ? c.contentInvite : c.invite)(Math.min(5, input.reach)),
         ),
-        next(buildSpend, 3, content ? c.contentBuildAction : c.buildAction),
+        next(
+          buildSpend,
+          buildDay,
+          content ? c.contentBuildAction : c.buildAction,
+        ),
       ],
     ];
   }
@@ -365,6 +393,7 @@ export default function SaasDecision(): React.JSX.Element {
           headingRef={savedHeading}
           record={record}
           outcomeHistory={project?.outcomeHistory ?? []}
+          reviewDaysByPlan={project?.reviewDaysByPlan ?? {}}
           saving={saving}
           save={(observation) => {
             void persist({ ...record, observation }, "outcomeSaved");
@@ -438,7 +467,28 @@ export default function SaasDecision(): React.JSX.Element {
         )}
         <div className="grid gap-4 sm:grid-cols-2">
           {(["hours", "budget", "runway", "reach"] as const).map(field)}
+          <label className="block text-sm font-medium">
+            {c.reviewDays}
+            <input
+              type="number"
+              aria-describedby="decision-review-hint"
+              min={decisionReviewDays.min}
+              max={decisionReviewDays.max}
+              step="1"
+              inputMode="numeric"
+              required
+              value={reviewDays}
+              onChange={(event) => {
+                setReviewDays(event.target.value);
+                setAssumptions(null);
+              }}
+              className="mt-1 block min-h-12 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
+            />
+          </label>
         </div>
+        <p id="decision-review-hint" className="text-sm text-dark-700">
+          {c.reviewDaysHint}
+        </p>
         <fieldset className="min-w-0 space-y-3">
           <legend className="font-semibold">{c.costLegend}</legend>
           <p className="text-sm text-dark-700">{c.costsHint}</p>

@@ -33,9 +33,9 @@ const en = {
     "Pick one issue that would prevent someone from finishing the trial. Time-box fixing it to one week.",
   contentBuildAction:
     "Prepare one sample and decide what someone must do to complete the trial.",
-  note: "At the end of the first trial week, count only invited people who finished the agreed task. Costs exclude unpaid time.",
+  note: "On your planned check date, count invited people who finished the agreed task. Costs exclude unpaid time.",
   contentNote:
-    "At the end of the first trial week, count only invited people who finished the agreed activity, such as using the sample to complete a practical task.",
+    "On your planned check date, count invited people who finished the agreed activity, such as using the sample to complete a practical task.",
   target: "Completed trials target",
   targetHint:
     "Set a target for how many invited people will finish the agreed task. Count completions instead of clicks or sign-ups.",
@@ -75,9 +75,9 @@ const zh: typeof en = {
     `邀请 ${count} 人使用这份内容，记录谁完成了约定任务。`,
   buildAction: "找出一个会妨碍用户完成试用的问题，最多花一周解决。",
   contentBuildAction: "准备一份样本，明确参与者要做完什么才算完成试用。",
-  note: "试用第一周结束后，统计受邀者中有多少人完成了约定任务。支出不含自己投入的时间。",
+  note: "在计划日期统计受邀者中有多少人完成了约定任务。支出不含自己投入的时间。",
   contentNote:
-    "试用第一周结束后，统计受邀者中有多少人完成了约定活动，例如用样本完成一项实际任务。",
+    "在计划日期统计受邀者中有多少人完成了约定活动，例如用样本完成一项实际任务。",
   target: "试用完成人数目标",
   targetHint: "设定预计会做完约定任务的人数。以实际完成计数，点击和报名另记。",
   goal: (target) => `试用完成人数目标：${target}。`,
