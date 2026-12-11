@@ -457,7 +457,7 @@ export const en = {
   },
   privacy: {
     title: "Privacy Policy",
-    lastUpdated: "Updated: December 8, 2026",
+    lastUpdated: "Updated: December 11, 2026",
     sections: [
       {
         title: "Text in your browser",
@@ -482,7 +482,7 @@ export const en = {
       {
         title: "Cookies and logs",
         content:
-          "An HttpOnly, SameSite=Lax cookie identifies an anonymous allocation, with Secure transport in production. It is not an advertising cookie. Short-window limits use HMAC-derived IP identifiers; the application database stores neither raw IPs nor simulation text. Cloudflare and DeepSeek may process necessary connection and operational logs.",
+          "An HttpOnly, SameSite=Lax cookie identifies an anonymous allocation, with Secure transport in production. It is not an advertising cookie. Short-window limits use HMAC-derived IP identifiers; the application database stores neither raw IPs nor simulation text. Cloudflare and DeepSeek may process necessary connection and operational logs. Export button actions also send an empty same-origin request; we log only the event name, without simulation content or identifiers. Counts do not prove the file was saved.",
       },
       {
         title: "Deletion and recovery",

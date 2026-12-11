@@ -1,4 +1,5 @@
 "use client";
+import { recordExportAction } from "./export-event";
 import {
   useCallback,
   useRef,
@@ -168,6 +169,7 @@ export default function Simulator({
       },
       "goodbye-simulation.json",
     );
+    void recordExportAction();
   }
   const refresh = useCallback(async () => {
     setLoading(true);

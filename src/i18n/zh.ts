@@ -429,7 +429,7 @@ export const zh: Translations = {
   },
   privacy: {
     title: "隐私政策",
-    lastUpdated: "更新日期：2026 年 12 月 8 日",
+    lastUpdated: "更新日期：2026 年 12 月 11 日",
     sections: [
       {
         title: "浏览器中的文本",
@@ -454,7 +454,7 @@ export const zh: Translations = {
       {
         title: "Cookie 与日志",
         content:
-          "HttpOnly、SameSite=Lax Cookie 用于匿名额度，生产通过 Secure 传输，不用于广告。短时限流使用 IP 的 HMAC；应用数据库不保存原始 IP 或模拟文本。Cloudflare 和 DeepSeek 仍可能处理服务所必需的连接与运行日志。",
+          "HttpOnly、SameSite=Lax Cookie 用于匿名额度，生产通过 Secure 传输，不用于广告。短时限流使用 IP 的 HMAC；应用数据库不保存原始 IP 或模拟文本。Cloudflare 和 DeepSeek 仍可能处理服务所必需的连接与运行日志。导出按钮还会发送无正文的同源请求，应用仅记录事件名称，不记录模拟内容或标识；次数不证明文件已保存。",
       },
       {
         title: "删除和恢复",

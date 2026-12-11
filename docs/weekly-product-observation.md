@@ -19,3 +19,9 @@ wrangler d1 execute DB --remote --env production --command "$(cat scripts/observ
 验证：本机 SQLite fixture 包含重复开始、失败、完成与右边界事件，结果 (1,1,null) 通过。生产 D1 首次 --file 回执读取63行、写入0行；该路径不返回 SELECT 数据，不能据其宣称开始或完成次数。--command 首次遇参数解析（SQL 开头注释）后去掉注释，随后返回 fetch failed，未重试任何写入。最终匿名聚合以 docs/observations 回执为准。
 
 最终正式读回：使用同账号官方 D1 query API 执行同一 SELECT 成功，retained_starts=0、retained_completions=0、exports_unobserved=null；rows_read=63、rows_written=0、changed_db=false。回执 docs/observations/2026-12-11-funnel.json。不代表自然人数或全部历史。
+
+## 导出按钮最小计量 · 12-11实施
+
+新增空正文 POST /api/export-event，复用现有签名会话、同源校验与边缘限流（单独key，不占模型预算）。仅在原生下载调用之后异步发起；失败不影响导出、不重试。服务端只记固定事件名 simulation_export_requested，不写D1，不记会话标识、模拟内容或文件名。英中文隐私说明同步。
+
+查询：`node scripts/observe-exports.mjs <UTC起点> <UTC终点>`，使用现有Cloudflare账号/token环境，复用已有Workers日志聚合。没有新增服务、Cookie或数据库。重复点击仍算多次按钮动作；离线、无会话、限流或日志保留会漏记，绝不称为保存成功、独立人数或完成率。部署验收窗口须排除，旧窗口的导出仍未知，不能回填。

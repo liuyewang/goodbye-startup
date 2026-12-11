@@ -17,13 +17,15 @@ const page = (
   path: string,
   title: string,
   description: string,
-  updated = ["/", "/simulator", "/privacy"].includes(path)
-    ? "2026-12-08"
-    : ["/pricing", "/how-it-works"].includes(path)
-      ? "2026-11-20"
-      : path === "/about"
-        ? "2026-11-10"
-        : "2026-11-09",
+  updated = ["/simulator", "/privacy"].includes(path)
+    ? "2026-12-11"
+    : path === "/"
+      ? "2026-12-08"
+      : ["/pricing", "/how-it-works"].includes(path)
+        ? "2026-11-20"
+        : path === "/about"
+          ? "2026-11-10"
+          : "2026-11-09",
 ): PublicPage => ({
   path,
   title,

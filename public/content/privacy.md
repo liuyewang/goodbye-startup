@@ -1,11 +1,11 @@
 # Privacy
 
 Canonical: https://goodbye.help/privacy
-Updated: 2026-12-08
+Updated: 2026-12-11
 
 Privacy Policy
 
-Updated: December 8, 2026
+Updated: December 11, 2026
 
 Text in your browser
 
@@ -25,7 +25,7 @@ Cloudflare D1 stores anonymous session hashes, numerical state, device time zone
 
 Cookies and logs
 
-An HttpOnly, SameSite=Lax cookie identifies an anonymous allocation, with Secure transport in production. It is not an advertising cookie. Short-window limits use HMAC-derived IP identifiers; the application database stores neither raw IPs nor simulation text. Cloudflare and DeepSeek may process necessary connection and operational logs.
+An HttpOnly, SameSite=Lax cookie identifies an anonymous allocation, with Secure transport in production. It is not an advertising cookie. Short-window limits use HMAC-derived IP identifiers; the application database stores neither raw IPs nor simulation text. Cloudflare and DeepSeek may process necessary connection and operational logs. Export button actions also send an empty same-origin request; we log only the event name, without simulation content or identifiers. Counts do not prove the file was saved.
 
 Deletion and recovery
 

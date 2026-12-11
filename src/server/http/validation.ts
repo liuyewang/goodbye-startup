@@ -62,3 +62,12 @@ export function assertOrigin(request: Request, origin: string): void {
   )
     throw new Error("FORBIDDEN_ORIGIN");
 }
+
+/** Empty streams can still exist after framework forwarding. Reject any bytes. */
+export async function assertEmptyBody(request: Request): Promise<void> {
+  try {
+    await readBounded(request.body, 0);
+  } catch {
+    throw new Error("INVALID_INPUT");
+  }
+}

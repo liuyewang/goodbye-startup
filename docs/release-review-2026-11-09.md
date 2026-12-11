@@ -51,6 +51,8 @@ Implementation and final recovery fixes end at commit `03e2347`. The last full `
 
 ## Reusable lessons by area
 
+2026-12-11 empty action requests. Framework forwarding can represent a no-body POST as an empty ReadableStream. Check for actual bytes with the bounded reader rather than rejecting every non-null request.body. Reject non-empty payloads, preserve exact-origin/session checks, and test both the isolated handler and the local HTTP route. Confirmed by export-event local 400 before correction and 200 afterward; regression: tests/server/export-event.test.ts. Recheck if the framework request adapter changes.
+
 Maintained 2026-11-14. Select the relevant area before related changes; the linked reports retain full historical evidence. Confirmed causes below are scoped to their reproduction. Unexplained incidents remain unknown. Update the existing entry/report when new evidence changes a conclusion.
 
 2026-12-08 full mock browser regression. When repeated full suites stop at the daily model budget screen, compare the local UTC `daily_budget` aggregate with the mock cap. Re-run against a built local mock Worker and a freshly migrated temporary D1 on a separate port. Verify mock readiness first. Leave the shared local store intact. Recheck this procedure if the harness stops using a shared local budget. [Run and reproduction](refactor-progress-2026-11-09.md#2026-12-08-人数未知时记录试验进展)

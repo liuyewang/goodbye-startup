@@ -4,7 +4,12 @@ import { createSimulation } from "../../domain/simulation/engine";
 import { SetupSchema } from "../../domain/simulation/schema";
 import { publicRun, Repository } from "../storage/repository";
 import { submitTurn } from "../simulation/service";
-import { assertOrigin, readJson, TurnInputSchema } from "./validation";
+import {
+  assertEmptyBody,
+  assertOrigin,
+  readJson,
+  TurnInputSchema,
+} from "./validation";
 import {
   COOKIE_NAME,
   hashIdentifier,
@@ -13,7 +18,8 @@ import {
   verifySession,
 } from "./session";
 
-type Action = "session" | "create" | "get" | "delete" | "turn" | "health";
+type Action =
+  "session" | "create" | "get" | "delete" | "turn" | "health" | "export";
 const STATUS: Record<string, number> = {
   INVALID_INPUT: 400,
   INVALID_JSON: 400,
@@ -96,7 +102,19 @@ export async function handle(
     }
     if (!hash) throw new Error("SESSION_REQUIRED");
     let data: unknown;
-    if (action === "session") {
+    if (action === "export") {
+      if (url.search) throw new Error("INVALID_INPUT");
+      await assertEmptyBody(request);
+      if (!local) {
+        if (!env.AI_RATE_LIMITER) throw new Error("SERVICE_UNAVAILABLE");
+        if (
+          !(await env.AI_RATE_LIMITER.limit({ key: `export:${hash}` })).success
+        )
+          throw new Error("RATE_LIMIT");
+        console.info({ event: "simulation_export_requested" });
+      }
+      data = { recorded: true };
+    } else if (action === "session") {
       const snapshot = await repo.getSession(
         hash,
         Date.now(),
