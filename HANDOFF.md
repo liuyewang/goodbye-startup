@@ -112,3 +112,5 @@ Daily GSC (2026-12-11): fresh6/6home/blog+4articlesstoredchecks5indexed/blogURLu
 ## 2026-12-11 产品动作证据执行
 
 新增只读开始/完成去重查询及周检查入口，导出仍明确未观测；未新增跟踪、推理或部署。[口径、验证与恢复](docs/weekly-product-observation.md)。
+
+2026-12-11 导出动作计量已实施发布：源619e7c6，Worker528900eb-533e-4a28-8867-c2447ba97374/100%；开始完成SQL与导出日志各沿既有存储/日志，不传正文和标识。排除正式探针窗口及验证/恢复见 docs/refactor-progress-2026-11-09.md 的“2026-12-11 导出动作匿名计量与周观察”。
