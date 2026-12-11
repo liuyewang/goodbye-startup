@@ -1,0 +1,21 @@
+# 每周产品观察入口
+
+核对日期：2026-12-11。沿用现有周检查，不新建调度。
+
+本周交付：`scripts/observe-funnel.sql` 是只读聚合查询，不返回匿名会话标识、项目内容或数值存档。开始定义为第一次成功生成（expected_version=0），完成定义为成功操作中状态为 completed，按 run 去重。操作时间是请求创建时间，可能早于成功返回时间。两列是同一时间窗口的事件量，不能相除当同期开始用户的完成率。
+
+执行：先修改 SQL 内两个 UTC 日期，按已有 Cloudflare 账号和生产数据库配置运行：
+
+```sh
+wrangler d1 execute DB --remote --env production --command "$(cat scripts/observe-funnel.sql)" --json
+```
+
+只保存匿名聚合回执和窗口，不下载表。记录保留、主动删除和替换模拟都会使历史少计；本工具不补写存档，不进行推理，不恢复已删除记录。
+
+导出由浏览器本地下载完成；当前没有服务端导出记录，SQL 返回 null，不能填 0 或推算。先在自愿体验中核对开始、完成、实际打开 JSON 三步；只记录通过/失败、耗时区间和障碍类别，勿收集想法、对话或 JSON 文件。AI真实试用沿现有预算，不以验收名义调用。
+
+每周在原检查点追加：日期/覆盖/测试排除窗口、两列计数与保留缺口、导出观察（未知也明确写未知）、一个已有证据支持的操作改进、验证结果及下次观察。样本不足维持现有入口，不自动扩大获客。
+
+验证：本机 SQLite fixture 包含重复开始、失败、完成与右边界事件，结果 (1,1,null) 通过。生产 D1 首次 --file 回执读取63行、写入0行；该路径不返回 SELECT 数据，不能据其宣称开始或完成次数。--command 首次遇参数解析（SQL 开头注释）后去掉注释，随后返回 fetch failed，未重试任何写入。最终匿名聚合以 docs/observations 回执为准。
+
+最终正式读回：使用同账号官方 D1 query API 执行同一 SELECT 成功，retained_starts=0、retained_completions=0、exports_unobserved=null；rows_read=63、rows_written=0、changed_db=false。回执 docs/observations/2026-12-11-funnel.json。不代表自然人数或全部历史。
