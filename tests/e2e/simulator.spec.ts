@@ -227,6 +227,21 @@ test("local text remains exportable after deleting server save and reloading", a
   await expect(
     page.getByRole("button", { name: "Export local record", exact: true }),
   ).toBeVisible();
+  await page.route("**/api/export-event", (route) => route.abort());
+  const failedReport = page.waitForEvent(
+    "requestfailed",
+    (request) => new URL(request.url()).pathname === "/api/export-event",
+  );
+  const download = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Export local record", exact: true })
+    .click();
+  const [file, report] = await Promise.all([download, failedReport]);
+  expect(report.postData()).toBeNull();
+  const contents = JSON.parse(await readFile((await file.path())!, "utf8"));
+  expect(contents.record.idea).toBe(
+    "Keep this local record even after server deletion.",
+  );
 });
 
 test("a delete confirmation only applies to the save that opened it", async ({
