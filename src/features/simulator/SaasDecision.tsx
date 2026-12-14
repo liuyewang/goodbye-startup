@@ -67,6 +67,8 @@ export default function SaasDecision(): React.JSX.Element {
   const [reviewDays, setReviewDays] = useState(
     String(decisionReviewDays.defaultValue),
   );
+  const [pathDraft, setPathDraft] = useState<string>();
+  const [targetDraft, setTargetDraft] = useState<string>();
   const [assumptions, setAssumptions] = useState<ComparisonInputs | null>(null);
   const [projects, setProjects] = useState<DecisionProject[]>([]);
   const [projectId, setProjectId] = useState<string | null>(null);
@@ -101,6 +103,8 @@ export default function SaasDecision(): React.JSX.Element {
 
   const loadProject = useCallback((saved?: DecisionProject): void => {
     setExample(false);
+    setTargetDraft(undefined);
+    setPathDraft(undefined);
     setProjectId(saved?.id ?? null);
     setProjectName(saved?.name ?? "");
     setKind(saved?.record.plan.kind ?? "tool");
@@ -403,6 +407,18 @@ export default function SaasDecision(): React.JSX.Element {
 
   const launch = content ? c.contentLaunch : c.launch;
   const build = content ? c.contentBuild : c.build;
+  const matchingPlan =
+    record?.plan.kind === kind && record.plan.evidenceMode === mode
+      ? record.plan
+      : undefined;
+  const targetValue = targetDraft ?? String(matchingPlan?.target ?? "");
+  const targetCount = Number(targetValue);
+  const reachGap =
+    assumptions &&
+    Number.isSafeInteger(targetCount) &&
+    targetCount <= decisionFields.reach.max
+      ? targetCount - assumptions.reach
+      : 0;
   return (
     <section className="worksheet space-y-5" aria-labelledby="saas-heading">
       <div>
@@ -531,6 +547,8 @@ export default function SaasDecision(): React.JSX.Element {
               value={kind}
               onChange={(event) => {
                 setExample(false);
+                setTargetDraft(undefined);
+                setPathDraft(undefined);
                 setKind(event.target.value === "content" ? "content" : "tool");
                 setAssumptions(null);
               }}
@@ -549,6 +567,8 @@ export default function SaasDecision(): React.JSX.Element {
               value={mode}
               onChange={(event) => {
                 setExample(false);
+                setTargetDraft(undefined);
+                setPathDraft(undefined);
                 setMode(event.target.value === "pilot" ? "pilot" : "paid");
                 setAssumptions(null);
               }}
@@ -666,12 +686,8 @@ export default function SaasDecision(): React.JSX.Element {
                 {c.choosePath}
                 <select
                   name="path"
-                  defaultValue={
-                    record?.plan.kind === kind &&
-                    record.plan.evidenceMode === mode
-                      ? record.plan.path
-                      : "now"
-                  }
+                  value={pathDraft ?? matchingPlan?.path ?? "now"}
+                  onChange={(event) => setPathDraft(event.target.value)}
                   className="mt-1 block min-h-11 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
                 >
                   <option value="now">{launch}</option>
@@ -688,18 +704,22 @@ export default function SaasDecision(): React.JSX.Element {
                   max="1000000"
                   inputMode="numeric"
                   required
-                  defaultValue={
-                    record?.plan.kind === kind &&
-                    record.plan.evidenceMode === mode
-                      ? record.plan.target
-                      : ""
-                  }
+                  value={targetValue}
+                  onChange={(event) => setTargetDraft(event.target.value)}
                   className="mt-1 block min-h-11 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
                 />
               </label>
             </div>
-            <p id="decision-target-hint" className="text-sm text-dark-700">
-              {c.targetHint}
+            <p
+              id="decision-target-hint"
+              aria-live="polite"
+              className={
+                reachGap > 0
+                  ? "rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-950"
+                  : "text-sm text-dark-700"
+              }
+            >
+              {reachGap > 0 ? c.reachGap(reachGap) : c.targetHint}
             </p>
             <button
               type="submit"

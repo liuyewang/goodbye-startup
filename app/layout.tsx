@@ -13,7 +13,8 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   ...metadataFor("/"),
   metadataBase: new URL(SITE_URL),
-  icons: { icon: "/favicon.svg" },
+  // First eight SHA-256 digits of public/favicon.svg, checked on every public route.
+  icons: { icon: "/favicon.svg?v=36e817ac" },
   robots: { index: true, follow: true },
 };
 const schemas = [

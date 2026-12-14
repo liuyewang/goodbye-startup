@@ -1,12 +1,28 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { pages, SITE_URL } from "../src/content/registry.ts";
 const base = process.env.TEST_BASE_URL ?? "http://127.0.0.1:5173";
+const iconBytes = await readFile(
+  new URL("../public/favicon.svg", import.meta.url),
+);
+const iconVersion = createHash("sha256")
+  .update(iconBytes)
+  .digest("hex")
+  .slice(0, 8);
+const iconUrl = `/favicon.svg?v=${iconVersion}`;
 for (const page of pages) {
   const response = await fetch(base + page.path, {
     signal: AbortSignal.timeout(30000),
   });
   assert.equal(response.status, 200, page.path);
   const html = await response.text();
+  const icon = html.match(/<link[^>]+rel="icon"[^>]*>/)?.[0];
+  assert.equal(
+    icon?.match(/href="([^"]+)"/)?.[1],
+    iconUrl,
+    page.path + " tab icon",
+  );
   const title = html
     .match(/<title[^>]*>([^<]+)<\/title>/)?.[1]
     ?.replaceAll("&amp;", "&");
@@ -36,6 +52,19 @@ for (const page of pages) {
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   console.log("PASS", page.path, title.length);
 }
+const iconResponse = await fetch(base + iconUrl, {
+  signal: AbortSignal.timeout(30000),
+});
+assert.equal(iconResponse.status, 200);
+assert.match(
+  iconResponse.headers.get("content-type") ?? "",
+  /^image\/svg\+xml\b/,
+);
+assert.ok(
+  iconBytes.equals(Buffer.from(await iconResponse.arrayBuffer())),
+  "Tab icon differs from the current brand",
+);
+console.log("PASS", iconUrl);
 for (const path of [
   "/robots.txt",
   "/sitemap.xml",

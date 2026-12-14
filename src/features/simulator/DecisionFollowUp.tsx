@@ -147,6 +147,11 @@ export default function DecisionFollowUp({
           </p>
         )}
         <p className="text-sm text-dark-700">{status}</p>
+        {outcome.reached > 0 && outcome.reached < outcome.target && (
+          <p className="mt-2 text-sm font-medium text-dark-800">
+            {copy.exposureGap(outcome.target - outcome.reached)}
+          </p>
+        )}
       </>
     );
   }
@@ -218,6 +223,11 @@ export default function DecisionFollowUp({
         <p className="text-sm text-dark-700">
           {c.goal(plan.target)} {checkText}
         </p>
+        {!currentOutcome && plan.target > plan.inputs.reach && (
+          <p className="mt-2 rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-950">
+            {c.reachGap(plan.target - plan.inputs.reach)}
+          </p>
+        )}
         {plan.completionCriteria && (
           <dl className="mt-2 text-sm text-dark-700 break-words">
             <dt className="font-medium">{c.criteriaSummary}</dt>

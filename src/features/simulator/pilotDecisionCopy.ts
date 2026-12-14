@@ -44,6 +44,8 @@ const en = {
   paid: "People who completed the trial",
   outcomeLine: (completed: number, reached: number, target: number) =>
     `${completed} of ${reached} invited people completed the trial. Target: ${target}.`,
+  exposureGap: (gap: number) =>
+    `At least ${gap} more ${gap === 1 ? "person" : "people"} needed an invitation for this target to be possible. Check outreach before changing the trial.`,
   noExposure:
     "Nobody was invited to the trial. Invite people in your target audience before judging completion.",
   badOutcome: "Completed trials cannot exceed the number of people invited.",
@@ -95,6 +97,8 @@ const zh: typeof en = {
   paid: "完成试用的人数",
   outcomeLine: (completed, reached, target) =>
     `邀请了 ${reached} 人，${completed} 人完成试用。目标为 ${target} 人。`,
+  exposureGap: (gap) =>
+    `至少还要邀请 ${gap} 人，才有可能达到目标。修改试用流程前，先检查邀请渠道。`,
   noExposure: "还没有人收到试用邀请。先邀请符合目标画像的人，再判断完成情况。",
   badOutcome: "完成试用的人数不能超过受邀人数。",
   outreachReview: (date) => `建议在 ${date} 前后检查邀约进展。`,

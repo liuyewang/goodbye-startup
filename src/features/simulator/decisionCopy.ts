@@ -28,7 +28,7 @@ const en = {
   onlyNowFits:
     "Only testing now fits your budget and cash runway. Check the next step below before committing.",
   bothFit:
-    "Both paths fit. Testing now gives you a chance to check demand two weeks sooner.",
+    "Both paths fit your budget and timing. Testing now gives you a chance to check demand two weeks sooner.",
   spend: "Planned cash spend",
   evidence: "First evidence check",
   fit: "Fits your limits",
@@ -78,6 +78,8 @@ const en = {
   choosePath: "Path to test",
   target: "Paid commitments target",
   targetHint: "Set the target based on how many people you expect to reach.",
+  reachGap: (gap: number) =>
+    `Your target exceeds your planned audience. Reach at least ${gap} more ${gap === 1 ? "person" : "people"} or revise the target. That minimum assumes everyone succeeds.`,
   save: "Save plan on this browser",
   startNextRound: "Start next round",
   saved: "Saved plan",
@@ -98,6 +100,8 @@ const en = {
   progressNoteDate: (date: string) => `Note saved ${date}`,
   outcomeLine: (paid: number, reached: number, target: number) =>
     `${paid} paid ${paid === 1 ? "commitment" : "commitments"} from ${reached} people reached. Target: ${target}.`,
+  exposureGap: (gap: number) =>
+    `At least ${gap} more ${gap === 1 ? "person" : "people"} needed to see the offer for this target to be possible. Check your outreach before judging demand.`,
   noExposure:
     "The offer reached no one. Try reaching people before drawing a conclusion about demand.",
   below: "Below target.",
@@ -202,6 +206,8 @@ const zh: typeof en = {
   choosePath: "要验证的路线",
   target: "付费承诺目标",
   targetHint: "根据预计能触达的人数设定目标。",
+  reachGap: (gap) =>
+    `目标超过预计能触达的人数。即使每个人都达成目标，至少还要触达 ${gap} 人。可以扩大触达范围或调整目标。`,
   save: "保存计划到此浏览器",
   startNextRound: "开始下一轮",
   saved: "已保存的计划",
@@ -221,6 +227,8 @@ const zh: typeof en = {
   progressNoteDate: (date) => `备注保存于 ${date}`,
   outcomeLine: (paid, reached, target) =>
     `触达 ${reached} 人，${paid} 人承诺付费。目标为 ${target} 人。`,
+  exposureGap: (gap) =>
+    `至少还要让 ${gap} 人看到报价，才有可能达到目标。判断需求前，先检查触达渠道。`,
   noExposure: "还没有人看到报价。先触达目标用户，再判断需求。",
   below: "未达到目标。",
   inProgress: (date) => `仍在进行中，计划在 ${date} 检查证据。`,

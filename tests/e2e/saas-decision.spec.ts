@@ -839,3 +839,83 @@ test("the decision is readable without storage and never assumes an audience", a
   await page.getByRole("combobox").first().selectOption("zh");
   await expect(summary).toContainText("两条路都超出");
 });
+
+test("a founder can spot an unreachable trial target and rerun with a larger audience", async ({
+  page,
+}) => {
+  await page.goto("/simulator#saas-decision");
+  await page.getByLabel("What do you want to test?").selectOption("pilot");
+  await page.getByLabel("Hours per week").fill("4");
+  await page.getByLabel("Experiment budget (USD)").fill("0");
+  await page.getByLabel("Cash runway (weeks)").fill("4");
+  const reach = page.getByLabel("People you can reach");
+  const compare = page.getByRole("button", { name: "Compare paths" });
+  await reach.fill("2");
+  await compare.click();
+  const target = page.getByLabel("Completed trials target");
+  await target.fill("3");
+  await expect(target).toHaveAccessibleDescription(
+    /Reach at least 1 more person/,
+    { timeout: 2000 },
+  );
+  await page.getByRole("combobox").first().selectOption("zh");
+  await expect(page.getByLabel("试用完成人数目标")).toHaveAccessibleDescription(
+    /至少还要触达 1 人/,
+  );
+  await page.getByRole("combobox").first().selectOption("en");
+  await reach.fill("3");
+  await compare.click();
+  await expect(target).toHaveValue("3");
+  await expect(target).not.toHaveAccessibleDescription(/Reach at least/);
+  await target.fill("5");
+  await expect(target).toHaveAccessibleDescription(
+    /Reach at least 2 more people/,
+  );
+  await page.getByRole("button", { name: "Save plan on this browser" }).click();
+  await expect(page.getByRole("heading", { name: "Saved plan" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/Reach at least 2 more people/)).toBeVisible();
+  await page.getByLabel("People invited to the pilot").fill("4");
+  await page.getByLabel("People who completed the trial").fill("3");
+  await page.getByRole("button", { name: "Record outcome" }).click();
+  await expect(
+    page.getByText(/At least 1 more person needed an invitation/),
+  ).toBeVisible();
+  await expect(page.getByText(/Trial timing is unconfirmed/)).toBeVisible();
+  await expect(page.getByText(/Reach at least 2 more people/)).toHaveCount(0);
+});
+
+test("a content founder can distinguish insufficient exposure from a missed sales goal", async ({
+  page,
+}) => {
+  await page.goto("/simulator#saas-decision");
+  await page.getByLabel("Project type").selectOption("content");
+  await page.getByLabel("Hours per week").fill("6");
+  await page.getByLabel("Experiment budget (USD)").fill("100");
+  await page.getByLabel("Cash runway (weeks)").fill("6");
+  await page.getByLabel("People you can reach").fill("10");
+  const compare = page.getByRole("button", { name: "Compare paths" });
+  await compare.click();
+  const path = page.getByLabel("Path to test");
+  await path.selectOption("later");
+  await page.getByLabel("Paid commitments target").fill("3");
+  await page.getByLabel("People you can reach").fill("6");
+  await compare.click();
+  await expect(path).toHaveValue("later", { timeout: 1500 });
+  await page.getByRole("button", { name: "Save plan on this browser" }).click();
+  const seen = page.getByLabel("People who saw the offer");
+  const paid = page.getByLabel("Actual paid commitments");
+  const save = page.getByRole("button", { name: "Record outcome" });
+  await seen.fill("2");
+  await paid.fill("2");
+  await save.click();
+  const gap = page.getByText(/At least 1 more person needed to see the offer/);
+  await expect(gap).toBeVisible();
+  await expect(page.getByText(/Still in progress/)).toBeVisible();
+  await page.reload();
+  await expect(gap).toBeVisible();
+  await seen.fill("3");
+  await save.click();
+  await expect(gap).toHaveCount(0);
+  await expect(page.getByText(/Still in progress/)).toBeVisible();
+});
