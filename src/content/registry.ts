@@ -1,3 +1,4 @@
+import { decisionExample } from "../features/simulator/decisionExample.ts";
 import { decisionCopy } from "../features/simulator/decisionCopy.ts";
 import { pilotDecisionCopy } from "../features/simulator/pilotDecisionCopy.ts";
 import { siteCashCopy } from "../features/simulator/siteCashCopy.ts";
@@ -17,10 +18,10 @@ const page = (
   path: string,
   title: string,
   description: string,
-  updated = ["/simulator", "/privacy"].includes(path)
-    ? "2026-12-11"
-    : path === "/"
-      ? "2026-12-08"
+  updated = ["/", "/simulator"].includes(path)
+    ? "2026-12-14"
+    : path === "/privacy"
+      ? "2026-12-11"
       : ["/pricing", "/how-it-works"].includes(path)
         ? "2026-11-20"
         : path === "/about"
@@ -35,13 +36,13 @@ const page = (
 export const pages: PublicPage[] = [
   page(
     "/",
-    "AI Startup Simulator",
-    "Explore startup assumptions in 180 simulated days, about 15 real minutes. Track cash, customers and runway. One free simulation daily; no account required.",
+    "Startup Simulator: Test Demand or Build?",
+    "Compare testing a paid offer or free trial now with building for two more weeks. Check costs, set a target and come back to record results.",
   ),
   page(
     "/simulator",
     "Startup Simulator",
-    "Set your resources, make decisions and explore an assumption-based startup scenario. 180 simulated days take about 15 real minutes.",
+    "Compare launch plans, check site cash flow or practice 180 simulated days in about 15 minutes. One free AI simulation daily.",
   ),
   page(
     "/how-it-works",
@@ -146,15 +147,22 @@ export function publicMarkdown(path: string): string {
   const section =
     path === "/"
       ? [
-          en.hero,
-          en.features,
-          en.examples,
-          en.pricing.free,
+          en.hero.badge,
+          `## ${en.hero.title} ${en.hero.titleHighlight}`,
+          en.hero.subtitle,
+          `[${en.hero.start}](${SITE_URL}/simulator#saas-decision)`,
+          en.hero.local,
+          en.hero.steps,
+          `## ${en.hero.example}`,
+          en.hero.limits,
+          en.hero.explain,
+          `- ${en.hero.now} · ${en.hero.weeks[0]} · $${decisionExample.launchCost / 100}\n- ${en.hero.later} · ${en.hero.weeks[2]} · $${(decisionExample.launchCost + decisionExample.buildCost) / 100}`,
+          en.hero.verdict,
+          `[${siteCashCopy.en.title}](${SITE_URL}/simulator#cash-pressure)`,
+          en.hero.cash,
+          `[${en.pricing.free.name}](${SITE_URL}/simulator)`,
+          en.hero.simulation,
           en.faq,
-          decisionCopy.en.label,
-          siteCashCopy.en.title,
-          lifeCopy.en.description,
-          lifeCopy.en.boundary,
         ]
       : path === "/pricing"
         ? en.pricing

@@ -1,6 +1,14 @@
 # Product contract
 
-Updated 2026-11-09. Supersedes the archived MVP requirements.
+Updated 2026-12-14. Supersedes the archived MVP requirements.
+
+## First decision and success criteria
+
+Focus the home page on solo founders and small teams deciding whether to test demand for an online tool now or spend two more weeks building. Show a hypothetical example against a cash deadline. Open the local worksheet directly and leave the real numbers blank by default. Offer the example only on an untouched paid tool worksheet. Give a budget and timing conclusion, the two paths, and a specific next action. When reach is zero, help the user find someone to invite. When a plan exists, offer a return to the saved review without exposing project details on the home page. A storage failure must leave the comparison usable.
+
+The outcome to learn about is a real decision followed by a real test. For the first five consenting founders with active projects, look for three reaching a comparison and two independently revising a real assumption or acting on the plan. Count a later unprompted return with actual evidence separately. Examples, internal tests, AI run counts and downloads do not establish adoption. If users only play through a scenario, keep a one-off review and reassess before expanding. Preserve the content project option, monthly site cash comparison, six-stage practice route and separate optional game.
+
+## Existing contracts
 
 1. English is the SSR default; browser language and saved preference are applied after hydration. Switching to Chinese updates all subscribed UI without navigation or losing input. AI output follows the language of each new request; earlier generated text is not retroactively translated.
 2. Setup accepts an idea (1–2000 characters), cash ($1–10 million), monthly costs ($0–1 million), team (1–50), and part/full-time commitment. No account is required.

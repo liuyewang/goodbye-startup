@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { pages } from "../../src/content/registry";
 
-test("hero metrics stay within their cards on narrow EN and ZH screens", async ({
+test("the launch decision and its three steps fit narrow EN and ZH screens", async ({
   page,
 }) => {
   for (const width of [320, 390, 768]) {
@@ -9,7 +9,10 @@ test("hero metrics stay within their cards on narrow EN and ZH screens", async (
     await page.goto("/");
     for (const language of ["en", "zh"]) {
       await page.getByRole("combobox").first().selectOption(language);
-      const cards = page.getByTestId("hero-stats").locator(":scope > div");
+      await expect(
+        page.locator('main a[href="/simulator#saas-decision"]'),
+      ).toBeInViewport({ ratio: 1 });
+      const cards = page.getByTestId("decision-steps").locator(":scope > div");
       await expect(cards).toHaveCount(3);
       const geometry = await cards.evaluateAll((elements) =>
         elements.map((el) => ({

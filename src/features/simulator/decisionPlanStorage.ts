@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  legacyDecisionPlanKey,
+  decisionDatabaseName,
+} from "./decisionPresence";
 
 export const decisionFields = {
   hours: { min: 1, max: 168, step: 1 },
@@ -201,8 +205,6 @@ type PilotTimingByProject = z.infer<
   typeof PilotTimingEnvelopeSchema
 >["projects"];
 
-const legacyDecisionPlanKey = "gs_decision_plan_v1";
-const decisionDatabaseName = "goodbye-decision-projects";
 const decisionStoreName = "worksheet";
 const decisionProjectsKey = "projects";
 // The previous application can still read and write the unchanged "projects" row.

@@ -2,6 +2,8 @@
 
 Start with README, `docs/PRD.md`, `docs/tech-stack.md`, and `docs/refactor-progress-2026-11-09.md`.
 
+The [December 14 launch decision checkpoint](docs/refactor-progress-2026-11-09.md#2026-12-14-从两周开发取舍开始) covers the first visit, comparison, saved review, research limits and release evidence. Keep direct `/simulator` access to the six-stage practice flow. An unprompted return with real outcomes is still unverified.
+
 The [December 8 monthly forecast review checkpoint](docs/refactor-progress-2026-11-09.md#2026-12-08-保存月度预演并用关账实绩复盘) records forecast snapshots, month-end differences, and rollback compatibility.
 
 The [December 8 next-month cash checkpoint](docs/refactor-progress-2026-11-09.md#2026-12-08-按情景月的收付款比较支出) records the creator cases, expected receipts and bills, and production readback.

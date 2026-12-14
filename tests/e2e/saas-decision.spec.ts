@@ -304,7 +304,7 @@ test("compares two paths for a side project and reruns locally with edited assum
   expect(writes).toEqual([]);
 });
 
-test("the home example links directly to the local decision worksheet", async ({
+test("the home primary action links directly to the local decision worksheet", async ({
   page,
 }) => {
   const calls: string[] = [];
@@ -314,11 +314,14 @@ test("the home example links directly to the local decision worksheet", async ({
   });
   await page.goto("/");
   await expect(
-    page.getByRole("link", { name: "My project decision", exact: true }),
+    page.getByRole("link", { name: "Compare my options", exact: true }),
   ).toHaveAttribute("href", "/simulator#saas-decision");
   await page.evaluate(() => localStorage.setItem("gs_language", "zh"));
   await page.reload();
-  const entry = page.getByRole("link", { name: "我的项目决策", exact: true });
+  const entry = page.getByRole("link", {
+    name: "比较我的两种方案",
+    exact: true,
+  });
   await expect(entry).toHaveAttribute("href", "/simulator#saas-decision");
   await entry.click();
   await expect(page.getByLabel("每周可投入小时")).toBeVisible();
@@ -753,4 +756,86 @@ test.describe("evidence check date", () => {
     await page.getByRole("button", { name: "Record outcome" }).click();
     await expect(page.getByText("Below target.")).toBeVisible();
   });
+});
+
+test("mobile visitors see the decision first and can return to record evidence", async ({
+  page,
+}) => {
+  const api: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/api/")) api.push(path);
+  });
+  await page.setViewportSize({ width: 390, height: 740 });
+  await page.goto("/");
+  const start = page.locator("main a[href='/simulator#saas-decision']").first();
+  await expect(start).toBeInViewport({ ratio: 1, timeout: 2000 });
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "two more weeks",
+  );
+  await start.click();
+  await expect(page.getByLabel("Hours per week")).toHaveValue("");
+  const example = page.getByRole("button", { name: "Use example numbers" });
+  await example.click();
+  await expect(page.getByLabel("Hours per week")).toHaveValue("8");
+  await expect(example).toHaveCount(0);
+  await page.getByRole("button", { name: "Compare paths" }).click();
+  const table = page.getByRole("table", { name: "Decision comparison" });
+  await expect(
+    table.getByRole("row", { name: /Planned cash spend/ }).getByRole("cell"),
+  ).toHaveText(["$25.00", "$105.00"]);
+  await expect(
+    table.getByRole("row", { name: /First evidence check/ }).getByRole("cell"),
+  ).toHaveText(["Week 1", "Week 3"]);
+  await page.getByLabel("Paid commitments target").fill("1");
+  await page.getByRole("button", { name: "Save plan on this browser" }).click();
+  await expect(page.getByRole("heading", { name: "Saved plan" })).toBeVisible();
+  await page.goto("/");
+  const resume = page.getByRole("link", { name: "Review saved plan" });
+  await expect(resume).toBeInViewport({ ratio: 1 });
+  await resume.click();
+  await expect(page.getByRole("heading", { name: "Saved plan" })).toBeVisible();
+  await expect(example).toHaveCount(0);
+  await page.getByLabel("People who saw the offer").fill("3");
+  await page.getByLabel("Actual paid commitments").fill("1");
+  await page.getByRole("button", { name: "Record outcome" }).click();
+  await expect(page.getByText("Target reached.")).toBeVisible();
+  expect(api).toEqual([]);
+});
+
+test("the decision is readable without storage and never assumes an audience", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "indexedDB", {
+      get() {
+        throw new Error("disabled");
+      },
+    }),
+  );
+  await page.goto("/");
+  await page.getByRole("link", { name: "Compare my options" }).first().click();
+  await page.getByRole("button", { name: "Use example numbers" }).click();
+  const compare = page.getByRole("button", { name: "Compare paths" });
+  await compare.click();
+  const summary = page.getByTestId("decision-summary");
+  await expect(summary).toContainText("Only testing now fits", {
+    timeout: 2000,
+  });
+  await expect(summary).toBeInViewport({ ratio: 1 });
+  await page.getByLabel("People you can reach").fill("0");
+  await expect(summary).toHaveCount(0);
+  await compare.click();
+  await expect(summary).toContainText("Identify someone");
+  await page.getByLabel("People you can reach").fill("3");
+  await page.getByLabel("Cash runway (weeks)").fill("4");
+  await page.getByLabel("Experiment budget (USD)").fill("105");
+  await compare.click();
+  await expect(summary).toContainText("Both paths fit");
+  await page.getByLabel("Experiment budget (USD)").fill("24");
+  await compare.click();
+  await expect(summary).toContainText("Neither path fits");
+  await page.getByRole("combobox").first().selectOption("zh");
+  await expect(summary).toContainText("两条路都超出");
 });

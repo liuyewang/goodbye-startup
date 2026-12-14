@@ -67,12 +67,12 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           <LanguageSwitcher />
 
-          <Link
-            href="/simulator"
+          <a
+            href="/simulator#saas-decision"
             className="hidden sm:inline-flex btn-primary btn-md"
           >
-            {t.nav.startSimulator}
-          </Link>
+            {t.hero.nav}
+          </a>
 
           {/* Mobile menu button */}
           <button
@@ -121,13 +121,13 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <Link
-              href="/simulator"
+            <a
+              href="/simulator#saas-decision"
               onClick={() => setMobileMenuOpen(false)}
               className="block w-full text-center btn-primary btn-md mt-4"
             >
-              {t.nav.startSimulator}
-            </Link>
+              {t.hero.nav}
+            </a>
           </div>
         </div>
       )}

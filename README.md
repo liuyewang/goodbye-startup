@@ -1,6 +1,6 @@
 # Goodbye Startup
 
-A bilingual educational startup simulator. Six stages cover 180 **simulated** days in about 15 real minutes. AI proposes assumptions; deterministic TypeScript calculates cash, paying customers, revenue, morale, runway and the outcome. No live market research or success prediction is implied.
+A bilingual planning tool for solo founders. [Compare testing demand now with two more weeks of development](https://goodbye.help/simulator#saas-decision), set a target and return to record actual payments or completed trials. The separate AI simulator’s six stages cover 180 **simulated** days in about 15 real minutes. AI proposes assumptions; deterministic TypeScript calculates cash, paying customers, revenue, morale, runway and the outcome. No live market research or success prediction is implied.
 
 - Repository: [liuyewang/goodbye-startup](https://github.com/liuyewang/goodbye-startup)
 - Production site: [goodbye.help](https://goodbye.help)
@@ -14,7 +14,7 @@ The simulator has four selectable modules. [My project decision](https://goodbye
 
 ## Try it and inspect the method
 
-Goodbye Startup is for aspiring founders practicing cash, pricing and retention decisions. One anonymous free simulation is available daily, resetting at the device’s local midnight. It takes about 15 minutes, covering 180 simulated days without an account. Paid plans are unavailable. AI proposes assumptions; deterministic code calculates outcomes. It does not validate real demand, retrieve live market research or predict business success.
+The first decision is how to test an online tool before spending two more weeks on it. Content creators can also compare a paid pilot with producing samples. The separate AI simulator is for practicing cash, pricing and retention decisions. One anonymous free simulation is available daily, resetting at the device’s local midnight. It takes about 15 minutes, covering 180 simulated days without an account. Paid plans are unavailable. AI proposes assumptions; deterministic code calculates outcomes. It does not validate real demand, retrieve live market research or predict business success.
 
 - [Try the simulator](https://goodbye.help/simulator)
 - [Calculation method, initialization and limits](https://goodbye.help/how-it-works)

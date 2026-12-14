@@ -1,5 +1,5 @@
 const en = {
-  choose: "Choose a simulation",
+  choose: "Choose a tool or simulation",
   startup: "Startup simulation",
   life: "Silicon Valley Life",
   title: "Silicon Valley Life Reboot",
@@ -24,12 +24,11 @@ const en = {
   frame: "Original Silicon Valley Life Reboot game (Chinese)",
   fallback:
     "If the game is blank, slow or unable to save here, open the original in a new tab. The frame loading does not prove the game is ready.",
-  teaser: "Another kind of simulation",
   explore: "Explore Silicon Valley Life",
 };
 type Copy = Record<keyof typeof en, string>;
 const zh: Copy = {
-  choose: "选择模拟模块",
+  choose: "选择工具或模拟",
   startup: "创业模拟",
   life: "硅谷人生",
   title: "硅谷人生重开模拟器",
@@ -54,7 +53,6 @@ const zh: Copy = {
   frame: "原版硅谷人生重开模拟器（中文）",
   fallback:
     "若游戏空白、加载慢或无法存档，请在新标签页打开原版。框架加载完成不代表游戏已就绪。",
-  teaser: "体验另一种模拟",
   explore: "探索硅谷人生",
 };
 export const lifeCopy = { en, zh };

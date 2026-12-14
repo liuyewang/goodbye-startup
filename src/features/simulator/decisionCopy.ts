@@ -1,5 +1,6 @@
 const en = {
   label: "My project decision",
+  reviewTitle: "What happened in your test?",
   title: "What should I do for my project this week?",
   description:
     "Compare putting a price in front of potential customers now with spending two weeks on features first.",
@@ -21,7 +22,13 @@ const en = {
   metric: "Compare",
   launch: "Launch a paid page first",
   build: "Build for two more weeks",
-  assumptions: "Plan assumptions",
+  assumptions: "Time needed",
+  neitherFits:
+    "Neither path fits your budget and timing together. Adjust the cost or the time you need to check the result.",
+  onlyNowFits:
+    "Only testing now fits your budget and cash runway. Check the next step below before committing.",
+  bothFit:
+    "Both paths fit. Testing now gives you a chance to check demand two weeks sooner.",
   spend: "Planned cash spend",
   evidence: "First evidence check",
   fit: "Fits your limits",
@@ -127,6 +134,7 @@ const en = {
 
 const zh: typeof en = {
   label: "我的项目决策",
+  reviewTitle: "这次验证的实际结果如何？",
   title: "我的项目这周该先做什么？",
   description: "比较本周把报价放到潜在客户面前，和先花两周补功能再上线。",
   hours: "每周可投入小时",
@@ -147,6 +155,10 @@ const zh: typeof en = {
   metric: "对照项",
   launch: "先上线付费页",
   build: "先补两周功能",
+  neitherFits: "两条路都超出了预算或现金期限。先降低支出，或缩短验证周期。",
+  onlyNowFits:
+    "只有现在开始验证，才能同时满足预算和现金期限。先看下周能做什么，再决定是否保存。",
+  bothFit: "两条路都在预算和现金期限内。现在开始，有机会提前两周看到结果。",
   assumptions: "计划假设",
   spend: "预计现金支出",
   evidence: "首次检查证据",

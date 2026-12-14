@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { useI18n } from "../../i18n";
 import ComparisonTable from "./ComparisonTable";
 import DecisionFollowUp from "./DecisionFollowUp";
+import { decisionExample } from "./decisionExample";
 import { decisionCopy } from "./decisionCopy";
 import {
   decisionFields,
@@ -50,7 +51,10 @@ function draftFromPlan(input: DecisionInputs): Draft {
 }
 
 export default function SaasDecision(): React.JSX.Element {
-  const { language } = useI18n();
+  const {
+    language,
+    t: { hero },
+  } = useI18n();
   const { money } = simulationFormat[language];
   const [kind, setKind] = useState<ProjectKind>("tool");
   const [mode, setMode] = useState<EvidenceMode>("paid");
@@ -67,6 +71,7 @@ export default function SaasDecision(): React.JSX.Element {
   const [projects, setProjects] = useState<DecisionProject[]>([]);
   const [projectId, setProjectId] = useState<string | null>(null);
   const [projectName, setProjectName] = useState("");
+  const [example, setExample] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const project = projects.find(({ id }) => id === projectId);
@@ -88,10 +93,14 @@ export default function SaasDecision(): React.JSX.Element {
     if (message === "planSaved") savedHeading.current?.focus();
   }, [message, savedAt]);
   useEffect(() => {
-    if (assumptions) title.current?.focus();
+    if (assumptions) {
+      title.current?.focus({ preventScroll: true });
+      title.current?.scrollIntoView({ block: "start" });
+    }
   }, [assumptions]);
 
   const loadProject = useCallback((saved?: DecisionProject): void => {
+    setExample(false);
     setProjectId(saved?.id ?? null);
     setProjectName(saved?.name ?? "");
     setKind(saved?.record.plan.kind ?? "tool");
@@ -174,6 +183,7 @@ export default function SaasDecision(): React.JSX.Element {
       if (success === "projectRenamed" || (success === "planSaved" && !project))
         setProjectName(updated.name);
       rememberProject(id);
+      setExample(false);
       setMessage(success);
     } catch {
       setMessage("storageUnavailable");
@@ -295,7 +305,7 @@ export default function SaasDecision(): React.JSX.Element {
           max={max}
           step={step}
           value={draft[key] ?? initial}
-          className="min-h-12 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
+          className="min-h-12 w-full scroll-mt-28 rounded-lg border border-dark-500 bg-white px-3 text-base"
           onChange={(event) => {
             const value = event.target.value;
             setDraft((previous) => ({ ...previous, [key]: value }));
@@ -306,9 +316,7 @@ export default function SaasDecision(): React.JSX.Element {
     );
   }
 
-  function rows(
-    input: ComparisonInputs,
-  ): readonly (readonly [string, string, string])[] {
+  function comparison(input: ComparisonInputs): React.JSX.Element {
     const launchSpend = input.launchCost;
     const buildSpend = launchSpend + input.buildCost;
     const launchDay = daysToEvidence("now", input.reviewDays);
@@ -333,7 +341,17 @@ export default function SaasDecision(): React.JSX.Element {
       if (spend > input.budget) return c.reduceCost;
       return action;
     };
-    return [
+    const summary =
+      input.runway === 0
+        ? c.noRunway
+        : input.reach === 0
+          ? c.findPeople
+          : launchSpend > input.budget || launchDay > daysInRunway
+            ? c.neitherFits
+            : buildSpend > input.budget || buildDay > daysInRunway
+              ? c.onlyNowFits
+              : c.bothFit;
+    const rows: readonly (readonly [string, string, string])[] = [
       [
         c.assumptions,
         content
@@ -360,6 +378,21 @@ export default function SaasDecision(): React.JSX.Element {
         ),
       ],
     ];
+    return (
+      <>
+        <p
+          data-testid="decision-summary"
+          className="rounded-xl bg-primary-50 p-4 font-semibold text-primary-950"
+        >
+          {summary}
+        </p>
+        <ComparisonTable
+          columns={[c.metric, launch, build]}
+          rows={rows}
+          caption={c.result}
+        />
+      </>
+    );
   }
 
   if (loading) {
@@ -374,15 +407,21 @@ export default function SaasDecision(): React.JSX.Element {
   const build = content ? c.contentBuild : c.build;
   return (
     <section
-      className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6"
+      className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6"
       aria-labelledby="saas-heading"
     >
-      <h1 id="saas-heading" className="text-2xl font-bold sm:text-3xl">
-        {c.title}
-      </h1>
-      <p className="max-w-2xl text-dark-700">
-        {content ? c.contentDescription : c.description}
-      </p>
+      <div>
+        <h1 id="saas-heading" className="text-2xl font-bold sm:text-3xl">
+          {record ? c.reviewTitle : c.title}
+        </h1>
+        <p className="mt-2 max-w-2xl text-dark-700">
+          {record
+            ? hero.returning
+            : content
+              ? c.contentDescription
+              : c.description}
+        </p>
+      </div>
       <div
         role="status"
         className={message ? "text-sm text-dark-700" : "sr-only"}
@@ -459,6 +498,121 @@ export default function SaasDecision(): React.JSX.Element {
         onSubmit={submit}
         className="space-y-5 rounded-2xl border border-primary-200 bg-white p-4 sm:p-6"
       >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold">
+            {record ? hero.edit : hero.setup}
+          </h2>
+          {!record &&
+            kind === "tool" &&
+            mode === "paid" &&
+            !Object.keys(draft).length &&
+            reviewDays === String(decisionReviewDays.defaultValue) && (
+              <button
+                type="button"
+                className="min-h-11 text-sm font-semibold text-primary-700 underline underline-offset-4"
+                onClick={() => {
+                  setDraft(draftFromPlan(decisionExample));
+                  setExample(true);
+                  form.current
+                    ?.querySelector<HTMLInputElement>("#saas-hours")
+                    ?.focus();
+                }}
+              >
+                {hero.exampleButton}
+              </button>
+            )}
+        </div>
+        {example && (
+          <p role="status" className="text-sm text-primary-800">
+            {hero.exampleHint}
+          </p>
+        )}
+        <div className="grid items-end gap-4 sm:grid-cols-2">
+          <label className="block text-sm font-medium">
+            {c.kind}
+            <select
+              className="mt-1 block min-h-11 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
+              value={kind}
+              onChange={(event) => {
+                setExample(false);
+                setKind(event.target.value === "content" ? "content" : "tool");
+                setAssumptions(null);
+              }}
+            >
+              <option value="tool">{c.tool}</option>
+              <option value="content">{c.content}</option>
+            </select>
+          </label>
+          <label
+            htmlFor="decision-evidence-mode"
+            className="block text-sm font-medium"
+          >
+            {c.evidenceMode}
+            <select
+              id="decision-evidence-mode"
+              value={mode}
+              onChange={(event) => {
+                setExample(false);
+                setMode(event.target.value === "pilot" ? "pilot" : "paid");
+                setAssumptions(null);
+              }}
+              className="mt-1 block min-h-11 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
+            >
+              <option value="paid">{c.paidDemand}</option>
+              <option value="pilot">{c.freePilot}</option>
+            </select>
+          </label>
+        </div>
+        {mode === "pilot" && (
+          <label className="block max-w-xl text-sm font-medium">
+            {c.criteriaLabel}
+            <input
+              type="text"
+              value={completionCriteria}
+              disabled={saving}
+              maxLength={160}
+              placeholder={c.criteriaPlaceholder}
+              onChange={(event) => setCompletionCriteria(event.target.value)}
+              className="mt-1 block min-h-11 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
+            />
+          </label>
+        )}
+        <fieldset className="min-w-0 space-y-3">
+          <legend className="font-semibold">{hero.details}</legend>
+          <div className="grid grid-cols-2 items-end gap-4 lg:grid-cols-4">
+            {(["hours", "budget", "runway", "reach"] as const).map(field)}
+          </div>
+        </fieldset>
+        <div className="grid items-end gap-3 sm:grid-cols-2">
+          <label className="block text-sm font-medium">
+            {c.reviewDays}
+            <input
+              type="number"
+              aria-describedby="decision-review-hint"
+              min={decisionReviewDays.min}
+              max={decisionReviewDays.max}
+              step="1"
+              inputMode="numeric"
+              required
+              value={reviewDays}
+              onChange={(event) => {
+                setReviewDays(event.target.value);
+                setAssumptions(null);
+              }}
+              className="mt-1 block min-h-12 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
+            />
+          </label>
+          <p id="decision-review-hint" className="text-sm text-dark-700">
+            {c.reviewDaysHint}
+          </p>
+        </div>
+        <fieldset className="min-w-0 space-y-3">
+          <legend className="font-semibold">{c.costLegend}</legend>
+          <p className="text-sm text-dark-700">{c.costsHint}</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {(["launchCost", "buildCost"] as const).map(field)}
+          </div>
+        </fieldset>
         <div className="flex flex-wrap items-end gap-3">
           <label className="block w-full max-w-xs text-sm font-medium">
             {c.projectName}
@@ -488,84 +642,10 @@ export default function SaasDecision(): React.JSX.Element {
             </button>
           )}
         </div>
-        <label className="block max-w-xs text-sm font-medium">
-          {c.kind}
-          <select
-            className="mt-1 block min-h-11 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
-            value={kind}
-            onChange={(event) => {
-              setKind(event.target.value === "content" ? "content" : "tool");
-              setAssumptions(null);
-            }}
-          >
-            <option value="tool">{c.tool}</option>
-            <option value="content">{c.content}</option>
-          </select>
-        </label>
-        <label
-          htmlFor="decision-evidence-mode"
-          className="block max-w-xs text-sm font-medium"
+        <button
+          type="submit"
+          className="btn-primary btn-md min-h-12 w-full sm:w-auto"
         >
-          {c.evidenceMode}
-          <select
-            id="decision-evidence-mode"
-            value={mode}
-            onChange={(event) => {
-              setMode(event.target.value === "pilot" ? "pilot" : "paid");
-              setAssumptions(null);
-            }}
-            className="mt-1 block min-h-11 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
-          >
-            <option value="paid">{c.paidDemand}</option>
-            <option value="pilot">{c.freePilot}</option>
-          </select>
-        </label>
-        {mode === "pilot" && (
-          <label className="block max-w-xl text-sm font-medium">
-            {c.criteriaLabel}
-            <input
-              type="text"
-              value={completionCriteria}
-              disabled={saving}
-              maxLength={160}
-              placeholder={c.criteriaPlaceholder}
-              onChange={(event) => setCompletionCriteria(event.target.value)}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
-            />
-          </label>
-        )}
-        <div className="grid gap-4 sm:grid-cols-2">
-          {(["hours", "budget", "runway", "reach"] as const).map(field)}
-          <label className="block text-sm font-medium">
-            {c.reviewDays}
-            <input
-              type="number"
-              aria-describedby="decision-review-hint"
-              min={decisionReviewDays.min}
-              max={decisionReviewDays.max}
-              step="1"
-              inputMode="numeric"
-              required
-              value={reviewDays}
-              onChange={(event) => {
-                setReviewDays(event.target.value);
-                setAssumptions(null);
-              }}
-              className="mt-1 block min-h-12 w-full rounded-lg border border-dark-500 bg-white px-3 text-base"
-            />
-          </label>
-        </div>
-        <p id="decision-review-hint" className="text-sm text-dark-700">
-          {c.reviewDaysHint}
-        </p>
-        <fieldset className="min-w-0 space-y-3">
-          <legend className="font-semibold">{c.costLegend}</legend>
-          <p className="text-sm text-dark-700">{c.costsHint}</p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {(["launchCost", "buildCost"] as const).map(field)}
-          </div>
-        </fieldset>
-        <button type="submit" className="btn-primary btn-md min-h-12">
           {c.submit}
         </button>
         <p className="text-sm text-dark-700">{c.privacy}</p>
@@ -579,11 +659,7 @@ export default function SaasDecision(): React.JSX.Element {
           >
             {c.result}
           </h2>
-          <ComparisonTable
-            columns={[c.metric, launch, build]}
-            rows={rows(assumptions)}
-            caption={c.result}
-          />
+          {comparison(assumptions)}
           <p className="text-sm leading-relaxed text-dark-700">
             {content ? c.contentNote : c.note}
           </p>
@@ -591,6 +667,7 @@ export default function SaasDecision(): React.JSX.Element {
             onSubmit={savePlan}
             className="space-y-4 border-t border-primary-200 pt-4"
           >
+            <h3 className="text-lg font-semibold">{hero.save}</h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="min-w-0 text-sm font-medium">
                 {c.choosePath}

@@ -1,144 +1,63 @@
-# AI Startup Simulator
+# Startup Simulator: Test Demand or Build?
 
 Canonical: https://goodbye.help/
-Updated: 2026-12-08
+Updated: 2026-12-14
 
-AI-Powered Startup Simulator
+Launch planning for solo founders
 
-Can your idea break even?
+## Test demand now or build for two more weeks?
 
-Find the gap first.
+Before you add another feature, compare what each path costs and when you could see a payment or a completed trial.
 
-Paying customers, but still running out of cash? Test pricing and costs. AI proposes assumptions; code settles the numbers.
+[Compare my options](https://goodbye.help/simulator#saas-decision)
 
-Simulate 180 Days in 15 Min — Free
+Free to compare. No sign-up. No daily limit.
 
-How It Works
+Set your limits
 
-180 Days
+Enter your hours, budget, weeks of cash and how many people you can reach.
 
-compressed into 15 min
+Choose a test
 
-Testable assumptions
+Compare both paths, then save a target for payments or completed trials.
 
-Not live market predictions
+Check the result
 
-1 Free Run / Day
+Return on this browser to log actual numbers. Change one assumption and compare again.
 
-No account required
+## Example · A weekend SaaS
 
-Why Goodbye Startup?
+$100 budget · 2 weeks of cash
 
-Practice the trade-offs before committing money. A simulation reveals assumptions; real experiments test them.
+Both paths allow a week to check for payments.
 
-📊
+- Offer a paid plan now · Week 1 · $25
+- Build features first · Week 3 · $105
 
-180 simulated days
+Building first puts the check a week past the cash deadline and $5 over budget.
 
-Six stages in about 15 minutes of real time.
+[Site cash stress test](https://goodbye.help/simulator#cash-pressure)
 
-⚡
+See how a traffic drop or a new expense changes next month’s cash flow for a content site.
 
-Transparent metrics
+[Free simulation](https://goodbye.help/simulator)
 
-Code calculates cash, customers, revenue and runway from assumptions.
+Try six decisions over 180 simulated days in about 15 minutes. The AI suggests assumptions. Your actual sales and trial results stay separate.
 
-🎯
+Common questions
 
-Your starting conditions
+What does this comparison tell me?
 
-Set cash, monthly costs, team size and commitment.
+It checks cost and timing against your limits. A customer paying or finishing a trial is evidence you collect yourself.
 
-💡
+Can I use it for a content project?
 
-Learn through practice
+Yes. Choose a content project to compare offering a paid pilot with publishing free samples first.
 
-Identify assumptions that need real-world evidence.
+How do I come back to my plan?
 
-🤖
+Save a path and target, then return on the same browser and device to record results. Clearing site data removes saved plans.
 
-AI scenario suggestions
+Does the worksheet use my daily simulation?
 
-DeepSeek proposes scenarios without live research.
-
-🔄
-
-Record and reflect
-
-Keep text locally and export your record as JSON.
-
-What does a simulation actually look like?
-
-These are fictional teaching examples, not saved run results or market data.
-
-Idea: A weather app for drone pilots
-
-Requires real-world validation
-
-A weather tool for drone pilots: interview specific users and test willingness to pay for reliability.
-
-Idea: A productivity tool for remote teams
-
-Requires real-world validation
-
-A remote-team tool: define one frequent problem and observe whether a small cohort keeps using it.
-
-Idea: A meal-kit delivery service
-
-Requires real-world validation
-
-Meal delivery: estimate ingredients, packaging and delivery separately; simulation cannot replace operational trials.
-
-Free simulation
-
-$0
-
-One per anonymous browser each device-local day
-
-Practice pricing and cash decisions, then review the results.
-
-Up to 180 simulated days in about 15 real minutes
-
-Six stages, with possible early bankruptcy
-
-At most 10 model attempts
-
-Local record and JSON export
-
-Start free simulation
-
-Frequently Asked Questions
-
-Straight answers before you spend a minute or a dollar.
-
-What counts as one simulation?
-
-The first successful AI response uses that local day’s free eligibility. A normal run has six stages and at most 10 attempts, including failures. An unfinished simulation can continue across days without using the next day’s new-run eligibility. Unstarted drafts renew their attempt allowance at midnight in your device’s time zone.
-
-Do I need an account?
-
-No. An anonymous cookie identifies a browser allocation, not a natural person. Clearing cookies or changing devices can create a new identity.
-
-Where does my data live?
-
-Text stays in the browser and is sent to DeepSeek for inference. The server retains anonymous numerical state for 30 days and quota metadata for 180 days.
-
-Can I buy more simulations?
-
-Each anonymous browser can start one free simulation each device-local day. Eligibility refreshes at midnight in your device’s time zone and does not accumulate. Time-zone changes take effect after the current allowance period ends. There are no extra simulations to buy; service-wide limits still apply.
-
-Does deletion reset eligibility?
-
-No. Deletion, abandonment or expiry does not refund today’s used eligibility. A new daily eligibility becomes available at midnight in your device’s time zone.
-
-Are results reliable predictions?
-
-They are assumption-based educational scenarios, not market research or success predictions.
-
-My project decision
-
-Site cash stress test
-
-Explore career, life, health and financial trade-offs in Dean Chen’s original Silicon Valley game. The original game is primarily in Chinese.
-
-External experience, separate from the 180-day startup simulation. Fictional career, investment and immigration scenarios are not professional advice.
+No. You can compare and revise locally as often as you like. The daily limit applies only to the separate AI simulation.

@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { lifeCopy } from "@/src/features/life/copy";
 import { useI18n } from "@/src/i18n";
 
 export default function Footer() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
 
   return (
     <footer className="bg-dark-900 text-dark-300">
@@ -61,6 +62,14 @@ export default function Footer() {
                 >
                   {t.nav.startSimulator}
                 </Link>
+              </li>
+              <li>
+                <a
+                  href="/simulator#silicon-valley"
+                  className="text-sm hover:text-white transition-colors"
+                >
+                  {lifeCopy[language].explore}
+                </a>
               </li>
               <li>
                 <Link

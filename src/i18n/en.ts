@@ -41,83 +41,52 @@ export const en = {
     startSimulator: "Start Simulator",
   },
   hero: {
-    badge: "AI-Powered Startup Simulator",
-    title: "Can your idea break even?",
-    titleHighlight: "Find the gap first.",
+    badge: "Launch planning for solo founders",
+    title: "Test demand now",
+    titleHighlight: "or build for two more weeks?",
     subtitle:
-      "Paying customers, but still running out of cash? Test pricing and costs. AI proposes assumptions; code settles the numbers.",
-    ctaPrimary: "Simulate 180 Days in 15 Min — Free",
-    ctaSecondary: "How It Works",
-    stats: {
-      days: "180 Days",
-      daysDesc: "compressed into 15 min",
-      accuracy: "Testable assumptions",
-      accuracyDesc: "Not live market predictions",
-      free: "1 Free Run / Day",
-      freeDesc: "No account required",
-    },
-  },
-  problem: {
-    title: "Ask the difficult questions before you start",
-    subtitle: "A simulation surfaces assumptions. Real experiments test them.",
-    stats: [
+      "Before you add another feature, compare what each path costs and when you could see a payment or a completed trial.",
+    start: "Compare my options",
+    resume: "Review saved plan",
+    nav: "Plan a test",
+    local: "Free to compare. No sign-up. No daily limit.",
+    returning:
+      "Your plan is on this browser. Add what happened or try a new assumption.",
+    example: "Example · A weekend SaaS",
+    limits: "$100 budget · 2 weeks of cash",
+    now: "Offer a paid plan now",
+    later: "Build features first",
+    test: "Test",
+    build: "Build",
+    weeks: ["Week 1", "Week 2", "Week 3"],
+    verdict:
+      "Building first puts the check a week past the cash deadline and $5 over budget.",
+    explain: "Both paths allow a week to check for payments.",
+    steps: [
       {
-        value: "01",
-        label: "Who will pay?",
+        title: "Set your limits",
+        body: "Enter your hours, budget, weeks of cash and how many people you can reach.",
       },
       {
-        value: "02",
-        label: "How will you reach customers?",
+        title: "Choose a test",
+        body: "Compare both paths, then save a target for payments or completed trials.",
       },
       {
-        value: "03",
-        label: "How long will cash last?",
-      },
-      {
-        value: "04",
-        label: "What evidence changes your decision?",
+        title: "Check the result",
+        body: "Return on this browser to log actual numbers. Change one assumption and compare again.",
       },
     ],
-    description:
-      "Practice decisions in a deliberately limited model. Its output is a scenario, not market evidence. Follow it with interviews, prototypes or small real-world tests.",
-  },
-  features: {
-    title: "Why Goodbye Startup?",
-    subtitle:
-      "Practice the trade-offs before committing money. A simulation reveals assumptions; real experiments test them.",
-    items: [
-      {
-        icon: "📊",
-        title: "180 simulated days",
-        description: "Six stages in about 15 minutes of real time.",
-      },
-      {
-        icon: "⚡",
-        title: "Transparent metrics",
-        description:
-          "Code calculates cash, customers, revenue and runway from assumptions.",
-      },
-      {
-        icon: "🎯",
-        title: "Your starting conditions",
-        description: "Set cash, monthly costs, team size and commitment.",
-      },
-      {
-        icon: "💡",
-        title: "Learn through practice",
-        description: "Identify assumptions that need real-world evidence.",
-      },
-      {
-        icon: "🤖",
-        title: "AI scenario suggestions",
-        description: "DeepSeek proposes scenarios without live research.",
-      },
-      {
-        icon: "🔄",
-        title: "Record and reflect",
-        description: "Keep text locally and export your record as JSON.",
-      },
-    ],
+    other: "Already running a business?",
+    cash: "See how a traffic drop or a new expense changes next month’s cash flow for a content site.",
+    practice: "Want to practice first?",
+    simulation:
+      "Try six decisions over 180 simulated days in about 15 minutes. The AI suggests assumptions. Your actual sales and trial results stay separate.",
+    exampleButton: "Use example numbers",
+    exampleHint: "Example only. Edit these numbers to match your project.",
+    setup: "Set up your test",
+    save: "Choose a path and set a target",
+    edit: "Compare another round",
+    details: "Time, budget and audience",
   },
   howItWorks: {
     title: "How It Works",
@@ -279,126 +248,29 @@ export const en = {
       ],
     },
   },
-  whoFor: {
-    title: "Who is this for?",
-    subtitle:
-      "If you're nodding at any of these, this simulator was built for you.",
-    items: [
-      {
-        icon: "💻",
-        title: "Solo developers",
-        description:
-          "You can build it, but you're not sure if anyone will pay for it. Test the idea before you quit your job.",
-      },
-      {
-        icon: "🎓",
-        title: "First-time founders",
-        description:
-          "You've never run a business. Learn how cash burn, churn, and CAC actually work — without losing your savings.",
-      },
-      {
-        icon: "🚀",
-        title: "Side-project starters",
-        description:
-          "You're building on weekends. Simulate whether your side project has a shot at becoming your main thing.",
-      },
-      {
-        icon: "💼",
-        title: "9-5 refugees",
-        description:
-          "You hate your job and want out. Find out if your escape plan is viable — or if you're just jumping from one bad situation to another.",
-      },
-    ],
-  },
   faq: {
-    title: "Frequently Asked Questions",
-    subtitle: "Straight answers before you spend a minute or a dollar.",
+    title: "Common questions",
     items: [
       {
-        q: "What counts as one simulation?",
-        a: "The first successful AI response uses that local day’s free eligibility. A normal run has six stages and at most 10 attempts, including failures. An unfinished simulation can continue across days without using the next day’s new-run eligibility. Unstarted drafts renew their attempt allowance at midnight in your device’s time zone.",
+        q: "What does this comparison tell me?",
+        a: "It checks cost and timing against your limits. A customer paying or finishing a trial is evidence you collect yourself.",
       },
       {
-        q: "Do I need an account?",
-        a: "No. An anonymous cookie identifies a browser allocation, not a natural person. Clearing cookies or changing devices can create a new identity.",
+        q: "Can I use it for a content project?",
+        a: "Yes. Choose a content project to compare offering a paid pilot with publishing free samples first.",
       },
       {
-        q: "Where does my data live?",
-        a: "Text stays in the browser and is sent to DeepSeek for inference. The server retains anonymous numerical state for 30 days and quota metadata for 180 days.",
+        q: "How do I come back to my plan?",
+        a: "Save a path and target, then return on the same browser and device to record results. Clearing site data removes saved plans.",
       },
       {
-        q: "Can I buy more simulations?",
-        a: "Each anonymous browser can start one free simulation each device-local day. Eligibility refreshes at midnight in your device’s time zone and does not accumulate. Time-zone changes take effect after the current allowance period ends. There are no extra simulations to buy; service-wide limits still apply.",
-      },
-      {
-        q: "Does deletion reset eligibility?",
-        a: "No. Deletion, abandonment or expiry does not refund today’s used eligibility. A new daily eligibility becomes available at midnight in your device’s time zone.",
-      },
-      {
-        q: "Are results reliable predictions?",
-        a: "They are assumption-based educational scenarios, not market research or success predictions.",
-      },
-    ],
-  },
-  examples: {
-    title: "What does a simulation actually look like?",
-    subtitle:
-      "These are fictional teaching examples, not saved run results or market data.",
-    items: [
-      {
-        idea: "Idea: A weather app for drone pilots",
-        verdict: "Requires real-world validation",
-        details:
-          "A weather tool for drone pilots: interview specific users and test willingness to pay for reliability.",
-      },
-      {
-        idea: "Idea: A productivity tool for remote teams",
-        verdict: "Requires real-world validation",
-        details:
-          "A remote-team tool: define one frequent problem and observe whether a small cohort keeps using it.",
-      },
-      {
-        idea: "Idea: A meal-kit delivery service",
-        verdict: "Requires real-world validation",
-        details:
-          "Meal delivery: estimate ingredients, packaging and delivery separately; simulation cannot replace operational trials.",
-      },
-    ],
-  },
-  myths: {
-    title: "5 myths that kill startups",
-    subtitle:
-      "Every founder believes at least one of these. The simulator tests whether your idea survives them.",
-    items: [
-      {
-        myth: "If I build it, they will come",
-        truth:
-          "Traffic requires a channel and effort. Measure conversion in your own small experiment; example percentages are not universal benchmarks.",
-      },
-      {
-        myth: "My friends like it, so customers will pay",
-        truth:
-          "Friends’ approval is not evidence of recurring payments. Observe actual use and retention.",
-      },
-      {
-        myth: "I can bootstrap forever",
-        truth:
-          "Runway depends on cash and net burn. There is no universal number of months for every founder.",
-      },
-      {
-        myth: "A great product will win",
-        truth:
-          "Validate both product and distribution; feature count alone is not a competitive advantage.",
-      },
-      {
-        myth: "I'll know it when I see it",
-        truth:
-          "Write down conditions for stopping or changing direction, then review real evidence.",
+        q: "Does the worksheet use my daily simulation?",
+        a: "No. You can compare and revise locally as often as you like. The daily limit applies only to the separate AI simulation.",
       },
     ],
   },
   footer: {
-    tagline: "Test your startup idea before you quit your job.",
+    tagline: "Plan a demand test before you spend another week building.",
     product: "Product",
     company: "Company",
     legal: "Legal",

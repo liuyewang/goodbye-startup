@@ -10,9 +10,9 @@ import LifeModule from "./LifeModule";
 import { lifeCopy } from "./copy";
 
 const modules = [
-  "startup",
   "saas-decision",
   "cash-pressure",
+  "startup",
   "silicon-valley",
 ] as const;
 type Module = (typeof modules)[number];
@@ -77,10 +77,10 @@ export default function SimulatorHub(): React.JSX.Element {
       <section
         id="silicon-valley"
         aria-label={c.choose}
-        className="mx-auto max-w-5xl scroll-mt-20 px-4 pt-6 sm:px-6"
+        className="mx-auto max-w-5xl scroll-mt-20 px-4 pt-3 sm:px-6"
       >
-        <h2 className="mb-3 text-sm font-semibold text-dark-600">{c.choose}</h2>
-        <div className="flex flex-wrap gap-3">
+        <h2 className="sr-only">{c.choose}</h2>
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-dark-100 p-1 sm:grid-cols-4">
           {modules.map((value) => (
             <button
               key={value}
@@ -93,8 +93,10 @@ export default function SimulatorHub(): React.JSX.Element {
               aria-pressed={active === value}
               onClick={() => choose(value)}
               className={
-                (active === value ? "btn-primary" : "btn-secondary") +
-                " min-h-11 scroll-mt-20 px-5 py-3"
+                (active === value
+                  ? "bg-white text-primary-800 shadow-sm"
+                  : "text-dark-600 hover:bg-white/60") +
+                " min-h-11 scroll-mt-20 rounded-lg px-2 py-2 text-sm font-semibold"
               }
             >
               {labels[value]}
