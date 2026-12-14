@@ -17,6 +17,13 @@ const modules = [
 ] as const;
 type Module = (typeof modules)[number];
 
+const symbols: Record<Module, string> = {
+  "saas-decision": "M5 21v-3c0-6 14-5 14-13V3m-4 4 4-4 3 4M5 21V3M2 7l3-4 3 4",
+  "cash-pressure": "M3 4v16h18M7 15l5-6 4 3 5-7m-4 0h4v4",
+  startup: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM10 8l6 4-6 4z",
+  "silicon-valley": "M3 20 9 8l3 5 4-8 6 15H3Zm11-10 2 2 2-2M4 4h3M5.5 2.5v3",
+};
+
 /** Keep local inputs mounted while switching simulator modules. */
 export default function SimulatorHub(): React.JSX.Element {
   const { language } = useI18n();
@@ -77,10 +84,10 @@ export default function SimulatorHub(): React.JSX.Element {
       <section
         id="silicon-valley"
         aria-label={c.choose}
-        className="mx-auto max-w-5xl scroll-mt-20 px-4 pt-3 sm:px-6"
+        className="tool-picker"
       >
         <h2 className="sr-only">{c.choose}</h2>
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-dark-100 p-1 sm:grid-cols-4">
+        <div className="tool-switch">
           {modules.map((value) => (
             <button
               key={value}
@@ -92,14 +99,24 @@ export default function SimulatorHub(): React.JSX.Element {
               type="button"
               aria-pressed={active === value}
               onClick={() => choose(value)}
-              className={
-                (active === value
-                  ? "bg-white text-primary-800 shadow-sm"
-                  : "text-dark-600 hover:bg-white/60") +
-                " min-h-11 scroll-mt-20 rounded-lg px-2 py-2 text-sm font-semibold"
-              }
+              className="module-button"
+              aria-label={labels[value]}
             >
-              {labels[value]}
+              <svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="1.85"
+                fill="none"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d={symbols[value]} />
+              </svg>
+              <span className="hidden md:inline">{labels[value]}</span>
+              <span className="md:hidden">{c.shortLabels[value]}</span>
             </button>
           ))}
         </div>

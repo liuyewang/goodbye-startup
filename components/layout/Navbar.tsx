@@ -1,136 +1,118 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useI18n } from "@/src/i18n";
 import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
+import BackToTop from "./BackToTop";
 
-export default function Navbar() {
-  const { t } = useI18n();
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
+export default function Navbar(): React.JSX.Element {
+  const { t, ready } = useI18n();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const menu = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
+    if (!open) return;
+    header.current
+      ?.querySelector<HTMLAnchorElement>("#navigation-links a")
+      ?.focus({ preventScroll: true });
+    function dismiss(event: Event): void {
+      if (
+        event.target instanceof Node &&
+        !header.current?.contains(event.target)
+      )
+        setOpen(false);
+    }
+    function escape(event: KeyboardEvent): void {
+      if (event.key === "Escape") {
+        setOpen(false);
+        menu.current?.focus();
+      }
+    }
+    document.addEventListener("keydown", escape);
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [open]);
 
-  const navLinks = [
+  const links = [
     { href: "/", label: t.nav.home },
     { href: "/how-it-works", label: t.nav.howItWorks },
     { href: "/pricing", label: t.nav.pricing },
     { href: "/about", label: t.nav.about },
   ];
-
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-white/80 backdrop-blur-lg border-b border-dark-200/50 shadow-sm"
-          : "bg-transparent"
-      }`}
-    >
+    <header ref={header} className="site-header">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:bg-white focus:p-3"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-white focus:p-3"
       >
         {t.common.skip}
       </a>
-      <nav className="container-custom h-16 flex items-center justify-between">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 group">
-          <div className="w-9 h-9 rounded-xl gradient-bg flex items-center justify-center shadow-lg shadow-primary-500/25 group-hover:shadow-primary-500/40 transition-shadow">
-            <span className="text-white text-lg">🚀</span>
-          </div>
-          <span className="font-bold text-lg text-dark-900 group-hover:text-primary-600 transition-colors">
+      <nav className="site-width flex h-16 items-center">
+        <div className="relative mr-auto">
+          <Link href="/" className="brand" onClick={() => setOpen(false)}>
+            <span aria-hidden="true" className="brand-mark" />
             {t.nav.logo}
-          </span>
-        </Link>
-
-        {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-1">
-          {navLinks.map((link) => (
+          </Link>
+          <BackToTop />
+        </div>
+        <LanguageSwitcher />
+        <button
+          type="button"
+          ref={menu}
+          disabled={!ready}
+          aria-expanded={open}
+          aria-controls="navigation-links"
+          className="grid h-11 w-11 place-items-center rounded-full hover:bg-black/5 md:hidden"
+          aria-label={t.common.menu}
+          onClick={() => setOpen(!open)}
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d={open ? "M5 5L19 19M5 19L19 5" : "M3 8h18M3 16h18"} />
+          </svg>
+        </button>
+        <div className="nav-links" id="navigation-links" data-open={open}>
+          {links.map(({ href, label }) => (
             <Link
-              key={link.href}
-              href={link.href}
-              className="px-4 py-2 text-sm font-medium text-dark-600 hover:text-dark-900 hover:bg-dark-100/50 rounded-lg transition-colors"
+              key={href}
+              href={href}
+              aria-current={pathname === href ? "page" : undefined}
+              onClick={() => setOpen(false)}
             >
-              {link.label}
+              {label}
             </Link>
           ))}
-        </div>
-
-        {/* Right side */}
-        <div className="flex items-center gap-2">
-          <LanguageSwitcher />
-
           <a
+            className="btn-primary btn-md md:hidden"
             href="/simulator#saas-decision"
-            className="hidden sm:inline-flex btn-primary btn-md"
+            onClick={() => setOpen(false)}
           >
             {t.hero.nav}
           </a>
-
-          {/* Mobile menu button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden w-11 h-11 flex items-center justify-center text-dark-600 hover:text-dark-900 hover:bg-dark-100 rounded-lg transition-colors"
-            aria-label={t.common.menu}
-            aria-expanded={mobileMenuOpen}
-          >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              {mobileMenuOpen ? (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              ) : (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
-              )}
-            </svg>
-          </button>
         </div>
+        <a
+          className="btn-primary btn-md ml-3 hidden md:inline-flex"
+          href="/simulator#saas-decision"
+        >
+          {t.hero.nav}
+        </a>
       </nav>
-
-      {/* Mobile Menu */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-t border-dark-200 animate-fade-in">
-          <div className="container-custom py-4 space-y-1">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-4 py-3 text-base font-medium text-dark-700 hover:bg-dark-50 rounded-lg transition-colors"
-              >
-                {link.label}
-              </Link>
-            ))}
-            <a
-              href="/simulator#saas-decision"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block w-full text-center btn-primary btn-md mt-4"
-            >
-              {t.hero.nav}
-            </a>
-          </div>
-        </div>
-      )}
     </header>
   );
 }

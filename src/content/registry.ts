@@ -154,7 +154,7 @@ export function publicMarkdown(path: string): string {
           en.hero.local,
           en.hero.steps,
           `## ${en.hero.example}`,
-          en.hero.limits,
+          `${en.hero.budget} · ${en.hero.runway}`,
           en.hero.explain,
           `- ${en.hero.now} · ${en.hero.weeks[0]} · $${decisionExample.launchCost / 100}\n- ${en.hero.later} · ${en.hero.weeks[2]} · $${(decisionExample.launchCost + decisionExample.buildCost) / 100}`,
           en.hero.verdict,

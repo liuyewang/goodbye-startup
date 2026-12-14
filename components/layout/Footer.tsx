@@ -8,33 +8,31 @@ export default function Footer() {
   const { t, language } = useI18n();
 
   return (
-    <footer className="bg-dark-900 text-dark-300">
-      <div className="container-custom py-16">
+    <footer className="site-footer text-dark-600">
+      <div className="site-width py-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-12">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
-            <Link href="/" className="flex items-center gap-2 mb-4">
-              <div className="w-9 h-9 rounded-xl gradient-bg flex items-center justify-center">
-                <span className="text-white text-lg">🚀</span>
-              </div>
-              <span className="font-bold text-lg text-white">{t.nav.logo}</span>
+            <Link href="/" className="brand mb-3">
+              <span className="brand-mark" aria-hidden="true" />
+              {t.nav.logo}
             </Link>
-            <p className="text-sm text-dark-400 leading-relaxed mb-4">
+            <p className="text-sm text-dark-500 leading-relaxed mb-4">
               {t.footer.tagline}
             </p>
-            <p className="text-xs text-dark-400">{t.footer.madeWith}</p>
+            <p className="text-xs text-dark-500">{t.footer.madeWith}</p>
           </div>
 
           {/* Product */}
           <div>
-            <h3 className="font-semibold text-white text-sm mb-4">
+            <h3 className="font-semibold text-dark-900 text-sm mb-4">
               {t.footer.product}
             </h3>
-            <ul className="space-y-3">
+            <ul className="footer-links">
               <li>
                 <Link
                   href="/"
-                  className="text-sm hover:text-white transition-colors"
+                  className="text-sm hover:text-dark-900 transition-colors"
                 >
                   {t.footer.links.home}
                 </Link>
@@ -42,7 +40,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/how-it-works"
-                  className="text-sm hover:text-white transition-colors"
+                  className="text-sm hover:text-dark-900 transition-colors"
                 >
                   {t.footer.links.howItWorks}
                 </Link>
@@ -50,7 +48,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/pricing"
-                  className="text-sm hover:text-white transition-colors"
+                  className="text-sm hover:text-dark-900 transition-colors"
                 >
                   {t.footer.links.pricing}
                 </Link>
@@ -58,7 +56,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/simulator"
-                  className="text-sm hover:text-white transition-colors"
+                  className="text-sm hover:text-dark-900 transition-colors"
                 >
                   {t.nav.startSimulator}
                 </Link>
@@ -66,7 +64,7 @@ export default function Footer() {
               <li>
                 <a
                   href="/simulator#silicon-valley"
-                  className="text-sm hover:text-white transition-colors"
+                  className="text-sm hover:text-dark-900 transition-colors"
                 >
                   {lifeCopy[language].explore}
                 </a>
@@ -74,7 +72,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/blog"
-                  className="text-sm hover:text-white transition-colors"
+                  className="text-sm hover:text-dark-900 transition-colors"
                 >
                   {t.common.blogTitle}
                 </Link>
@@ -82,7 +80,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/guides"
-                  className="text-sm hover:text-white transition-colors"
+                  className="text-sm hover:text-dark-900 transition-colors"
                 >
                   {t.common.guideTitle}
                 </Link>
@@ -92,14 +90,14 @@ export default function Footer() {
 
           {/* Company */}
           <div>
-            <h3 className="font-semibold text-white text-sm mb-4">
+            <h3 className="font-semibold text-dark-900 text-sm mb-4">
               {t.footer.company}
             </h3>
-            <ul className="space-y-3">
+            <ul className="footer-links">
               <li>
                 <Link
                   href="/about"
-                  className="text-sm hover:text-white transition-colors"
+                  className="text-sm hover:text-dark-900 transition-colors"
                 >
                   {t.footer.links.about}
                 </Link>
@@ -109,14 +107,14 @@ export default function Footer() {
 
           {/* Legal */}
           <div>
-            <h3 className="font-semibold text-white text-sm mb-4">
+            <h3 className="font-semibold text-dark-900 text-sm mb-4">
               {t.footer.legal}
             </h3>
-            <ul className="space-y-3">
+            <ul className="footer-links">
               <li>
                 <Link
                   href="/privacy"
-                  className="text-sm hover:text-white transition-colors"
+                  className="text-sm hover:text-dark-900 transition-colors"
                 >
                   {t.footer.links.privacy}
                 </Link>
@@ -126,14 +124,14 @@ export default function Footer() {
         </div>
 
         {/* Bottom */}
-        <div className="mt-12 pt-8 border-t border-dark-800 flex flex-col sm:flex-row justify-between items-center gap-4">
-          <p className="text-sm text-dark-400">{t.footer.copyright}</p>
+        <div className="mt-12 pt-8 border-t border-dark-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+          <p className="text-sm text-dark-500">{t.footer.copyright}</p>
           <div className="flex items-center gap-4">
             <a
               href="https://github.com/liuyewang/goodbye-startup"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-dark-400 hover:text-white transition-colors"
+              className="grid h-11 w-11 place-items-center text-dark-500 hover:text-dark-900"
               aria-label="GitHub"
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">

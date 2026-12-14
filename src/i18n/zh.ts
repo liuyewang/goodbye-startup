@@ -44,15 +44,15 @@ export const zh: Translations = {
     badge: "独立开发者的上线决策",
     title: "现在就验证需求，",
     titleHighlight: "还是再开发两周？",
-    subtitle:
-      "给产品加功能之前，先算两条路各要花多少钱，什么时候能看到有人付费或完成试用。",
+    subtitle: "算算两条路各要花多少钱，什么时候能看到有人付费或完成试用。",
     start: "比较我的两种方案",
     resume: "复盘已保存的计划",
     nav: "做一次决策",
     local: "免费对比，无需注册，不消耗 AI 模拟次数。",
     returning: "计划保存在这个浏览器里。回来记下实际结果，或改一个假设再比较。",
     example: "示例 · 周末开发的 SaaS",
-    limits: "预算 100 美元 · 现金够用 2 周",
+    budget: "预算 100 美元",
+    runway: "现金够用 2 周",
     now: "现在推出付费方案",
     later: "先补功能",
     test: "验证",
@@ -89,44 +89,43 @@ export const zh: Translations = {
   howItWorks: {
     title: "工作原理",
     subtitle: "六个阶段，一次模拟。天数是模拟内的，真实只需约 15 分钟。",
-    timeNote: "天数是模拟内的，真实只需约 15 分钟。",
     steps: [
       {
         number: "01",
         title: "建立初始条件",
-        description: "模拟内第 0 天。天数是模拟内的，真实只需约 15 分钟。",
+        description: "模拟内第 0 天",
         detail:
           "输入想法、现金、月成本、团队人数和投入方式；首次 AI 回复介绍情景，不扣除未来成本。",
       },
       {
         number: "02",
         title: "检验需求",
-        description: "模拟内第 5 天。天数是模拟内的，真实只需约 15 分钟。",
+        description: "模拟内第 5 天",
         detail: "选择一个检验需求的行动，程序结算本阶段的现金和用户变化。",
       },
       {
         number: "03",
         title: "探索启动",
-        description: "模拟内第 90 天。天数是模拟内的，真实只需约 15 分钟。",
+        description: "模拟内第 90 天",
         detail: "AI 提议访问量、转化率、价格和成本；这些是假设，不是研究结论。",
       },
       {
         number: "04",
         title: "观察留存",
-        description: "模拟内第 120 天。天数是模拟内的，真实只需约 15 分钟。",
+        description: "模拟内第 120 天",
         detail:
           "留存使用按月流失率的复利模型，新增付费用户由访问与转化假设计算。",
       },
       {
         number: "05",
         title: "调整支出",
-        description: "模拟内第 150 天。天数是模拟内的，真实只需约 15 分钟。",
+        description: "模拟内第 150 天",
         detail: "比较月收入和成本，选择下一个行动；现金耗尽会提前结束。",
       },
       {
         number: "06",
         title: "完成复盘",
-        description: "模拟内第 180 天。天数是模拟内的，真实只需约 15 分钟。",
+        description: "模拟内第 180 天",
         detail:
           "获得基于数值规则的情景结果，查看时间线并导出；它不能预测真实成功。",
       },
@@ -289,17 +288,14 @@ export const zh: Translations = {
       title: "我们的价值观",
       items: [
         {
-          icon: "🎯",
           title: "极度诚实",
           description: "清楚区分事实、假设和模型限制。",
         },
         {
-          icon: "📊",
           title: "数据胜于炒作",
           description: "数值由可复现的规则计算，AI 建议必须经过校验。",
         },
         {
-          icon: "🌱",
           title: "学习胜于失败",
           description: "模拟中的失败只是学习。目标是让你变得更好。",
         },

@@ -7,13 +7,11 @@ How It Works
 
 Six stages, one simulation. All days are simulated; real use takes about 15 minutes.
 
-All days are simulated; real use takes about 15 minutes.
-
 01
 
 Establish the baseline
 
-Simulated Day 0. All days are simulated; real use takes about 15 minutes.
+Simulated Day 0
 
 Enter idea, cash, monthly costs, team and commitment. The first AI reply introduces the scenario without charging future costs.
 
@@ -21,7 +19,7 @@ Enter idea, cash, monthly costs, team and commitment. The first AI reply introdu
 
 Test demand
 
-Simulated Day 5. All days are simulated; real use takes about 15 minutes.
+Simulated Day 5
 
 Choose a demand experiment; code settles cash and customer changes for the interval.
 
@@ -29,7 +27,7 @@ Choose a demand experiment; code settles cash and customer changes for the inter
 
 Explore launch
 
-Simulated Day 90. All days are simulated; real use takes about 15 minutes.
+Simulated Day 90
 
 AI proposes visits, conversion, price and costs. These are assumptions, not research findings.
 
@@ -37,7 +35,7 @@ AI proposes visits, conversion, price and costs. These are assumptions, not rese
 
 Observe retention
 
-Simulated Day 120. All days are simulated; real use takes about 15 minutes.
+Simulated Day 120
 
 Retention compounds monthly churn; visits and conversion assumptions determine new paying customers.
 
@@ -45,7 +43,7 @@ Retention compounds monthly churn; visits and conversion assumptions determine n
 
 Adjust spending
 
-Simulated Day 150. All days are simulated; real use takes about 15 minutes.
+Simulated Day 150
 
 Compare monthly revenue and cost, then choose an action. Bankruptcy ends the scenario early.
 
@@ -53,7 +51,7 @@ Compare monthly revenue and cost, then choose an action. Bankruptcy ends the sce
 
 Review the outcome
 
-Simulated Day 180. All days are simulated; real use takes about 15 minutes.
+Simulated Day 180
 
 Review a rule-based outcome, inspect the timeline and export it. It cannot predict real success.
 

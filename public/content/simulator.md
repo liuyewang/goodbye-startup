@@ -7,9 +7,9 @@ Set your cash, monthly cost, team and commitment. AI proposes assumptions; code 
 
 Simulation text is saved in your browser and sent to DeepSeek for inference. The server keeps anonymous numerical state for up to 30 days and quota metadata for up to 180 days. There is no live research or paid checkout.
 
-What should I do for my project this week?
+What will you test this week?
 
-Compare putting a price in front of potential customers now with spending two weeks on features first.
+Compare launching a paid page now with spending two more weeks on features.
 
 Compare offering a paid pilot now with publishing free samples for two weeks first.
 

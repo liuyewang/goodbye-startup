@@ -6,7 +6,7 @@ import { useI18n } from "@/src/i18n";
 import { hasDecisionPlan } from "@/src/features/simulator/decisionPresence";
 import { decisionExample } from "@/src/features/simulator/decisionExample";
 import { siteCashCopy } from "@/src/features/simulator/siteCashCopy";
-import FreeSimulationCard from "@/src/content/FreeSimulationCard";
+import "./home.css";
 import { safeJsonLd } from "@/src/content/registry";
 
 function DecisionLink(): React.JSX.Element {
@@ -34,16 +34,23 @@ function DecisionLink(): React.JSX.Element {
   }, []);
   return (
     <>
-      <a
-        className="inline-flex min-h-14 items-center justify-between gap-5 rounded-xl bg-primary-700 px-6 py-4 text-lg font-semibold text-white shadow-sm hover:bg-primary-800 focus-visible:outline-offset-4"
-        href="/simulator#saas-decision"
-      >
+      <a className="btn-primary launch-action" href="/simulator#saas-decision">
         {saved ? hero.resume : hero.start}
-        <span aria-hidden="true">→</span>
+        <svg
+          aria-hidden="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        >
+          <path d="M4 12h16m-7-7 7 7-7 7" />
+        </svg>
       </a>
-      <p className="mt-3 text-sm text-dark-600">
-        {saved ? hero.returning : hero.local}
-      </p>
+      <p className="launch-local">{saved ? hero.returning : hero.local}</p>
     </>
   );
 }
@@ -51,121 +58,191 @@ function DecisionLink(): React.JSX.Element {
 function Example(): React.JSX.Element {
   const {
     t: { hero },
+    language,
   } = useI18n();
   const { launchCost, buildCost } = decisionExample;
+  const dollars = new Intl.NumberFormat(language === "zh" ? "zh-CN" : "en-US", {
+    style: "currency",
+    currency: "USD",
+    currencyDisplay: "narrowSymbol",
+    maximumFractionDigits: 0,
+  });
   return (
-    <figure className="min-w-0 rounded-3xl bg-[#142438] p-5 text-white shadow-xl shadow-dark-900/10 sm:p-8">
+    <figure className="launch-example">
       <figcaption>
-        <p className="text-sm font-semibold text-teal-200">{hero.example}</p>
-        <p className="mt-1 text-lg font-semibold sm:text-xl">{hero.limits}</p>
+        <p className="example-label">{hero.example}</p>
+        <h2>
+          {hero.budget}
+          <span className="example-divider"> · </span>
+          <span className="example-runway">{hero.runway}</span>
+        </h2>
+        <p className="example-detail">{hero.explain}</p>
       </figcaption>
-      <div className="mt-6 grid grid-cols-3 gap-1 text-center text-xs font-medium text-slate-300">
-        {hero.weeks.map((week) => (
-          <span key={week}>{week}</span>
+      <div className="example-chart">
+        <div className="example-track example-weeks">
+          {hero.weeks.map((week) => (
+            <span key={week}>{week}</span>
+          ))}
+        </div>
+        {[hero.now, hero.later].map((label, index) => (
+          <div className="example-path" key={label}>
+            <div className="flex items-baseline justify-between gap-2">
+              <span>{label}</span>
+              <strong className="tabular-nums">
+                {dollars.format((launchCost + buildCost * index) / 100)}
+              </strong>
+            </div>
+            <div className="example-track">
+              {index === 1 && (
+                <span className="example-build">{hero.build}</span>
+              )}
+              <span className="example-test">{hero.test}</span>
+            </div>
+          </div>
         ))}
       </div>
-      {([false, true] as const).map((later) => (
-        <div className="mt-4" key={String(later)}>
-          <div className="grid grid-cols-3 gap-1 rounded-lg bg-white/[.07] text-center text-sm font-semibold leading-9">
-            {later && (
-              <span className="col-span-2 rounded-lg bg-indigo-200 text-indigo-950">
-                {hero.build}
-              </span>
-            )}
-            <span className="rounded-lg bg-teal-200 text-teal-950">
-              {hero.test}
-            </span>
-          </div>
-          <div className="mt-2 flex justify-between gap-2 text-sm sm:text-base">
-            <span>{later ? hero.later : hero.now}</span>
-            <strong className="tabular-nums">
-              ${(launchCost + (later ? buildCost : 0)) / 100}
-            </strong>
-          </div>
-        </div>
-      ))}
-      <p className="mt-5 text-sm text-slate-300">{hero.explain}</p>
-      <p className="mt-4 border-t border-white/20 pt-4 font-medium text-amber-200">
+      <p className="example-insight">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7.7v.2m0 4v4.6" />
+        </svg>
         {hero.verdict}
       </p>
     </figure>
   );
 }
 
+const stepSymbols = [
+  <path
+    key="sliders"
+    d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m4 0h8M7 4v4m10 2v4M9 16v4"
+  />,
+  <path
+    key="path"
+    d="M5 20v-2c0-5 14-5 14-12V4m-4 3 4-4 3 4M5 20V4M2 7l3-4 3 4"
+  />,
+  <path key="check" d="m5 12 4 4 11-11M20 12a9 9 0 1 1-6-8.5" />,
+];
+
 export default function Home(): React.JSX.Element {
   const { t, language } = useI18n();
   const { hero } = t;
+  const { free } = t.pricing;
   return (
     <>
-      <section className="bg-[#f6f7f2]">
-        <div className="container-custom grid items-center gap-9 py-9 sm:py-14 lg:grid-cols-[1.12fr_1fr] lg:gap-16 lg:py-20">
-          <div>
-            <p className="mb-4 text-sm font-semibold text-primary-800">
-              {hero.badge}
-            </p>
-            <h1 className="text-balance text-[2.35rem] font-bold leading-[1.08] tracking-[-0.04em] sm:text-6xl lg:text-[clamp(3rem,4.65vw,4.3rem)]">
-              {hero.title}{" "}
-              <span className="block text-primary-700">
-                {hero.titleHighlight}
-              </span>
+      <section className="launch-hero">
+        <div className="sky-frame">
+          <img
+            alt=""
+            className="launch-sky"
+            src="/launch-sky.webp"
+            width="1920"
+            height="819"
+            fetchPriority="high"
+          />
+        </div>
+        <div className="site-width launch-intro">
+          <div className="launch-copy">
+            <p className="launch-kicker">{hero.badge}</p>
+            <h1>
+              {hero.title} <span>{hero.titleHighlight}</span>
             </h1>
-            <p className="mb-6 mt-5 max-w-lg text-base leading-relaxed text-dark-700 sm:text-lg">
-              {hero.subtitle}
-            </p>
+            <p className="launch-description">{hero.subtitle}</p>
             <DecisionLink />
           </div>
-          <Example />
         </div>
       </section>
-      <div
-        data-testid="decision-steps"
-        className="container-custom grid gap-6 py-10 sm:grid-cols-3 sm:gap-8 sm:py-14"
-      >
-        {hero.steps.map(({ title, body }, i) => (
-          <div key={i} className="flex gap-3 sm:block lg:flex">
-            <span
-              aria-hidden="true"
-              className="font-mono text-sm font-bold leading-7 text-primary-700"
-            >
-              0{i + 1}
-            </span>
-            <section>
-              <h2 className="text-lg font-bold">{title}</h2>
-              <p className="mt-2 leading-relaxed text-dark-600">{body}</p>
-            </section>
-          </div>
-        ))}
-      </div>
-      <section className="border-y bg-dark-50 py-12">
-        <div className="container-custom grid items-center gap-8 md:grid-cols-2">
-          <div className="max-w-lg space-y-9">
-            <div>
-              <h2 className="text-2xl font-bold">{hero.other}</h2>
-              <p className="mt-3 leading-relaxed text-dark-600">{hero.cash}</p>
-              <a
-                className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline underline-offset-4"
-                href="/simulator#cash-pressure"
+      <div className="site-width">
+        <Example />
+        <div className="launch-steps" data-testid="decision-steps">
+          {hero.steps.map(({ title, body }, i) => (
+            <div key={title}>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                width="28"
+                height="28"
+                aria-hidden="true"
               >
-                {siteCashCopy[language].title}
-              </a>
+                {stepSymbols[i]}
+              </svg>
+              <h2>{title}</h2>
+              <p>{body}</p>
             </div>
-            <div>
-              <h2 className="text-2xl font-bold">{hero.practice}</h2>
-              <p className="mt-3 leading-relaxed text-dark-600">
-                {hero.simulation}
-              </p>
+          ))}
+        </div>
+      </div>
+      <section className="other-tools">
+        <div className="site-width grid gap-6 md:grid-cols-2">
+          <section>
+            <svg
+              aria-hidden="true"
+              width="32"
+              height="32"
+              viewBox="0 0 32 32"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M4 4v23h24M9 19l6-7 5 3 7-9M21 6h6v6" />
+            </svg>
+            <h2>{hero.other}</h2>
+            <p>{hero.cash}</p>
+            <a className="btn-secondary btn-md" href="/simulator#cash-pressure">
+              {siteCashCopy[language].title}
+            </a>
+          </section>
+          <section>
+            <div className="flex items-center gap-3 font-medium text-primary-700">
+              <svg
+                width="32"
+                height="32"
+                viewBox="0 0 32 32"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.3"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="16" cy="16" r="12" />
+                <path d="m13 11 8 5-8 5z" />
+              </svg>
+              {free.price}
+            </div>
+            <h2>{free.name}</h2>
+            <p>
+              {hero.simulation} {free.period}
+            </p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <Link href="/simulator" className="btn-secondary btn-md">
+                {free.cta}
+              </Link>
               <Link
-                className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline underline-offset-4"
                 href="/how-it-works"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-700 hover:underline"
               >
                 {t.nav.howItWorks}
               </Link>
             </div>
-          </div>
-          <FreeSimulationCard />
+          </section>
         </div>
       </section>
-      <section className="mx-auto max-w-3xl px-4 py-14">
+      <section className="home-faq mx-auto max-w-3xl px-5 py-14 sm:py-20">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -180,10 +257,12 @@ export default function Home(): React.JSX.Element {
             }),
           }}
         />
-        <h2 className="mb-5 text-2xl font-bold">{t.faq.title}</h2>
+        <h2 className="heading-md mb-7">{t.faq.title}</h2>
         {t.faq.items.map(({ q, a }) => (
           <details className="border-t" key={q}>
-            <summary className="cursor-pointer py-4 font-semibold">{q}</summary>
+            <summary className="flex cursor-pointer items-center justify-between gap-5 py-5 font-semibold">
+              {q}
+            </summary>
             <p className="pb-5 leading-relaxed text-dark-600">{a}</p>
           </details>
         ))}

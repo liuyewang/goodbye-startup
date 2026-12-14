@@ -201,7 +201,7 @@ export default function DecisionFollowUp({
   return (
     <section
       aria-labelledby="saved-decision"
-      className="space-y-4 border-y border-primary-200 bg-primary-50 p-4 sm:p-6"
+      className="sheet review-sheet space-y-5"
     >
       <div>
         <h2
@@ -334,7 +334,7 @@ export default function DecisionFollowUp({
         <button
           type="submit"
           disabled={saving}
-          className="btn-secondary btn-md min-h-11"
+          className="btn-primary btn-md min-h-12"
         >
           {c.record}
         </button>

@@ -1,0 +1,381 @@
+.workspace {
+  min-height: calc(100dvh - 4rem);
+  background: linear-gradient(#ebf4ff, transparent 24rem), #f3f5f9;
+  padding-inline: max(1rem, env(safe-area-inset-left))
+    max(1rem, env(safe-area-inset-right));
+}
+.workspace > div > .max-w-5xl {
+  padding-inline: 0;
+}
+.tool-picker,
+.worksheet {
+  width: 100%;
+  max-width: 56rem;
+  margin-inline: auto;
+}
+.tool-picker {
+  padding-top: 1.5rem;
+}
+.tool-switch {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 4px;
+  gap: 3px;
+  border-radius: 1.3rem;
+  background: #dbe6f3d9;
+}
+.module-button {
+  scroll-margin-top: 5.125rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.25rem;
+  min-height: 46px;
+  color: #3b526e;
+  font-size: 0.925rem;
+  font-weight: 560;
+  letter-spacing: -0.014em;
+  border-radius: 1.05rem;
+  transition:
+    color 0.15s,
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.module-button[aria-pressed="true"] {
+  background: #fff;
+  color: #005ecb;
+  box-shadow:
+    0 1px 4px #31435c29,
+    0 1px 0 #19263f0c;
+}
+.module-button[aria-pressed="false"]:hover {
+  background: #ffffff73;
+}
+.module-button svg {
+  flex: none;
+}
+.worksheet {
+  padding-block: 2.6rem 4.5rem;
+}
+.worksheet h1 {
+  font-size: clamp(1.8rem, 3.8vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+.worksheet h1 + p {
+  color: #455974;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  max-width: 42rem;
+  margin-bottom: 1.85rem;
+}
+.worksheet h2 {
+  font-size: 1.4rem;
+  line-height: 1.2;
+  font-weight: 670;
+}
+.sheet {
+  padding: clamp(1.25rem, 3.45vw, 2.4rem);
+  border-radius: 1.75rem;
+  background: #fff;
+  box-shadow:
+    0 4px 20px #29466808,
+    0 1px 3px #19355612;
+}
+.workspace
+  :where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 1rem;
+  min-height: 3.1rem;
+  border: 1px solid #c4cfde;
+  border-radius: 0.85rem;
+  background-color: #f9fafc;
+  color: #102035;
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+.workspace :where(input, select, textarea):focus {
+  outline: none;
+  border-color: #0072ec;
+  box-shadow: 0 0 0 3px #007aff29;
+  background-color: white;
+}
+.workspace :where(input, select, textarea):disabled {
+  opacity: 0.7;
+}
+.workspace :where(input, textarea)::placeholder {
+  color: #616e80;
+}
+.worksheet label {
+  color: #31455e;
+  font-size: 0.94rem;
+  font-weight: 500;
+}
+.worksheet select {
+  font-weight: 450;
+}
+.worksheet :is(label > input, label > select, .resource-fields input) {
+  margin-top: 0.45rem;
+}
+.worksheet legend,
+.worksheet h3 {
+  font-size: 1.1rem;
+  font-weight: 635;
+  letter-spacing: -0.018em;
+}
+.worksheet fieldset + fieldset,
+.setup-form fieldset {
+  border-top: 1px solid #dfe6ef;
+  padding-top: 1.4rem;
+}
+.worksheet fieldset legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 0.35rem;
+}
+.worksheet fieldset legend + * {
+  clear: both;
+}
+.setup-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.6rem;
+}
+.example-fill {
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
+}
+.resource-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 1rem;
+}
+.cost-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.resource-fields input {
+  font-weight: 570;
+}
+.worksheet p.text-sm,
+.form-note {
+  font-size: 0.92rem;
+  line-height: 1.52;
+  color: #506178;
+}
+.worksheet .btn-primary {
+  font-size: 1rem;
+  padding: 0.9rem 1.6rem;
+}
+.setup-form > .btn-primary {
+  justify-self: start;
+}
+.form-note {
+  max-width: 44rem;
+}
+.worksheet .result-note {
+  background: #eaf4ff;
+  line-height: 1.55;
+  border-radius: 1rem;
+  font-size: 1.03rem;
+  padding: 1rem 1.25rem;
+  font-weight: 555;
+  color: #07488d;
+}
+.paired-table {
+  font-size: 0.985rem;
+  line-height: 1.47;
+  letter-spacing: -0.006em;
+}
+.paired-table tbody tr {
+  border-color: #e2e7ef;
+}
+.paired-table :is(th, td) {
+  padding-block: 1rem;
+}
+.paired-table thead th {
+  font-size: 1rem;
+  vertical-align: bottom;
+}
+.paired-table thead th:not(:first-child):before {
+  content: "";
+  display: inline-block;
+  height: 0.7rem;
+  width: 0.7rem;
+  background: #006be7;
+  border-radius: 50%;
+  margin-right: 0.5rem;
+}
+.paired-table thead th:last-child:before {
+  background: #7161d6;
+}
+.paired-table tbody th {
+  color: #49617d;
+}
+.paired-table tbody tr:is(:nth-child(2), :nth-child(3)) td {
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.save-choice,
+.review-sheet > form,
+.review-sheet > div + div {
+  padding-top: 1.5rem;
+  border-top: 1px solid #dde4ec;
+}
+.review-sheet > div:first-child {
+  background: #ecf5ff;
+  border-radius: 1.1rem;
+  padding: 1.4rem;
+  color: #0b3e84;
+}
+.review-sheet > div:first-child h2 {
+  color: #0056bc;
+  font-size: 1rem;
+}
+.review-sheet > div:first-child h2 + p {
+  font-size: 1.3rem;
+  font-weight: 630;
+  letter-spacing: -0.02em;
+  margin-block: 0.4rem;
+}
+.review-sheet > section {
+  border-radius: 1rem;
+  padding: 1rem;
+  background: #f2f6fa;
+}
+@media (max-width: 840px) {
+  .resource-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .module-button {
+    font-size: 0.85rem;
+  }
+}
+@media (max-width: 767px) {
+  .tool-picker {
+    padding-top: 0.85rem;
+  }
+  .tool-switch {
+    gap: 2px;
+    border-radius: 1.15rem;
+    padding: 3px;
+  }
+  .module-button {
+    flex-direction: column;
+    gap: 0.18rem;
+    font-size: 0.78rem;
+    letter-spacing: 0;
+    padding: 0.5rem 0;
+    border-radius: 1rem;
+  }
+  .worksheet {
+    padding-top: 1.65rem;
+  }
+  .worksheet h1 + p {
+    font-size: 1rem;
+    margin-bottom: 1.35rem;
+  }
+  .workspace > div > .max-w-5xl {
+    padding-top: 1.6rem;
+  }
+  .sheet {
+    border-radius: 1.4rem;
+  }
+}
+@media (max-width: 639px) {
+  .worksheet h2 {
+    font-size: 1.24rem;
+  }
+  .sheet {
+    padding-inline: 1rem;
+  }
+  .worksheet .btn-primary,
+  .comparison-sheet .btn-secondary {
+    width: 100%;
+  }
+  .example-fill {
+    padding-inline: 0.65rem;
+    font-size: 0.84rem;
+  }
+  .setup-form {
+    gap: 1.25rem;
+  }
+  .resource-fields {
+    display: block;
+  }
+  .resource-fields > div {
+    display: grid;
+    grid-template-columns: 1fr minmax(6.5rem, 35%);
+    align-items: center;
+    gap: 0.45rem;
+    padding-block: 0.48rem;
+  }
+  .resource-fields > div + div {
+    border-top: 1px solid #edf0f4;
+  }
+  .resource-fields label {
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .resource-fields input {
+    text-align: right;
+    font-size: 1.05rem;
+    min-height: 2.8rem;
+    padding-inline: 0.68rem;
+    background: #f1f5fa;
+    border-color: #e3eaf3;
+    margin-top: 0;
+  }
+  .paired-table,
+  .paired-table thead,
+  .paired-table tbody {
+    display: block;
+  }
+  .paired-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: 0.85rem;
+    gap: 0.4rem 1rem;
+    font-size: 0.94rem;
+  }
+  .paired-table :is(th, td) {
+    padding: 0;
+  }
+  .paired-table thead th:first-child {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .paired-table thead tr {
+    padding-top: 0.25rem;
+  }
+  .paired-table tbody th {
+    grid-column: span 2;
+    font-size: 0.87rem;
+    color: #51647e;
+    font-weight: 550;
+  }
+  .worksheet .result-note {
+    font-size: 0.975rem;
+    padding: 1rem;
+  }
+}
+@media (max-width: 360px) {
+  .workspace {
+    padding-inline: 0.65rem;
+  }
+  .module-button {
+    font-size: 0.72rem;
+  }
+  .sheet {
+    padding: 1rem;
+  }
+}

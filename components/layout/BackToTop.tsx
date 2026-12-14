@@ -19,7 +19,7 @@ export default function BackToTop(): React.JSX.Element | null {
       type="button"
       aria-label={t.common.backToTop}
       title={t.common.backToTop}
-      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-primary-600 text-white shadow-lg hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:right-6"
+      className="back-top"
       onClick={() => {
         document.getElementById("main-content")?.focus({ preventScroll: true });
         window.scrollTo({

@@ -4,14 +4,13 @@ import { useI18n } from "@/src/i18n";
 import Link from "next/link";
 import FreeSimulationCard from "@/src/content/FreeSimulationCard";
 
-export default function PricingPage() {
+export default function PricingPage(): React.JSX.Element {
   const { t } = useI18n();
 
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <section className="relative py-20 lg:py-28 overflow-hidden bg-gradient-to-b from-primary-50/50 to-white">
-        <div className="absolute inset-0 bg-grid-pattern opacity-30" />
+      <section className="page-intro">
         <div className="container-custom relative">
           <div className="max-w-3xl mx-auto text-center">
             <h1 className="heading-xl mb-6 text-balance">{t.pricing.title}</h1>
@@ -21,18 +20,18 @@ export default function PricingPage() {
       </section>
 
       {/* Free simulation */}
-      <section className="py-16 lg:py-20">
+      <section className="pb-12">
         <div className="container-custom">
           <FreeSimulationCard />
 
-          <p className="text-center text-sm text-dark-500 mt-12">
+          <p className="text-center text-sm text-dark-600 mt-6">
             {t.pricing.guarantee}
           </p>
         </div>
       </section>
 
       {/* Value Comparison */}
-      <section className="py-16 lg:py-20 bg-white">
+      <section className="pb-14">
         <div className="container-custom max-w-3xl">
           <h2 className="heading-md mb-4 text-center">
             {t.pricing.valueComparison.title}
@@ -40,14 +39,14 @@ export default function PricingPage() {
           <p className="text-center text-dark-500 mb-10">
             {t.pricing.valueComparison.intro}
           </p>
-          <div className="space-y-4 mb-8">
+          <div className="rounded-3xl bg-dark-50 px-6 divide-y mb-8">
             {t.pricing.valueComparison.items.map((item) => (
               <div
                 key={item.real}
-                className="flex items-center justify-between rounded-lg border border-dark-200 p-4"
+                className="flex items-center justify-between gap-4 py-5"
               >
                 <span className="text-dark-600">{item.real}</span>
-                <span className="font-semibold text-accent-600">
+                <span className="font-semibold text-primary-700 text-right tabular-nums">
                   {item.cost}
                 </span>
               </div>

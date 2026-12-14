@@ -381,10 +381,7 @@ export default function SiteCashPressure(): React.JSX.Element {
   }
 
   return (
-    <section
-      aria-labelledby="site-cash-title"
-      className="mx-auto max-w-5xl space-y-5 px-4 py-8 sm:px-6"
-    >
+    <section aria-labelledby="site-cash-title" className="worksheet space-y-5">
       <div>
         <h1 id="site-cash-title" className="text-2xl font-bold sm:text-3xl">
           {c.title}
@@ -434,10 +431,7 @@ export default function SiteCashPressure(): React.JSX.Element {
           )}
         </div>
       )}
-      <form
-        onSubmit={compare}
-        className="space-y-6 rounded-2xl border border-primary-200 bg-white p-4 sm:p-6"
-      >
+      <form onSubmit={compare} className="sheet space-y-6">
         <fieldset disabled={saving} className="min-w-0 space-y-3">
           <legend className="font-semibold">{c.actuals}</legend>
           <p className="text-sm text-dark-700">{c.instructions}</p>
@@ -504,7 +498,7 @@ export default function SiteCashPressure(): React.JSX.Element {
       {result && report && (
         <section
           aria-labelledby="site-cash-results"
-          className="space-y-4 rounded-2xl border border-primary-200 bg-white p-4 sm:p-6"
+          className="sheet space-y-4"
         >
           <h2
             id="site-cash-results"

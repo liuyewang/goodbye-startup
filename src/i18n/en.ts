@@ -45,7 +45,7 @@ export const en = {
     title: "Test demand now",
     titleHighlight: "or build for two more weeks?",
     subtitle:
-      "Before you add another feature, compare what each path costs and when you could see a payment or a completed trial.",
+      "Compare costs and see when to check for payments or completed trials.",
     start: "Compare my options",
     resume: "Review saved plan",
     nav: "Plan a test",
@@ -53,7 +53,8 @@ export const en = {
     returning:
       "Your plan is on this browser. Add what happened or try a new assumption.",
     example: "Example · A weekend SaaS",
-    limits: "$100 budget · 2 weeks of cash",
+    budget: "$100 budget",
+    runway: "2 weeks of cash",
     now: "Offer a paid plan now",
     later: "Build features first",
     test: "Test",
@@ -92,53 +93,46 @@ export const en = {
     title: "How It Works",
     subtitle:
       "Six stages, one simulation. All days are simulated; real use takes about 15 minutes.",
-    timeNote: "All days are simulated; real use takes about 15 minutes.",
     steps: [
       {
         number: "01",
         title: "Establish the baseline",
-        description:
-          "Simulated Day 0. All days are simulated; real use takes about 15 minutes.",
+        description: "Simulated Day 0",
         detail:
           "Enter idea, cash, monthly costs, team and commitment. The first AI reply introduces the scenario without charging future costs.",
       },
       {
         number: "02",
         title: "Test demand",
-        description:
-          "Simulated Day 5. All days are simulated; real use takes about 15 minutes.",
+        description: "Simulated Day 5",
         detail:
           "Choose a demand experiment; code settles cash and customer changes for the interval.",
       },
       {
         number: "03",
         title: "Explore launch",
-        description:
-          "Simulated Day 90. All days are simulated; real use takes about 15 minutes.",
+        description: "Simulated Day 90",
         detail:
           "AI proposes visits, conversion, price and costs. These are assumptions, not research findings.",
       },
       {
         number: "04",
         title: "Observe retention",
-        description:
-          "Simulated Day 120. All days are simulated; real use takes about 15 minutes.",
+        description: "Simulated Day 120",
         detail:
           "Retention compounds monthly churn; visits and conversion assumptions determine new paying customers.",
       },
       {
         number: "05",
         title: "Adjust spending",
-        description:
-          "Simulated Day 150. All days are simulated; real use takes about 15 minutes.",
+        description: "Simulated Day 150",
         detail:
           "Compare monthly revenue and cost, then choose an action. Bankruptcy ends the scenario early.",
       },
       {
         number: "06",
         title: "Review the outcome",
-        description:
-          "Simulated Day 180. All days are simulated; real use takes about 15 minutes.",
+        description: "Simulated Day 180",
         detail:
           "Review a rule-based outcome, inspect the timeline and export it. It cannot predict real success.",
       },
@@ -308,18 +302,15 @@ export const en = {
       title: "Our Values",
       items: [
         {
-          icon: "🎯",
           title: "Radical Honesty",
           description: "Distinguish facts, assumptions and model limits.",
         },
         {
-          icon: "📊",
           title: "Data Over Hype",
           description:
             "Reproducible rules calculate metrics; AI suggestions must pass validation.",
         },
         {
-          icon: "🌱",
           title: "Learning Over Failure",
           description:
             "Failure in simulation is just learning. The goal is to make you better.",

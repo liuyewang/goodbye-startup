@@ -7,7 +7,7 @@ Launch planning for solo founders
 
 ## Test demand now or build for two more weeks?
 
-Before you add another feature, compare what each path costs and when you could see a payment or a completed trial.
+Compare costs and see when to check for payments or completed trials.
 
 [Compare my options](https://goodbye.help/simulator#saas-decision)
 
@@ -27,7 +27,7 @@ Return on this browser to log actual numbers. Change one assumption and compare 
 
 ## Example · A weekend SaaS
 
-$100 budget · 2 weeks of cash
+$100 budget · 2 weeks of cash
 
 Both paths allow a week to check for payments.
 

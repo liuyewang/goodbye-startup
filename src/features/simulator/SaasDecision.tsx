@@ -380,13 +380,11 @@ export default function SaasDecision(): React.JSX.Element {
     ];
     return (
       <>
-        <p
-          data-testid="decision-summary"
-          className="rounded-xl bg-primary-50 p-4 font-semibold text-primary-950"
-        >
+        <p data-testid="decision-summary" className="result-note">
           {summary}
         </p>
         <ComparisonTable
+          paired
           columns={[c.metric, launch, build]}
           rows={rows}
           caption={c.result}
@@ -406,10 +404,7 @@ export default function SaasDecision(): React.JSX.Element {
   const launch = content ? c.contentLaunch : c.launch;
   const build = content ? c.contentBuild : c.build;
   return (
-    <section
-      className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6"
-      aria-labelledby="saas-heading"
-    >
+    <section className="worksheet space-y-5" aria-labelledby="saas-heading">
       <div>
         <h1 id="saas-heading" className="text-2xl font-bold sm:text-3xl">
           {record ? c.reviewTitle : c.title}
@@ -493,10 +488,11 @@ export default function SaasDecision(): React.JSX.Element {
         />
       )}
       <form
+        autoComplete="off"
         ref={form}
         aria-labelledby="saas-heading"
         onSubmit={submit}
-        className="space-y-5 rounded-2xl border border-primary-200 bg-white p-4 sm:p-6"
+        className="sheet setup-form"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold">
@@ -509,7 +505,7 @@ export default function SaasDecision(): React.JSX.Element {
             reviewDays === String(decisionReviewDays.defaultValue) && (
               <button
                 type="button"
-                className="min-h-11 text-sm font-semibold text-primary-700 underline underline-offset-4"
+                className="btn-secondary example-fill"
                 onClick={() => {
                   setDraft(draftFromPlan(decisionExample));
                   setExample(true);
@@ -579,7 +575,7 @@ export default function SaasDecision(): React.JSX.Element {
         )}
         <fieldset className="min-w-0 space-y-3">
           <legend className="font-semibold">{hero.details}</legend>
-          <div className="grid grid-cols-2 items-end gap-4 lg:grid-cols-4">
+          <div className="resource-fields">
             {(["hours", "budget", "runway", "reach"] as const).map(field)}
           </div>
         </fieldset>
@@ -609,7 +605,7 @@ export default function SaasDecision(): React.JSX.Element {
         <fieldset className="min-w-0 space-y-3">
           <legend className="font-semibold">{c.costLegend}</legend>
           <p className="text-sm text-dark-700">{c.costsHint}</p>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="resource-fields cost-fields">
             {(["launchCost", "buildCost"] as const).map(field)}
           </div>
         </fieldset>
@@ -648,10 +644,10 @@ export default function SaasDecision(): React.JSX.Element {
         >
           {c.submit}
         </button>
-        <p className="text-sm text-dark-700">{c.privacy}</p>
+        <p className="form-note">{c.privacy}</p>
       </form>
       {assumptions && (
-        <section className="space-y-4 rounded-2xl border border-primary-200 bg-white p-3 sm:p-6">
+        <section className="sheet comparison-sheet space-y-5">
           <h2
             ref={title}
             tabIndex={-1}
@@ -663,10 +659,7 @@ export default function SaasDecision(): React.JSX.Element {
           <p className="text-sm leading-relaxed text-dark-700">
             {content ? c.contentNote : c.note}
           </p>
-          <form
-            onSubmit={savePlan}
-            className="space-y-4 border-t border-primary-200 pt-4"
-          >
+          <form onSubmit={savePlan} className="save-choice space-y-4">
             <h3 className="text-lg font-semibold">{hero.save}</h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="min-w-0 text-sm font-medium">

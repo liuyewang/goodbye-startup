@@ -1,5 +1,11 @@
 const en = {
   choose: "Choose a tool or simulation",
+  shortLabels: {
+    "saas-decision": "Decision",
+    "cash-pressure": "Cash",
+    startup: "Simulation",
+    "silicon-valley": "Life",
+  },
   startup: "Startup simulation",
   life: "Silicon Valley Life",
   title: "Silicon Valley Life Reboot",
@@ -26,9 +32,15 @@ const en = {
     "If the game is blank, slow or unable to save here, open the original in a new tab. The frame loading does not prove the game is ready.",
   explore: "Explore Silicon Valley Life",
 };
-type Copy = Record<keyof typeof en, string>;
+type Copy = typeof en;
 const zh: Copy = {
   choose: "选择工具或模拟",
+  shortLabels: {
+    "saas-decision": "项目决策",
+    "cash-pressure": "现金压力",
+    startup: "创业模拟",
+    "silicon-valley": "硅谷人生",
+  },
   startup: "创业模拟",
   life: "硅谷人生",
   title: "硅谷人生重开模拟器",

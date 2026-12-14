@@ -11,6 +11,7 @@ import { en, type Translations } from "./en";
 import { zh } from "./zh";
 export type Language = "en" | "zh";
 type I18n = {
+  ready: boolean;
   language: Language;
   setLanguage: (language: Language) => void;
   t: Translations;
@@ -22,7 +23,8 @@ export default function LanguageProvider({
 }: {
   children: ReactNode;
 }): React.JSX.Element {
-  const [language, setCurrent] = useState<Language>("en");
+  const [preference, setCurrent] = useState<Language | null>(null);
+  const language = preference ?? "en";
   useEffect(() => {
     let stored: string | null = null;
     try {
@@ -52,7 +54,12 @@ export default function LanguageProvider({
   return (
     <StrictMode>
       <Context.Provider
-        value={{ language, setLanguage, t: language === "zh" ? zh : en }}
+        value={{
+          ready: preference !== null,
+          language,
+          setLanguage,
+          t: language === "zh" ? zh : en,
+        }}
       >
         {children}
       </Context.Provider>

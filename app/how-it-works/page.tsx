@@ -3,68 +3,47 @@
 import { useI18n } from "@/src/i18n";
 import Link from "next/link";
 
-export default function HowItWorksPage() {
+export default function HowItWorksPage(): React.JSX.Element {
   const { t } = useI18n();
 
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <section className="relative py-20 lg:py-28 overflow-hidden bg-gradient-to-b from-primary-50/50 to-white">
-        <div className="absolute inset-0 bg-grid-pattern opacity-30" />
+      <section className="page-intro">
         <div className="container-custom relative">
           <div className="max-w-3xl mx-auto text-center">
             <h1 className="heading-xl mb-6 text-balance">
               {t.howItWorks.title}
             </h1>
             <p className="subtitle text-balance">{t.howItWorks.subtitle}</p>
-            <div className="mt-6 inline-block bg-amber-50 border border-amber-200 rounded-lg px-4 py-2 text-sm text-amber-800">
-              {t.howItWorks.timeNote}
+          </div>
+        </div>
+      </section>
+      <ol className="container-custom max-w-3xl pb-14">
+        {t.howItWorks.steps.map((step) => (
+          <li
+            key={step.number}
+            className="relative flex items-start gap-4 pb-9 before:absolute before:inset-y-0 before:left-[1.35rem] before:w-px before:bg-primary-100 last:pb-0 last:before:hidden sm:gap-6"
+          >
+            <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary-50 font-semibold tabular-nums text-primary-700 ring-4 ring-white">
+              {step.number}
+            </span>
+            <div>
+              <h2 className="mb-2 pt-1.5 text-xl font-bold sm:text-2xl">
+                {step.title}
+              </h2>
+              <p className="font-medium text-primary-700">{step.description}</p>
+              <p className="mt-2 leading-relaxed text-dark-600">
+                {step.detail}
+              </p>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Steps Detail */}
-      <section className="section-padding">
-        <div className="container-custom max-w-4xl">
-          <div className="space-y-16">
-            {t.howItWorks.steps.map((step, index) => (
-              <div
-                key={index}
-                className={`flex flex-col lg:flex-row gap-8 items-center ${
-                  index % 2 === 1 ? "lg:flex-row-reverse" : ""
-                }`}
-              >
-                {/* Number / Visual */}
-                <div className="flex-shrink-0">
-                  <div className="w-32 h-32 rounded-3xl gradient-bg flex items-center justify-center shadow-xl shadow-primary-500/25">
-                    <span className="text-5xl font-bold text-white">
-                      {step.number}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Content */}
-                <div className="flex-1 text-center lg:text-left">
-                  <h2 className="text-2xl font-bold text-dark-900 mb-3">
-                    {step.title}
-                  </h2>
-                  <p className="text-dark-500 text-lg leading-relaxed mb-4">
-                    {step.description}
-                  </p>
-                  <p className="text-dark-400 leading-relaxed text-sm">
-                    {step.detail}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+          </li>
+        ))}
+      </ol>
 
       {/* What is actually being computed */}
-      <section className="pb-24">
-        <div className="container-custom max-w-4xl">
+      <section className="bg-dark-50 section-padding">
+        <div className="container-custom max-w-3xl">
           <h2 className="heading-md mb-4">{t.howItWorks.detail.heading}</h2>
           <p className="text-dark-500 text-lg leading-relaxed mb-10">
             {t.howItWorks.detail.intro}
@@ -95,7 +74,6 @@ export default function HowItWorksPage() {
       {/* CTA */}
       <section className="section-padding relative overflow-hidden">
         <div className="absolute inset-0 gradient-bg" />
-        <div className="absolute inset-0 bg-grid-pattern opacity-10" />
         <div className="container-custom relative">
           <div className="max-w-2xl mx-auto text-center text-white">
             <h2 className="heading-lg mb-6 text-balance">

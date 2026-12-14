@@ -2,14 +2,13 @@
 
 import { useI18n } from "@/src/i18n";
 
-export default function PrivacyPage() {
+export default function PrivacyPage(): React.JSX.Element {
   const { t } = useI18n();
 
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <section className="relative py-16 lg:py-20 overflow-hidden bg-gradient-to-b from-primary-50/50 to-white">
-        <div className="absolute inset-0 bg-grid-pattern opacity-30" />
+      <section className="page-intro">
         <div className="container-custom relative">
           <div className="max-w-3xl mx-auto text-center">
             <h1 className="heading-lg mb-4">{t.privacy.title}</h1>
@@ -19,7 +18,7 @@ export default function PrivacyPage() {
       </section>
 
       {/* Content */}
-      <section className="py-16 lg:py-20">
+      <section className="pb-16 lg:pb-20">
         <div className="container-custom max-w-3xl">
           <div className="space-y-12">
             {t.privacy.sections.map((section, index) => (

@@ -1,9 +1,9 @@
 const en = {
   label: "My project decision",
   reviewTitle: "What happened in your test?",
-  title: "What should I do for my project this week?",
+  title: "What will you test this week?",
   description:
-    "Compare putting a price in front of potential customers now with spending two weeks on features first.",
+    "Compare launching a paid page now with spending two more weeks on features.",
   hours: "Hours per week",
   budget: "Experiment budget (USD)",
   runway: "Cash runway (weeks)",
@@ -135,8 +135,8 @@ const en = {
 const zh: typeof en = {
   label: "我的项目决策",
   reviewTitle: "这次验证的实际结果如何？",
-  title: "我的项目这周该先做什么？",
-  description: "比较本周把报价放到潜在客户面前，和先花两周补功能再上线。",
+  title: "这周先验证什么？",
+  description: "比较现在推出付费方案，和先花两周补功能再上线的成本与时间。",
   hours: "每周可投入小时",
   budget: "试验预算（美元）",
   runway: "现金还能支撑几周",

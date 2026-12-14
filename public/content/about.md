@@ -25,19 +25,13 @@ https://github.com/liuyewang/goodbye-startup/issues
 
 Our Values
 
-🎯
-
 Radical Honesty
 
 Distinguish facts, assumptions and model limits.
 
-📊
-
 Data Over Hype
 
 Reproducible rules calculate metrics; AI suggestions must pass validation.
-
-🌱
 
 Learning Over Failure
 

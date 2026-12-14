@@ -103,3 +103,75 @@ test("every public page supports keyboard back-to-top with reduced motion", asyn
     page.getByRole("button", { name: "回到顶部", exact: true }),
   ).toBeVisible();
 });
+
+test("phone navigation has touch targets, keyboard dismissal and a clear reading area", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const language = page.getByRole("combobox").first();
+  await language.selectOption("en");
+  const menu = page.getByRole("button", { name: "Toggle navigation menu" });
+  for (const control of [language, menu]) {
+    const bounds = await control.boundingBox();
+    expect(bounds?.height).toBeGreaterThanOrEqual(44);
+    expect(bounds?.width).toBeGreaterThanOrEqual(44);
+  }
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#navigation-links a").first()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(menu).toBeFocused();
+  await page.goto("/simulator#saas-decision");
+  await page.getByRole("button", { name: "Use example numbers" }).click();
+  await page.getByRole("button", { name: "Compare paths" }).click();
+  const table = page.getByRole("table", { name: "Decision comparison" });
+  await expect(table).toBeVisible();
+  const up = page.getByRole("button", { name: "Back to top" });
+  await expect(up).toBeVisible();
+  expect((await up.boundingBox())!.y).toBeLessThan(
+    (await table.boundingBox())!.y,
+  );
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const pair = table
+      .getByRole("row", { name: /Planned cash spend/ })
+      .getByRole("cell");
+    await expect(pair).toHaveText(["$25.00", "$105.00"]);
+    const widths = await pair.evaluateAll((cells) =>
+      cells.map((c) => c.getBoundingClientRect().width),
+    );
+    expect(Math.min(...widths)).toBeGreaterThanOrEqual((width - 80) / 2);
+  }
+});
+
+test("a slow first load keeps the main link available without offering inert controls", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let resume!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() === "script") await gate;
+    await route.continue();
+  });
+  const menu = page.getByRole("button", { name: "Toggle navigation menu" });
+  const language = page.getByRole("combobox").first();
+  try {
+    await page.goto("/", { waitUntil: "commit" });
+    await expect(
+      page.locator('main a[href="/simulator#saas-decision"]'),
+    ).toBeVisible();
+    await expect(menu).toBeDisabled({ timeout: 1500 });
+    await expect(language).toBeDisabled();
+  } finally {
+    resume();
+  }
+  await expect(menu).toBeEnabled();
+  await expect(language).toBeEnabled();
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+});
