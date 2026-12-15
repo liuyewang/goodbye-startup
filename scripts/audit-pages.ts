@@ -65,6 +65,22 @@ assert.ok(
   "Tab icon differs from the current brand",
 );
 console.log("PASS", iconUrl);
+// Googlebot also requests this conventional path independently of the SVG link.
+const fallback = await fetch(base + "/favicon.ico", {
+  redirect: "manual",
+  signal: AbortSignal.timeout(30000),
+});
+assert.equal(fallback.status, 200, "/favicon.ico");
+assert.match(
+  fallback.headers.get("content-type") ?? "",
+  /^image\/(?:x-icon|vnd\.microsoft\.icon)\b/i,
+);
+assert.deepEqual(
+  Buffer.from(await fallback.arrayBuffer()),
+  await readFile(new URL("../public/favicon.ico", import.meta.url)),
+  "Fallback tab icon differs from the packaged file",
+);
+console.log("PASS /favicon.ico");
 for (const path of [
   "/robots.txt",
   "/sitemap.xml",
