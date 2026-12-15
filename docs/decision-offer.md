@@ -31,6 +31,12 @@ Goodbye Two Weeks compares shipping now with building for 14 more days. See the 
 
 [店铺审核](https://docs.waffo.ai/settings/store-settings)独立于商户认证。测试凭据下本店返回 prodEnabled=false，website 和 supportEmail 为空。尚不清楚后台审核阶段。按本店后台核对，若已 Verified 则先排查读回差异。当前 CLI stores.update 没有上述两项。需要可公开且能接收验证邮件的客服邮箱。不要推断个人收款信息。
 
+### 客服邮箱接续
+
+2026-12-15 只读核对。两台权威 DNS 服务器返回相同的 3 条 MX，指向阿里企业邮箱。域名收信已有配置，尚未确认 `support@goodbye.help` 对应的邮箱或别名是否存在、可收信或获准公开。Waffo 将[客服邮箱显示在收据上](https://docs.waffo.ai/settings/store-settings)。
+
+恢复后优先在现有阿里邮箱后台核实地址归属。若缺失，在明确收件人并获授权后，可按[阿里邮箱账号别名指南](https://help.aliyun.com/zh/document_detail/36738.html)给现有邮箱添加别名。验证收信后才填入店铺。不需要为此改 MX。若邮件服务发生变化，先重新查询权威记录。
+
 ## Waffo 上线条件
 
 - [商品范围](https://docs.waffo.ai/mor/prohibited-products) 允许符合要求的下载，不承接人工咨询。店铺只能用于申报的网站与商品。测试登录不代表正式开通。先确认正确商户、Goodbye 专属店铺、域名、客服邮箱、商品说明、真实交付方式、退款与支持规则。确认审核及正式环境状态。不可复用其他站点的结账链接。
