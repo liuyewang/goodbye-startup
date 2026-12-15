@@ -24,7 +24,7 @@ If use stops at exploration, narrow the offer to a one-off review and reassess. 
 
 The project worksheet and site cash scenarios are free, local and repeatable without a daily cap. AI practice is separate and has the anonymous daily allowance described below. No accounts, paid upgrades or checkout.
 
-The candidate paid service is a one-off review of a specific decision, with a break-even threshold, a disconfirming scenario and a next experiment. Before building billing, verify that founders actually use the comparison and would pay for that extra review. Revisit a subscription only if founders bring new evidence back across distinct decision cycles and express willingness to pay for ongoing reviews. No price or revenue is validated.
+The first commercial experiment is a [standalone decision worksheet](decision-offer.md) for a proposed one-time USD 19. It tests extra sales required, a downside scenario and a next experiment. It is an offline digital download, with no human consulting, paid site entitlement or live checkout. Before building billing, verify that founders actually use the comparison and would pay for that extra review. Revisit a subscription only if founders bring new evidence back across distinct decision cycles and express willingness to pay for ongoing reviews. No price or revenue is validated.
 
 ## Existing contracts
 

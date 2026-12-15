@@ -58,3 +58,6 @@ output/playwright/
 worker-configuration.d.ts
 
 .vinext/
+
+# Private digital product and local proofs
+output/decision-kit-v1/
