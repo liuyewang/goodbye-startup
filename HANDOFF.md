@@ -2,6 +2,8 @@
 
 Start with README, `docs/PRD.md`, `docs/tech-stack.md`, and `docs/refactor-progress-2026-11-09.md`.
 
+The [December 15 checkpoint](docs/refactor-progress-2026-11-09.md#2026-12-15-用户定位与免费范围) covers the two launch examples, unlimited local planning, the daily AI allowance and live verification.
+
 The [December 14 mobile interface checkpoint](docs/refactor-progress-2026-11-09.md#2026-12-14-iphone-风格与手机操作) covers touch controls, slow loading, the comparison layout and release verification.
 
 The [December 14 launch decision checkpoint](docs/refactor-progress-2026-11-09.md#2026-12-14-从两周开发取舍开始) covers the first visit, comparison, saved review, research limits and release evidence. Keep direct `/simulator` access to the six-stage practice flow. An unprompted return with real outcomes is still unverified.
