@@ -1,13 +1,13 @@
 # Startup Simulator: Test Demand or Build?
 
 Canonical: https://goodbye.help/
-Updated: 2026-12-14
+Updated: 2026-12-15
 
-Launch planning for solo founders
+Launch planning for independent founders
 
 ## Test demand now or build for two more weeks?
 
-Compare costs and see when to check for payments or completed trials.
+Launching a tool or a paid newsletter? Compare costs and see when you can check demand.
 
 [Compare my options](https://goodbye.help/simulator#saas-decision)
 
@@ -35,6 +35,19 @@ Both paths allow a week to check for payments.
 - Build features first · Week 3 · $105
 
 Building first puts the check a week past the cash deadline and $5 over budget.
+
+## Example · A paid newsletter
+
+$100 budget · 2 weeks of cash
+
+Give readers a week to commit to buying one issue.
+
+- Offer a paid issue now · Week 1 · $0
+- Write free samples first · Week 3 · $40
+
+Both fit the budget. Writing samples first costs $40 more and puts the check one week past your cash deadline.
+
+[Plan a paid issue](https://goodbye.help/simulator#content-offer)
 
 [Site cash stress test](https://goodbye.help/simulator#cash-pressure)
 

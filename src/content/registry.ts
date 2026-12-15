@@ -1,4 +1,7 @@
-import { decisionExample } from "../features/simulator/decisionExample.ts";
+import {
+  decisionExample,
+  newsletterExample,
+} from "../features/simulator/decisionExample.ts";
 import { decisionCopy } from "../features/simulator/decisionCopy.ts";
 import { pilotDecisionCopy } from "../features/simulator/pilotDecisionCopy.ts";
 import { siteCashCopy } from "../features/simulator/siteCashCopy.ts";
@@ -18,15 +21,13 @@ const page = (
   path: string,
   title: string,
   description: string,
-  updated = ["/", "/simulator"].includes(path)
-    ? "2026-12-14"
+  updated = ["/", "/simulator", "/pricing", "/about"].includes(path)
+    ? "2026-12-15"
     : path === "/privacy"
       ? "2026-12-11"
-      : ["/pricing", "/how-it-works"].includes(path)
+      : path === "/how-it-works"
         ? "2026-11-20"
-        : path === "/about"
-          ? "2026-11-10"
-          : "2026-11-09",
+        : "2026-11-09",
 ): PublicPage => ({
   path,
   title,
@@ -52,12 +53,12 @@ export const pages: PublicPage[] = [
   page(
     "/pricing",
     "Pricing",
-    "One free startup simulation daily, resetting at your device’s local midnight. No account required. Learn about eligibility, retries and exports.",
+    "Unlimited free project comparisons and cash flow checks. One free AI simulation per browser per local day. No subscription or account required.",
   ),
   page(
     "/about",
     "About",
-    "Goodbye Startup helps aspiring founders practice decisions, understand model assumptions and choose their next real-world experiment.",
+    "Independent developers, creators and small teams can compare a launch with two more weeks of work, then review actual results.",
   ),
   page(
     "/privacy",
@@ -158,6 +159,12 @@ export function publicMarkdown(path: string): string {
           en.hero.explain,
           `- ${en.hero.now} · ${en.hero.weeks[0]} · $${decisionExample.launchCost / 100}\n- ${en.hero.later} · ${en.hero.weeks[2]} · $${(decisionExample.launchCost + decisionExample.buildCost) / 100}`,
           en.hero.verdict,
+          `## ${en.hero.newsletter.example}`,
+          `${en.hero.budget} · ${en.hero.runway}`,
+          en.hero.newsletter.explain,
+          `- ${en.hero.newsletter.now} · ${en.hero.weeks[0]} · $${newsletterExample.launchCost / 100}\n- ${en.hero.newsletter.later} · ${en.hero.weeks[2]} · $${(newsletterExample.launchCost + newsletterExample.buildCost) / 100}`,
+          en.hero.newsletter.verdict,
+          `[${en.hero.newsletter.cta}](${SITE_URL}/simulator#content-offer)`,
           `[${siteCashCopy.en.title}](${SITE_URL}/simulator#cash-pressure)`,
           en.hero.cash,
           `[${en.pricing.free.name}](${SITE_URL}/simulator)`,
@@ -165,7 +172,12 @@ export function publicMarkdown(path: string): string {
           en.faq,
         ]
       : path === "/pricing"
-        ? en.pricing
+        ? [
+            en.pricing,
+            `[${en.pricing.planning.cta}](${SITE_URL}/simulator#saas-decision)`,
+            `[${en.pricing.cashLink}](${SITE_URL}/simulator#cash-pressure)`,
+            `[${en.pricing.free.cta}](${SITE_URL}/simulator)`,
+          ]
         : path === "/privacy"
           ? en.privacy
           : path === "/about"

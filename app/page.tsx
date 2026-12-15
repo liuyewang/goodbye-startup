@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useI18n } from "@/src/i18n";
 import { hasDecisionPlan } from "@/src/features/simulator/decisionPresence";
-import { decisionExample } from "@/src/features/simulator/decisionExample";
+import {
+  decisionExample,
+  newsletterExample,
+} from "@/src/features/simulator/decisionExample";
 import { siteCashCopy } from "@/src/features/simulator/siteCashCopy";
 import "./home.css";
 import { safeJsonLd } from "@/src/content/registry";
@@ -60,7 +63,11 @@ function Example(): React.JSX.Element {
     t: { hero },
     language,
   } = useI18n();
-  const { launchCost, buildCost } = decisionExample;
+  const [newsletter, setNewsletter] = useState(false);
+  const example = newsletter ? hero.newsletter : hero;
+  const { launchCost, buildCost } = newsletter
+    ? newsletterExample
+    : decisionExample;
   const dollars = new Intl.NumberFormat(language === "zh" ? "zh-CN" : "en-US", {
     style: "currency",
     currency: "USD",
@@ -70,13 +77,26 @@ function Example(): React.JSX.Element {
   return (
     <figure className="launch-example">
       <figcaption>
-        <p className="example-label">{hero.example}</p>
+        <div className="mb-4 inline-flex max-w-full rounded-full bg-dark-100 p-1">
+          {hero.examples.map((label, i) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={newsletter === (i === 1)}
+              onClick={() => setNewsletter(i === 1)}
+              className="min-h-11 rounded-full px-3 text-sm font-semibold text-dark-600 aria-pressed:bg-white aria-pressed:text-primary-700 aria-pressed:shadow-sm"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <p className="example-label">{example.example}</p>
         <h2>
           {hero.budget}
           <span className="example-divider"> · </span>
           <span className="example-runway">{hero.runway}</span>
         </h2>
-        <p className="example-detail">{hero.explain}</p>
+        <p className="example-detail">{example.explain}</p>
       </figcaption>
       <div className="example-chart">
         <div className="example-track example-weeks">
@@ -84,7 +104,7 @@ function Example(): React.JSX.Element {
             <span key={week}>{week}</span>
           ))}
         </div>
-        {[hero.now, hero.later].map((label, index) => (
+        {[example.now, example.later].map((label, index) => (
           <div className="example-path" key={label}>
             <div className="flex items-baseline justify-between gap-2">
               <span>{label}</span>
@@ -94,14 +114,14 @@ function Example(): React.JSX.Element {
             </div>
             <div className="example-track">
               {index === 1 && (
-                <span className="example-build">{hero.build}</span>
+                <span className="example-build">{example.build}</span>
               )}
               <span className="example-test">{hero.test}</span>
             </div>
           </div>
         ))}
       </div>
-      <p className="example-insight">
+      <p aria-live="polite" className="example-insight">
         <svg
           width="20"
           height="20"
@@ -115,8 +135,16 @@ function Example(): React.JSX.Element {
           <circle cx="12" cy="12" r="9" />
           <path d="M12 7.7v.2m0 4v4.6" />
         </svg>
-        {hero.verdict}
+        {example.verdict}
       </p>
+      {newsletter && (
+        <a
+          href="/simulator#content-offer"
+          className="btn-primary btn-md col-span-full justify-self-start"
+        >
+          {hero.newsletter.cta}
+        </a>
+      )}
     </figure>
   );
 }

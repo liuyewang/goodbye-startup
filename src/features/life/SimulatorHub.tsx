@@ -60,7 +60,8 @@ export default function SimulatorHub(): React.JSX.Element {
   useEffect(() => {
     const sync = (initial: boolean): void => {
       const module = modules.find((value) => location.hash === `#${value}`);
-      if (module) activate(module);
+      if (location.hash === "#content-offer") activate("saas-decision");
+      else if (module) activate(module);
       else if (initial || location.hash === "") activate("startup");
       // In-page accessibility anchors must not unload the active module.
     };

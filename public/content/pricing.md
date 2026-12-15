@@ -1,19 +1,35 @@
 # Pricing
 
 Canonical: https://goodbye.help/pricing
-Updated: 2026-11-20
+Updated: 2026-12-15
 
-Simple, Honest Pricing
+What’s free?
 
-Run one free simulation every device-local day without creating an account.
+All tools are free. Only AI simulations have a daily limit. No account or card required.
+
+Project planning
+
+Unlimited comparisons
+
+Decide whether to launch your tool or paid content this week.
+
+Compare costs and time to evidence
+
+Save a target and record real results
+
+Rerun in this browser without using AI
+
+Compare my options
+
+Check next month’s cash flow for free
 
 Free simulation
 
 $0
 
-One per anonymous browser each device-local day
+One AI simulation per browser per local day
 
-Practice pricing and cash decisions, then review the results.
+Practice pricing and cash decisions in a fictional AI scenario.
 
 Up to 180 simulated days in about 15 real minutes
 
@@ -25,21 +41,7 @@ Local record and JSON export
 
 Start free simulation
 
-There is currently no payment, subscription or refund workflow.
-
-Use the simulation for the right purpose
-
-It supports thinking, not real-world validation.
-
-Interview customers
-
-Find evidence of demand
-
-Test a prototype
-
-Observe actual behavior
-
-One simulation takes about 15 real minutes. Real experiments have project-specific time and cost.
+No paid plans or subscriptions. Prices you enter belong to your own project.
 
 Before you begin
 
@@ -53,7 +55,7 @@ No. An anonymous cookie identifies a browser allocation, not a natural person. C
 
 Where does my data live?
 
-Text stays in the browser and is sent to DeepSeek for inference. The server retains anonymous numerical state for 30 days and quota metadata for 180 days.
+Planning and cash records stay in this browser. Only the AI simulation sends its text to DeepSeek for inference. The server retains anonymous numerical state for 30 days and quota metadata for 180 days.
 
 Can I buy more simulations?
 
@@ -66,3 +68,9 @@ No. Deletion, abandonment or expiry does not refund today’s used eligibility. 
 Are results reliable predictions?
 
 They are assumption-based educational scenarios, not market research or success predictions.
+
+[Compare my options](https://goodbye.help/simulator#saas-decision)
+
+[Check next month’s cash flow for free](https://goodbye.help/simulator#cash-pressure)
+
+[Start free simulation](https://goodbye.help/simulator)

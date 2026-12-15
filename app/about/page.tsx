@@ -60,16 +60,16 @@ export default function AboutPage(): React.JSX.Element {
         <div className="container-custom relative">
           <div className="max-w-2xl mx-auto text-center text-white">
             <h2 className="heading-lg mb-6 text-balance">
-              {t.common.ctaTitle}
+              {t.hero.title} {t.hero.titleHighlight}
             </h2>
             <p className="text-lg text-white/80 mb-10 text-balance">
-              {t.common.ctaBody}
+              {t.hero.local}
             </p>
             <Link
-              href="/simulator"
+              href="/simulator#saas-decision"
               className="btn bg-white text-primary-600 hover:bg-white/90 btn-lg"
             >
-              {t.common.startFree}
+              {t.hero.start}
             </Link>
           </div>
         </div>

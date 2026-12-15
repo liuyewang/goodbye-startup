@@ -2,7 +2,7 @@
 
 import { useI18n } from "@/src/i18n";
 import Link from "next/link";
-import FreeSimulationCard from "@/src/content/FreeSimulationCard";
+import FreeToolCard from "@/src/content/FreeToolCard";
 
 export default function PricingPage(): React.JSX.Element {
   const { t } = useI18n();
@@ -22,38 +22,21 @@ export default function PricingPage(): React.JSX.Element {
       {/* Free simulation */}
       <section className="pb-12">
         <div className="container-custom">
-          <FreeSimulationCard />
+          <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+            <FreeToolCard planning />
+            <FreeToolCard />
+          </div>
+          <div className="mt-6 text-center">
+            <a
+              className="inline-flex min-h-11 items-center font-semibold text-primary-700 hover:underline"
+              href="/simulator#cash-pressure"
+            >
+              {t.pricing.cashLink}
+            </a>
+          </div>
 
           <p className="text-center text-sm text-dark-600 mt-6">
             {t.pricing.guarantee}
-          </p>
-        </div>
-      </section>
-
-      {/* Value Comparison */}
-      <section className="pb-14">
-        <div className="container-custom max-w-3xl">
-          <h2 className="heading-md mb-4 text-center">
-            {t.pricing.valueComparison.title}
-          </h2>
-          <p className="text-center text-dark-500 mb-10">
-            {t.pricing.valueComparison.intro}
-          </p>
-          <div className="rounded-3xl bg-dark-50 px-6 divide-y mb-8">
-            {t.pricing.valueComparison.items.map((item) => (
-              <div
-                key={item.real}
-                className="flex items-center justify-between gap-4 py-5"
-              >
-                <span className="text-dark-600">{item.real}</span>
-                <span className="font-semibold text-primary-700 text-right tabular-nums">
-                  {item.cost}
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="text-center text-dark-600 font-medium">
-            {t.pricing.valueComparison.conclusion}
           </p>
         </div>
       </section>

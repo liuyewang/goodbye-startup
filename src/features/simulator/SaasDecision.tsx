@@ -5,7 +5,7 @@ import type { FormEvent } from "react";
 import { useI18n } from "../../i18n";
 import ComparisonTable from "./ComparisonTable";
 import DecisionFollowUp from "./DecisionFollowUp";
-import { decisionExample } from "./decisionExample";
+import { decisionExample, newsletterExample } from "./decisionExample";
 import { decisionCopy } from "./decisionCopy";
 import {
   decisionFields,
@@ -34,6 +34,10 @@ type SaveMessage = "planSaved" | "outcomeSaved" | "projectRenamed";
 const projectSelectionKey = "gs_decision_project_selection";
 
 function rememberProject(projectId: string): void {
+  // The example shortcut starts a new draft only until a project is selected or saved.
+  if (window.location.hash === "#content-offer") {
+    window.history.replaceState(window.history.state, "", "#saas-decision");
+  }
   try {
     window.sessionStorage.setItem(projectSelectionKey, projectId);
   } catch {
@@ -124,6 +128,7 @@ export default function SaasDecision(): React.JSX.Element {
 
   useEffect(() => {
     let cancelled = false;
+    const startContent = window.location.hash === "#content-offer";
     async function restore(): Promise<void> {
       try {
         const saved = await readDecisionProjects(
@@ -138,9 +143,13 @@ export default function SaasDecision(): React.JSX.Element {
         } catch {
           // Open the first saved project if session storage is blocked.
         }
-        loadProject(saved.find(({ id }) => id === last) ?? saved[0]);
+        if (startContent) setKind("content");
+        else loadProject(saved.find(({ id }) => id === last) ?? saved[0]);
       } catch {
-        if (!cancelled) setMessage("storageUnavailable");
+        if (!cancelled) {
+          if (startContent) setKind("content");
+          setMessage("storageUnavailable");
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -515,7 +524,6 @@ export default function SaasDecision(): React.JSX.Element {
             {record ? hero.edit : hero.setup}
           </h2>
           {!record &&
-            kind === "tool" &&
             mode === "paid" &&
             !Object.keys(draft).length &&
             reviewDays === String(decisionReviewDays.defaultValue) && (
@@ -523,7 +531,11 @@ export default function SaasDecision(): React.JSX.Element {
                 type="button"
                 className="btn-secondary example-fill"
                 onClick={() => {
-                  setDraft(draftFromPlan(decisionExample));
+                  setDraft(
+                    draftFromPlan(
+                      content ? newsletterExample : decisionExample,
+                    ),
+                  );
                   setExample(true);
                   form.current
                     ?.querySelector<HTMLInputElement>("#saas-hours")

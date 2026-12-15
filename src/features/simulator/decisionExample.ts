@@ -9,3 +9,10 @@ export const decisionExample: DecisionInputs = {
   launchCost: 2_500,
   buildCost: 8_000,
 };
+
+export const newsletterExample: DecisionInputs = {
+  ...decisionExample,
+  reach: 10,
+  launchCost: 0,
+  buildCost: 4000,
+};

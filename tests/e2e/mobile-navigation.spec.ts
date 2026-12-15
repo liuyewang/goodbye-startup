@@ -175,3 +175,63 @@ test("a slow first load keeps the main link available without offering inert con
   await menu.click();
   await expect(menu).toHaveAttribute("aria-expanded", "true");
 });
+
+test("a newsletter creator can compare the same example without spending an AI run", async ({
+  page,
+}) => {
+  const api: string[] = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).pathname.startsWith("/api/")) api.push(r.url());
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("combobox").first().selectOption("en");
+  await page
+    .getByRole("button", { name: "Newsletter", exact: true })
+    .click({ timeout: 2500 });
+  await expect(page.locator("figure")).toContainText("$40");
+  await page.getByRole("link", { name: "Plan a paid issue" }).click();
+  await expect(page.getByLabel("Project type")).toHaveValue("content");
+  await expect(page.getByLabel("Hours per week")).toHaveValue("");
+  await page.getByRole("button", { name: "Use example numbers" }).click();
+  await page.getByRole("button", { name: "Compare paths" }).click();
+  await expect(
+    page.getByRole("row", { name: /Planned cash spend/ }).getByRole("cell"),
+  ).toHaveText(["$0.00", "$40.00"]);
+  await page.getByLabel("Paid commitments target").fill("1");
+  await page.getByRole("button", { name: "Save plan on this browser" }).click();
+  const saved = page.getByRole("heading", { name: "Saved plan" });
+  await expect(saved).toBeVisible();
+  await page.reload();
+  await expect(saved).toBeVisible({ timeout: 2500 });
+  await page.goto("/simulator#content-offer");
+  await page.reload();
+  await expect(page.getByLabel("Hours per week")).toHaveValue("");
+  await page.getByLabel("Saved projects").selectOption({ index: 1 });
+  await expect(saved).toBeVisible();
+  expect(api).toEqual([]);
+});
+test("pricing separates unlimited local work from daily AI practice", async ({
+  page,
+}) => {
+  await page.goto("/pricing");
+  await page.setViewportSize({ width: 320, height: 740 });
+  for (const [lang, copy] of [
+    ["en", "Unlimited comparisons"],
+    ["zh", "不限次对照"],
+  ]) {
+    await page.getByRole("combobox").first().selectOption(lang);
+    await expect(page.locator("main")).toContainText(copy, { timeout: 2300 });
+    for (const href of [
+      "/simulator#saas-decision",
+      "/simulator#cash-pressure",
+      "/simulator",
+    ])
+      await expect(page.locator('main a[href="' + href + '"]')).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+});

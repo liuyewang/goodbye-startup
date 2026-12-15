@@ -41,17 +41,28 @@ export const en = {
     startSimulator: "Start Simulator",
   },
   hero: {
-    badge: "Launch planning for solo founders",
+    badge: "Launch planning for independent founders",
     title: "Test demand now",
     titleHighlight: "or build for two more weeks?",
     subtitle:
-      "Compare costs and see when to check for payments or completed trials.",
+      "Launching a tool or a paid newsletter? Compare costs and see when you can check demand.",
     start: "Compare my options",
     resume: "Review saved plan",
     nav: "Plan a test",
     local: "Free to compare. No sign-up. No daily limit.",
     returning:
       "Your plan is on this browser. Add what happened or try a new assumption.",
+    examples: ["Online tool", "Newsletter"],
+    newsletter: {
+      example: "Example · A paid newsletter",
+      now: "Offer a paid issue now",
+      later: "Write free samples first",
+      build: "Write",
+      explain: "Give readers a week to commit to buying one issue.",
+      verdict:
+        "Both fit the budget. Writing samples first costs $40 more and puts the check one week past your cash deadline.",
+      cta: "Plan a paid issue",
+    },
     example: "Example · A weekend SaaS",
     budget: "$100 budget",
     runway: "2 weeks of cash",
@@ -177,15 +188,28 @@ export const en = {
     },
   },
   pricing: {
-    title: "Simple, Honest Pricing",
+    title: "What’s free?",
     subtitle:
-      "Run one free simulation every device-local day without creating an account.",
+      "All tools are free. Only AI simulations have a daily limit. No account or card required.",
+    planning: {
+      name: "Project planning",
+      period: "Unlimited comparisons",
+      description:
+        "Decide whether to launch your tool or paid content this week.",
+      features: [
+        "Compare costs and time to evidence",
+        "Save a target and record real results",
+        "Rerun in this browser without using AI",
+      ],
+      cta: "Compare my options",
+    },
+    cashLink: "Check next month’s cash flow for free",
     free: {
       name: "Free simulation",
       price: "$0",
-      period: "One per anonymous browser each device-local day",
+      period: "One AI simulation per browser per local day",
       description:
-        "Practice pricing and cash decisions, then review the results.",
+        "Practice pricing and cash decisions in a fictional AI scenario.",
       features: [
         "Up to 180 simulated days in about 15 real minutes",
         "Six stages, with possible early bankruptcy",
@@ -195,23 +219,7 @@ export const en = {
       cta: "Start free simulation",
     },
     guarantee:
-      "There is currently no payment, subscription or refund workflow.",
-    valueComparison: {
-      title: "Use the simulation for the right purpose",
-      intro: "It supports thinking, not real-world validation.",
-      items: [
-        {
-          real: "Interview customers",
-          cost: "Find evidence of demand",
-        },
-        {
-          real: "Test a prototype",
-          cost: "Observe actual behavior",
-        },
-      ],
-      conclusion:
-        "One simulation takes about 15 real minutes. Real experiments have project-specific time and cost.",
-    },
+      "No paid plans or subscriptions. Prices you enter belong to your own project.",
     faq: {
       heading: "Before you begin",
       items: [
@@ -225,7 +233,7 @@ export const en = {
         },
         {
           q: "Where does my data live?",
-          a: "Text stays in the browser and is sent to DeepSeek for inference. The server retains anonymous numerical state for 30 days and quota metadata for 180 days.",
+          a: "Planning and cash records stay in this browser. Only the AI simulation sends its text to DeepSeek for inference. The server retains anonymous numerical state for 30 days and quota metadata for 180 days.",
         },
         {
           q: "Can I buy more simulations?",
@@ -281,11 +289,12 @@ export const en = {
   },
   about: {
     title: "About Goodbye Startup",
-    subtitle: "Practice startup decisions with an explainable simulation.",
+    subtitle:
+      "For solo founders, small teams and independent publishers deciding what to launch next.",
     mission: {
       title: "Our Mission",
       description:
-        "We help aspiring founders articulate assumptions, understand cash and retention, and choose their next real-world experiment. Simulation is a learning tool, not a guarantee or market study.",
+        "Before you spend two weeks building a feature or writing free samples, compare that work with testing an offer today. Set a target, then return with actual sales or completed trials.",
     },
     why: {
       title: "Why We Built This",
@@ -294,7 +303,7 @@ export const en = {
     },
     editorial: {
       heading: "Who this is for and how to check it",
-      body: "Goodbye Startup is an educational decision rehearsal for aspiring founders, not a demand-validation service or an investment forecast. One anonymous free simulation is available each device-local day without an account; paid plans are unavailable. The public repository records implementation changes. Report unclear calculations or misleading copy through its issue tracker; no independent certification or customer outcome is implied.",
+      body: "The worksheet compares your own assumptions. Only real customers can confirm demand. One anonymous free simulation is available each device-local day without an account; paid plans are unavailable. The public repository records implementation changes. Report unclear calculations or misleading copy through its issue tracker; no independent certification or customer outcome is implied.",
       label: "Project history and corrections",
       url: "https://github.com/liuyewang/goodbye-startup/issues",
     },

@@ -1,12 +1,18 @@
 # Product contract
 
-Updated 2026-12-14. Supersedes the archived MVP requirements.
+Updated 2026-12-15. Supersedes the archived MVP requirements.
 
 ## First decision and success criteria
 
-Focus the home page on solo founders and small teams deciding whether to test demand for an online tool now or spend two more weeks building. Show a hypothetical example against a cash deadline. Open the local worksheet directly and leave the real numbers blank by default. Offer the example only on an untouched paid tool worksheet. Give a budget and timing conclusion, the two paths, and a specific next action. When reach is zero, help the user find someone to invite. When a plan exists, offer a return to the saved review without exposing project details on the home page. A storage failure must leave the comparison usable.
+Focus the home page on solo founders and small teams deciding whether to test demand for an online tool or paid publication now or spend two more weeks preparing. Let visitors switch between hypothetical SaaS and paid newsletter cases against the same cash deadline. Open the local worksheet directly and leave the real numbers blank by default. Offer matching example numbers only on an untouched willingness-to-pay worksheet. The newsletter shortcut starts a blank content draft without replacing previous projects. Saving or selecting a project restores the normal review URL. Give a budget and timing conclusion, the two paths, and a specific next action. When reach is zero, help the user find someone to invite. When a plan exists, offer a return to the saved review without exposing project details on the home page. A storage failure must leave the comparison usable.
 
 The outcome to learn about is a real decision followed by a real test. For the first five consenting founders with active projects, look for three reaching a comparison and two independently revising a real assumption or acting on the plan. Count a later unprompted return with actual evidence separately. Examples, internal tests, AI run counts and downloads do not establish adoption. If users only play through a scenario, keep a one-off review and reassess before expanding. Preserve the content project option, monthly site cash comparison, six-stage practice route and separate optional game.
+
+## Pricing and commercial test
+
+The project worksheet and site cash scenarios are free, local and repeatable without a daily cap. AI practice is separate and has the anonymous daily allowance described below. No accounts, paid upgrades or checkout.
+
+The candidate paid service is a one-off review of a specific decision, with a break-even threshold, a disconfirming scenario and a next experiment. Before building billing, verify that founders actually use the comparison and would pay for that extra review. Revisit a subscription only if founders bring new evidence back across distinct decision cycles. No price or revenue is validated.
 
 ## Existing contracts
 

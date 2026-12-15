@@ -1,15 +1,15 @@
 # About
 
 Canonical: https://goodbye.help/about
-Updated: 2026-11-10
+Updated: 2026-12-15
 
 About Goodbye Startup
 
-Practice startup decisions with an explainable simulation.
+For solo founders, small teams and independent publishers deciding what to launch next.
 
 Our Mission
 
-We help aspiring founders articulate assumptions, understand cash and retention, and choose their next real-world experiment. Simulation is a learning tool, not a guarantee or market study.
+Before you spend two weeks building a feature or writing free samples, compare that work with testing an offer today. Set a target, then return with actual sales or completed trials.
 
 Why We Built This
 
@@ -17,7 +17,7 @@ A seemingly complete idea often hides untested conditions. A limited model makes
 
 Who this is for and how to check it
 
-Goodbye Startup is an educational decision rehearsal for aspiring founders, not a demand-validation service or an investment forecast. One anonymous free simulation is available each device-local day without an account; paid plans are unavailable. The public repository records implementation changes. Report unclear calculations or misleading copy through its issue tracker; no independent certification or customer outcome is implied.
+The worksheet compares your own assumptions. Only real customers can confirm demand. One anonymous free simulation is available each device-local day without an account; paid plans are unavailable. The public repository records implementation changes. Report unclear calculations or misleading copy through its issue tracker; no independent certification or customer outcome is implied.
 
 Project history and corrections
 

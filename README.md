@@ -1,6 +1,6 @@
 # Goodbye Startup
 
-A bilingual planning tool for solo founders. [Compare testing demand now with two more weeks of development](https://goodbye.help/simulator#saas-decision), set a target and return to record actual payments or completed trials. The separate AI simulator’s six stages cover 180 **simulated** days in about 15 real minutes. AI proposes assumptions; deterministic TypeScript calculates cash, paying customers, revenue, morale, runway and the outcome. No live market research or success prediction is implied.
+A bilingual launch planner for independent developers, publishers and small teams. [Plan a paid newsletter issue](https://goodbye.help/simulator#content-offer) or review an existing tool. Project comparisons and cash scenarios are free with no daily limit. Only AI practice has a daily allowance. [Compare testing demand now with two more weeks of development](https://goodbye.help/simulator#saas-decision), set a target and return to record actual payments or completed trials. The separate AI simulator’s six stages cover 180 **simulated** days in about 15 real minutes. AI proposes assumptions; deterministic TypeScript calculates cash, paying customers, revenue, morale, runway and the outcome. No live market research or success prediction is implied.
 
 - Repository: [liuyewang/goodbye-startup](https://github.com/liuyewang/goodbye-startup)
 - Production site: [goodbye.help](https://goodbye.help)
