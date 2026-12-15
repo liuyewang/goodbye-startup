@@ -50,10 +50,12 @@ test("opens a legacy paid plan and changes to a free trial without losing the ob
   await page.getByRole("button", { name: "Save project name" }).click();
   await expect(projects.locator("option:checked")).toHaveText("Legacy tool");
   await page.getByLabel("What do you want to test?").selectOption("pilot");
+  await page.getByLabel("Experiment budget (USD)").fill("51.50");
   await page
     .getByLabel("What counts as one completion?")
     .fill("Complete the sample and export the report");
   await page.getByRole("button", { name: "Compare paths" }).click();
+  await expect(page.getByTestId("plan-changes")).toHaveCount(0);
   await expect(
     page.getByRole("columnheader", { name: "Run a free pilot now" }),
   ).toBeVisible();
@@ -376,8 +378,21 @@ test("returns to a content decision with real evidence and compares the next pla
   );
   await page.getByLabel("Actual paid commitments").fill("1");
 
+  const changes = page.getByTestId("plan-changes");
+  await page.getByRole("button", { name: "Compare paths" }).click();
+  await expect(changes).toHaveCount(0);
+  await page.getByLabel("Experiment budget (USD)").fill("87.50");
+  await page.getByLabel("Cash runway (weeks)").fill("2");
   await page.getByLabel("People you can reach").fill("12");
   await page.getByRole("button", { name: "Compare paths" }).click();
+  await expect(changes).toContainText("People you can reach");
+  await expect(changes).toContainText("30 → 12");
+  await expect(changes).toContainText("$120.00 → $87.50");
+  await expect(changes).toContainText("4 → 2");
+  await expect(changes).toContainText("Both paths fit → Only testing now fits");
+  await page.locator("header select").selectOption("zh");
+  await expect(changes).toContainText("两条路线都可行 → 只有立即验证可行");
+  await page.locator("header select").selectOption("en");
   await page.getByLabel("Path to test").selectOption("now");
   await page.getByLabel("Paid commitments target").fill("2");
   await page.getByRole("button", { name: "Start next round" }).click();
@@ -390,6 +405,7 @@ test("returns to a content decision with real evidence and compares the next pla
   await expect(
     page.getByText("1 paid commitment from 12 people reached. Target: 3."),
   ).toBeVisible();
+  await expect(changes).toHaveCount(0);
   await page.getByLabel("People who saw the offer").fill("0");
   await page.getByLabel("Actual paid commitments").fill("0");
   await page.getByRole("button", { name: "Record outcome" }).click();

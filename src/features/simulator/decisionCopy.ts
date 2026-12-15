@@ -1,4 +1,12 @@
 const en = {
+  changes: "What changed since your saved plan",
+  limits: {
+    noRunway: "No runway left",
+    findPeople: "No audience yet",
+    neitherFits: "Neither path fits",
+    onlyNowFits: "Only testing now fits",
+    bothFit: "Both paths fit",
+  },
   label: "My project decision",
   reviewTitle: "What happened in your test?",
   title: "What will you test this week?",
@@ -137,6 +145,14 @@ const en = {
 };
 
 const zh: typeof en = {
+  changes: "与已保存计划相比",
+  limits: {
+    noRunway: "现金期限已到",
+    findPeople: "暂无可触达对象",
+    neitherFits: "两条路线均超出限制",
+    onlyNowFits: "只有立即验证可行",
+    bothFit: "两条路线都可行",
+  },
   label: "我的项目决策",
   reviewTitle: "这次验证的实际结果如何？",
   title: "这周先验证什么？",

@@ -30,6 +30,25 @@ import { pilotDecisionCopy } from "./pilotDecisionCopy";
 
 type Draft = Partial<Record<DecisionField, string>>;
 type ComparisonInputs = DecisionInputs & { reviewDays: number };
+function limitStatus(
+  input: ComparisonInputs,
+): keyof typeof decisionCopy.en.limits {
+  if (!input.runway) return "noRunway";
+  if (!input.reach) return "findPeople";
+  const days = input.runway * 7;
+  if (
+    input.launchCost > input.budget ||
+    daysToEvidence("now", input.reviewDays) > days
+  )
+    return "neitherFits";
+  if (
+    input.launchCost + input.buildCost > input.budget ||
+    daysToEvidence("later", input.reviewDays) > days
+  )
+    return "onlyNowFits";
+  return "bothFit";
+}
+
 type SaveMessage = "planSaved" | "outcomeSaved" | "projectRenamed";
 const projectSelectionKey = "gs_decision_project_selection";
 
@@ -291,14 +310,17 @@ export default function SaasDecision(): React.JSX.Element {
       setAssumptions(inputs);
   }
 
+  function fieldLabel(key: keyof ComparisonInputs): string {
+    return content && key === "launchCost"
+      ? c.contentLaunchCost
+      : content && key === "buildCost"
+        ? c.contentBuildCost
+        : c[key];
+  }
+
   function field(key: DecisionField): React.JSX.Element {
     const id = `saas-${key}`;
-    const label =
-      content && key === "launchCost"
-        ? c.contentLaunchCost
-        : content && key === "buildCost"
-          ? c.contentBuildCost
-          : c[key];
+    const label = fieldLabel(key);
     const { step, min, max } = decisionFields[key];
     const initial =
       key === "launchCost" || key === "buildCost"
@@ -329,6 +351,51 @@ export default function SaasDecision(): React.JSX.Element {
     );
   }
 
+  function planChanges(input: ComparisonInputs): React.JSX.Element | null {
+    if (!matchingPlan || !project) return null;
+    const saved: ComparisonInputs = {
+      ...matchingPlan.inputs,
+      reviewDays:
+        project.reviewDaysByPlan[matchingPlan.savedAt] ??
+        decisionReviewDays.defaultValue,
+    };
+    const changed = (Object.keys(input) as (keyof ComparisonInputs)[]).filter(
+      (key) => saved[key] !== input[key],
+    );
+    if (!changed.length) return null;
+    const before = limitStatus(saved);
+    const now = limitStatus(input);
+    return (
+      <div data-testid="plan-changes" className="space-y-2 text-sm">
+        <h3 className="font-semibold">{c.changes}</h3>
+        {before !== now && (
+          <p>
+            {c.limits[before]} → {c.limits[now]}
+          </p>
+        )}
+        <dl>
+          {changed.map((key) => {
+            const display =
+              key === "budget" || key === "launchCost" || key === "buildCost"
+                ? money
+                : String;
+            return (
+              <div
+                key={key}
+                className="flex flex-wrap justify-between gap-x-3 py-1"
+              >
+                <dt>{fieldLabel(key)}</dt>
+                <dd className="font-semibold tabular-nums">
+                  {display(saved[key])} → {display(input[key])}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </div>
+    );
+  }
+
   function comparison(input: ComparisonInputs): React.JSX.Element {
     const launchSpend = input.launchCost;
     const buildSpend = launchSpend + input.buildCost;
@@ -354,16 +421,7 @@ export default function SaasDecision(): React.JSX.Element {
       if (spend > input.budget) return c.reduceCost;
       return action;
     };
-    const summary =
-      input.runway === 0
-        ? c.noRunway
-        : input.reach === 0
-          ? c.findPeople
-          : launchSpend > input.budget || launchDay > daysInRunway
-            ? c.neitherFits
-            : buildSpend > input.budget || buildDay > daysInRunway
-              ? c.onlyNowFits
-              : c.bothFit;
+    const summary = c[limitStatus(input)];
     const rows: readonly (readonly [string, string, string])[] = [
       [
         c.assumptions,
@@ -396,6 +454,7 @@ export default function SaasDecision(): React.JSX.Element {
         <p data-testid="decision-summary" className="result-note">
           {summary}
         </p>
+        {planChanges(input)}
         <ComparisonTable
           paired
           columns={[c.metric, launch, build]}

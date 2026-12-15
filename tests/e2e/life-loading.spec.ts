@@ -119,6 +119,18 @@ test("interactive iframe stays clickable and scrollable while a resource is pend
   await expect(region.getByRole("status")).toContainText(
     "Loading the original game",
   );
+  // Wait for the host's opening scroll before targeting the moving frame.
+  // The pending image still prevents the frame's load event.
+  await expect
+    .poll(() =>
+      region.evaluate((element) =>
+        Math.abs(
+          element.getBoundingClientRect().top -
+            parseFloat(getComputedStyle(element).scrollMarginTop),
+        ),
+      ),
+    )
+    .toBeLessThan(2);
   await page
     .frameLocator("iframe")
     .getByRole("button", { name: "Click while loading" })
