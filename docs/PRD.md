@@ -2,17 +2,29 @@
 
 Updated 2026-12-15. Supersedes the archived MVP requirements.
 
+## Product goal and audience
+
+Help independent developers and early teams running online tools or content projects avoid wasting scarce time and cash. Before committing to a build, compare paths and choose a small test. Return with real evidence to decide whether to continue, change course or stop. The long-term goal is repeated use for consequential decisions. A comparison cannot predict success or guarantee that a venture avoids failure.
+
+Prioritize founders deciding how to spend the next two weeks on an existing SaaS or online tool, including engineers and product managers with side projects. Paid newsletter creators are the second audience. Prioritize improvements that remove an observed obstacle to comparison, action or a later review.
+
 ## First decision and success criteria
 
 Focus the home page on solo founders and small teams deciding whether to test demand for an online tool or paid publication now or spend two more weeks preparing. Let visitors switch between hypothetical SaaS and paid newsletter cases against the same cash deadline. Open the local worksheet directly and leave the real numbers blank by default. Offer matching example numbers only on an untouched willingness-to-pay worksheet. The newsletter shortcut starts a blank content draft without replacing previous projects. Saving or selecting a project restores the normal review URL. Give a budget and timing conclusion, the two paths, and a specific next action. When reach is zero, help the user find someone to invite. When a plan exists, offer a return to the saved review without exposing project details on the home page. A storage failure must leave the comparison usable.
 
-The outcome to learn about is a real decision followed by a real test. For the first five consenting founders with active projects, look for three reaching a comparison and two independently revising a real assumption or acting on the plan. Count a later unprompted return with actual evidence separately. Examples, internal tests, AI run counts and downloads do not establish adoption. If users only play through a scenario, keep a one-off review and reassess before expanding. Preserve the content project option, monthly site cash comparison, six-stage practice route and separate optional game.
+Use a pilot of five consenting founders with active projects. Count distinct people at each stage using voluntary feedback. Track unknown outcomes and open observation windows separately.
+
+1. **First decision.** At least three reach a comparison and at least two independently change a real assumption and rerun or act on their plan. Record the original intent, the choice and the next test. A confirmed plan can be useful even when the choice stays the same.
+2. **Action.** Separately look for at least two taking a real step such as inviting a customer to try the product. Changing a worksheet alone does not qualify.
+3. **Primary measure of repeat use.** Look for at least two of the five returning unprompted to the same project with new evidence, revising assumptions and rerunning within 14 days of each person's first confirmed comparison. Within 28 days check for a second independent decision cycle. Exclude same-day practice and prompted visits. Examples, traffic, AI runs and downloads cannot establish this outcome.
+
+If use stops at exploration, narrow the offer to a one-off review and reassess. Preserve the content project option, monthly site cash comparison, six-stage practice route and separate optional game.
 
 ## Pricing and commercial test
 
 The project worksheet and site cash scenarios are free, local and repeatable without a daily cap. AI practice is separate and has the anonymous daily allowance described below. No accounts, paid upgrades or checkout.
 
-The candidate paid service is a one-off review of a specific decision, with a break-even threshold, a disconfirming scenario and a next experiment. Before building billing, verify that founders actually use the comparison and would pay for that extra review. Revisit a subscription only if founders bring new evidence back across distinct decision cycles. No price or revenue is validated.
+The candidate paid service is a one-off review of a specific decision, with a break-even threshold, a disconfirming scenario and a next experiment. Before building billing, verify that founders actually use the comparison and would pay for that extra review. Revisit a subscription only if founders bring new evidence back across distinct decision cycles and express willingness to pay for ongoing reviews. No price or revenue is validated.
 
 ## Existing contracts
 
