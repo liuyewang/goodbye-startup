@@ -1,6 +1,6 @@
 # Goodbye 两周决策工具 · 首单验证
 
-2026-12-15。内部试价稿。免费站保持原样，未发布商品，未接入收款。目标是在不增加持续人工交付的前提下，验证真实创始人是否愿意为少走两周弯路买一份可重复使用的工具。
+2026-12-15。内部试价稿。免费站保持原样，已创建测试商品，未发布正式商品或接入真实收款。目标是在不增加持续人工交付的前提下，验证真实创始人是否愿意为少走两周弯路买一份可重复使用的工具。
 
 ## 买家可看的报价草稿
 
@@ -10,7 +10,7 @@ If a feature costs $80 plus 16 hours at $20 an hour, it takes 20 extra sales at 
 
 Goodbye Two Weeks compares shipping now with building for 14 more days. See the additional buyers you need, what happens if margins halve, and whether you can check demand before cash runs out. Replace the example with your own numbers and print a one-page decision sheet.
 
-**Proposed price · US$19 once.** Downloadable ZIP with an offline English/Chinese calculator, a quick guide and two sample PDFs. Requires a desktop browser with JavaScript. No subscription. No consulting or demand forecast. Save your PDF before closing. Preview only. Orders are not open.
+**Proposed price · US$19 once.** Downloadable ZIP with an offline English/Chinese calculator, a quick guide and two sample PDFs. Requires a desktop browser with JavaScript. No subscription. No consulting or demand forecast. Save a private plan file before closing. Reopen it to compare the original assumptions with new evidence. Preview only. Orders are not open.
 
 ## 判断依据
 
@@ -25,9 +25,15 @@ Goodbye Two Weeks compares shipping now with building for 14 more days. See the 
 3. 第 8–14 天争取首笔独立买家付款。若 5 位合格用户看过报价均无意向，暂停收款工程，先复核替代方案和拒绝原因。原产品的真实行动、14 天回访与 28 天复用另记。
 4. 第 15–30 天按实际销售记录展示人数、购买人数、退款、平台费用、获客现金支出、支持工时、可提现余额与实收日期。未结算款不计入可用现金。第 31–90 天只扩大能重复成交且扣除以上成本后有盈余的渠道。不预付投放费，不假定有续费。
 
+## Waffo 测试与正式状态
+
+2026-12-15。用户已确认完成正式商户审核和提现配置，无需重复办理。测试环境 Goodbye Startup 的 Goodbye Two Weeks 已创建并读回，单次 USD 19.00，software。复用现有商品，勿重复创建。托管结账页有测试标识，未支付，未交付。没有公开购买入口。
+
+[店铺审核](https://docs.waffo.ai/settings/store-settings)独立于商户认证。测试凭据下本店返回 prodEnabled=false，website 和 supportEmail 为空。尚不清楚后台审核阶段。按本店后台核对，若已 Verified 则先排查读回差异。当前 CLI stores.update 没有上述两项。需要可公开且能接收验证邮件的客服邮箱。不要推断个人收款信息。
+
 ## Waffo 上线条件
 
 - [商品范围](https://docs.waffo.ai/mor/prohibited-products) 允许符合要求的下载，不承接人工咨询。店铺只能用于申报的网站与商品。测试登录不代表正式开通。先确认正确商户、Goodbye 专属店铺、域名、客服邮箱、商品说明、真实交付方式、退款与支持规则。确认审核及正式环境状态。不可复用其他站点的结账链接。
-- [身份验证](https://docs.waffo.ai/merchant/identity-kyc)及[收款账户](https://docs.waffo.ai/merchant/payout-accounts)需本人在官方后台核实，已通过的无需重做。[提现说明](https://docs.waffo.ai/merchant/payout-flow)列出通常约 10 个工作日结算、超过 10 美元方可申请提现。实际以账户显示为准。
+- [身份验证](https://docs.waffo.ai/merchant/identity-kyc)及[收款账户](https://docs.waffo.ai/merchant/payout-accounts)由本人管理，已完成的无需重做。[提现说明](https://docs.waffo.ai/merchant/payout-flow)列出通常约 10 个工作日结算、超过 10 美元方可申请提现。实际以账户显示为准。
 - 先确认平台能否安全托管并自动交付 ZIP。若可以，优先托管结账与交付。否则在确认维护成本后，才考虑独立的服务端付款核验和受限下载。未经授权不创建店铺、上传商品或联网下单。
 - 测试模式验收付款成功可下载、取消和失败无权限、冒用链接无效、重复通知不重复发放、退款后按规则停止新下载。自建交付另测验签、错环境、错店铺、错商品、错金额及写入失败恢复。不得依赖成功跳转。正式开放前由负责人确认最终定价、售后、真实收款及网站条款。故障先撤购买入口，保留已付订单处理渠道。
