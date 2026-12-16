@@ -33,9 +33,9 @@ Goodbye Two Weeks compares shipping now with building for 14 more days. See the 
 
 ### 客服邮箱接续
 
-2026-12-15 只读核对。两台权威 DNS 服务器返回相同的 3 条 MX，指向阿里企业邮箱。域名收信已有配置，尚未确认 `support@goodbye.help` 对应的邮箱或别名是否存在、可收信或获准公开。Waffo 将[客服邮箱显示在收据上](https://docs.waffo.ai/settings/store-settings)。
+2026-12-16 用户确认 Goodbye 的企业客服邮箱为 `support@goodbye.help`，由阿里企业邮箱管理。收发信、账号和别名均在阿里企业邮箱处理，不使用 Resend 或 Cloudflare 管理邮箱。网站托管和 DNS 配置保持原状。
 
-恢复后优先在现有阿里邮箱后台核实地址归属。若缺失，在明确收件人并获授权后，可按[阿里邮箱账号别名指南](https://help.aliyun.com/zh/document_detail/36738.html)给现有邮箱添加别名。验证收信后才填入店铺。不需要为此改 MX。若邮件服务发生变化，先重新查询权威记录。
+恢复支付接入时，使用上述地址核对 Waffo 的[客服邮箱设置](https://docs.waffo.ai/settings/store-settings)。地址已确定，实际收信与平台验证结果待核实。
 
 ## Waffo 上线条件
 
