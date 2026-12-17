@@ -2,6 +2,8 @@
 
 Start with README, `docs/PRD.md`, `docs/tech-stack.md`, and `docs/refactor-progress-2026-11-09.md`.
 
+Start new product work at the [December 17 operating planner checkpoint](docs/refactor-progress-2026-11-09.md#2026-12-17-从上线选择转向-saas-经营决策). The main entry is [six-month SaaS cash](https://goodbye.help/simulator#runway). See [the updated offer](docs/decision-offer.md) before any payment work. Historical launch cases and the old offline test product remain separate.
+
 The [December 15 checkpoint](docs/refactor-progress-2026-11-09.md#2026-12-15-用户定位与免费范围) covers the two launch examples, unlimited local planning, the daily AI allowance and live verification.
 
 The [December 14 mobile interface checkpoint](docs/refactor-progress-2026-11-09.md#2026-12-14-iphone-风格与手机操作) covers touch controls, slow loading, the comparison layout and release verification.

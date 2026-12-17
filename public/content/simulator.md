@@ -1,7 +1,13 @@
 # Startup Simulator
 
 Canonical: https://goodbye.help/simulator
-Updated: 2026-12-15
+Updated: 2026-12-17
+
+See six months of cash side by side. Find out how many paying customers each plan needs before you spend.
+
+[Compare six months](https://goodbye.help/simulator#runway)
+
+The six-month report is free to download. Test your price and ad assumptions, then revisit the numbers after 30 days.
 
 Set your cash, monthly cost, team and commitment. AI proposes assumptions; code calculates outcomes. Stages: simulated Days 0, 5, 90, 120, 150, 180. All days are simulated; real use takes about 15 minutes.
 

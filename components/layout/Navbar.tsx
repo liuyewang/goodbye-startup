@@ -100,7 +100,7 @@ export default function Navbar(): React.JSX.Element {
           ))}
           <a
             className="btn-primary btn-md md:hidden"
-            href="/simulator#saas-decision"
+            href="/simulator#runway"
             onClick={() => setOpen(false)}
           >
             {t.hero.nav}
@@ -108,7 +108,7 @@ export default function Navbar(): React.JSX.Element {
         </div>
         <a
           className="btn-primary btn-md ml-3 hidden md:inline-flex"
-          href="/simulator#saas-decision"
+          href="/simulator#runway"
         >
           {t.hero.nav}
         </a>

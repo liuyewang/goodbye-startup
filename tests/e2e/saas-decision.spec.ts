@@ -306,7 +306,7 @@ test("compares two paths for a side project and reruns locally with edited assum
   expect(writes).toEqual([]);
 });
 
-test("the home primary action links directly to the local decision worksheet", async ({
+test("the home launch shortcut still opens the local decision worksheet", async ({
   page,
 }) => {
   const calls: string[] = [];
@@ -316,12 +316,12 @@ test("the home primary action links directly to the local decision worksheet", a
   });
   await page.goto("/");
   await expect(
-    page.getByRole("link", { name: "Compare my options", exact: true }),
+    page.getByRole("link", { name: "Compare launch options", exact: true }),
   ).toHaveAttribute("href", "/simulator#saas-decision");
   await page.evaluate(() => localStorage.setItem("gs_language", "zh"));
   await page.reload();
   const entry = page.getByRole("link", {
-    name: "比较我的两种方案",
+    name: "比较上线方案",
     exact: true,
   });
   await expect(entry).toHaveAttribute("href", "/simulator#saas-decision");
@@ -787,7 +787,7 @@ test("mobile visitors see the decision first and can return to record evidence",
   const start = page.locator("main a[href='/simulator#saas-decision']").first();
   await expect(start).toBeInViewport({ ratio: 1, timeout: 2000 });
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "two more weeks",
+    "Raise prices",
   );
   await start.click();
   await expect(page.getByLabel("Hours per week")).toHaveValue("");
@@ -831,7 +831,10 @@ test("the decision is readable without storage and never assumes an audience", a
     }),
   );
   await page.goto("/");
-  await page.getByRole("link", { name: "Compare my options" }).first().click();
+  await page
+    .getByRole("link", { name: "Compare launch options" })
+    .first()
+    .click();
   await page.getByRole("button", { name: "Use example numbers" }).click();
   const compare = page.getByRole("button", { name: "Compare paths" });
   await compare.click();

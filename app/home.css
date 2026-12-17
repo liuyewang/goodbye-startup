@@ -380,3 +380,9 @@
     font-size: 1.23rem;
   }
 }
+.launch-legacy {
+  padding-bottom: 3rem;
+}
+.launch-legacy .launch-example {
+  margin-top: 0;
+}

@@ -1,7 +1,11 @@
 # How It Works
 
 Canonical: https://goodbye.help/how-it-works
-Updated: 2026-11-20
+Updated: 2026-12-17
+
+Monthly cash flow equals paying customers times (price less cost per customer), less fixed costs. Multiply by six, add starting cash and subtract any upfront ad spend. A cash shortfall means the balance would go below zero before receipts or at a month end. Check the timing of individual bills separately.
+
+Each option runs separately. Everyone pays from month one and stays for six months. Costs stay flat. Ads are paid before any receipts. No other growth or churn is assumed. This is a scenario, not a forecast.
 
 How It Works
 

@@ -2,6 +2,7 @@ import {
   decisionExample,
   newsletterExample,
 } from "../features/simulator/decisionExample.ts";
+import { operatingCopy } from "../features/simulator/operatingCopy.ts";
 import { decisionCopy } from "../features/simulator/decisionCopy.ts";
 import { pilotDecisionCopy } from "../features/simulator/pilotDecisionCopy.ts";
 import { siteCashCopy } from "../features/simulator/siteCashCopy.ts";
@@ -22,11 +23,11 @@ const page = (
   title: string,
   description: string,
   updated = ["/", "/simulator", "/pricing", "/about"].includes(path)
-    ? "2026-12-15"
+    ? "2026-12-17"
     : path === "/privacy"
-      ? "2026-12-11"
+      ? "2026-12-17"
       : path === "/how-it-works"
-        ? "2026-11-20"
+        ? "2026-12-17"
         : "2026-11-09",
 ): PublicPage => ({
   path,
@@ -37,18 +38,18 @@ const page = (
 export const pages: PublicPage[] = [
   page(
     "/",
-    "Startup Simulator: Test Demand or Build?",
-    "Compare testing a paid offer or free trial now with building for two more weeks. Check costs, set a target and come back to record results.",
+    "SaaS Cash Flow Simulator: Pricing vs. Ads",
+    "Compare six months of cash at your current price, after a price change or with ads. Check customer targets and cash gaps. Free, no sign-up.",
   ),
   page(
     "/simulator",
     "Startup Simulator",
-    "Compare launch plans, check site cash flow or practice 180 simulated days in about 15 minutes. One free AI simulation daily.",
+    "Compare SaaS pricing, ad costs and six months of cash, test a launch or practice 180 simulated days. One free AI simulation daily.",
   ),
   page(
     "/how-it-works",
     "How It Works",
-    "Learn how six simulated stages turn AI assumptions into calculated cash, customers and runway. Real use takes about 15 minutes.",
+    "See how six months of SaaS cash and customer thresholds are calculated. Learn how the separate six-stage AI practice works.",
   ),
   page(
     "/pricing",
@@ -58,7 +59,7 @@ export const pages: PublicPage[] = [
   page(
     "/about",
     "About",
-    "Independent developers, creators and small teams can compare a launch with two more weeks of work, then review actual results.",
+    "Independent SaaS founders can compare prices, ad spending and monthly cash before committing, then revisit their assumptions.",
   ),
   page(
     "/privacy",
@@ -151,6 +152,9 @@ export function publicMarkdown(path: string): string {
           en.hero.badge,
           `## ${en.hero.title} ${en.hero.titleHighlight}`,
           en.hero.subtitle,
+          `[${en.hero.operating}](${SITE_URL}/simulator#runway)`,
+          en.hero.sampleText,
+          en.hero.sampleGate,
           `[${en.hero.start}](${SITE_URL}/simulator#saas-decision)`,
           en.hero.local,
           en.hero.steps,
@@ -174,7 +178,11 @@ export function publicMarkdown(path: string): string {
       : path === "/pricing"
         ? [
             en.pricing,
-            `[${en.pricing.planning.cta}](${SITE_URL}/simulator#saas-decision)`,
+            operatingCopy.en.deepTitle,
+            operatingCopy.en.deepBody,
+            `[${en.pricing.planning.cta}](${SITE_URL}/simulator#runway)`,
+            en.hero.reportNote,
+            `[${en.hero.start}](${SITE_URL}/simulator#saas-decision)`,
             `[${en.pricing.cashLink}](${SITE_URL}/simulator#cash-pressure)`,
             `[${en.pricing.free.cta}](${SITE_URL}/simulator)`,
           ]
@@ -183,7 +191,11 @@ export function publicMarkdown(path: string): string {
           : path === "/about"
             ? en.about
             : path === "/how-it-works"
-              ? en.howItWorks
+              ? [
+                  operatingCopy.en.method,
+                  operatingCopy.en.assumptions,
+                  en.howItWorks,
+                ]
               : null;
   const text = a
     ? [
@@ -197,6 +209,9 @@ export function publicMarkdown(path: string): string {
       ? strings(section)
       : path === "/simulator"
         ? [
+            en.hero.subtitle,
+            `[${en.hero.operating}](${SITE_URL}/simulator#runway)`,
+            en.hero.reportNote,
             "Set your cash, monthly cost, team and commitment. AI proposes assumptions; code calculates outcomes. Stages: simulated Days 0, 5, 90, 120, 150, 180. All days are simulated; real use takes about 15 minutes.",
             "Simulation text is saved in your browser and sent to DeepSeek for inference. The server keeps anonymous numerical state for up to 30 days and quota metadata for up to 180 days. There is no live research or paid checkout.",
             decisionCopy.en.title,

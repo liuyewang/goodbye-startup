@@ -1,6 +1,6 @@
 # Architecture and decisions
 
-Updated 2026-11-09. The approved design is `superpowers/specs/2026-11-09-full-project-refactor-design.md`; this document describes the implementation.
+Updated 2026-12-17. The approved design is `superpowers/specs/2026-11-09-full-project-refactor-design.md`; this document describes the implementation.
 
 ## One application, explicit trust boundaries
 
@@ -54,3 +54,14 @@ Official references checked 2026-11-09: [Cloudflare Next.js](https://developers.
 Build emits upstream vinext/Vite sourcemap and chunking warnings. They do not fail the build, but third-party stack mapping may be incomplete. Runtime/browser checks are required; beta adapter behavior remains a release risk to validate in remote preview.
 
 Browser recovery stores successful narrative turns under independent run/version keys. Whole-record metadata writes merge existing committed turns; stale tabs cannot erase them. A local last-run index supports read-only export after cookie loss or server deletion. In-app refresh merges current memory with disk so storage quota failures do not discard the only copy. Pending IDs become REQUEST_EXPIRED after lease expiry, permitting an explicit fresh attempt without refunding the old attempt. Client history is trimmed by both character count and UTF-8 body bytes.
+
+## Six-month SaaS comparison
+
+The homepage, navigation and pricing page link to `/simulator#runway`. The existing hub preserves drafts when switching tools. The unfragmented route still opens AI practice. The worksheet uses the same integer-cent convention, shared formatter, comparison table and download utility as the other tools. Its [pure model](../src/domain/simulation/operating.ts) has no traffic dependency. The monthly content-site forecast remains separate.
+
+The strict schema accepts one set of USD amounts in cents (0–100,000,000, prices at least 1) and whole customer counts (0–100,000 per input). The [worksheet](../src/features/simulator/OperatingPlan.tsx) converts USD to cents. Current fields are cash, customers, price, fixed and variable. The repriced cohort uses newPrice and kept (at most customers). The ad scenario adds added customers at the old price and subtracts ad once before receipts. Each cohort pays from month 1 through month 6. No later churn or growth, billing delays or intramonth timing beyond the upfront spend are modeled.
+
+- Monthly net = customer count × (monthly price minus per-customer cost) minus fixed monthly costs. Month m cash = opening cash minus upfront spend plus m × monthly net. The first strictly negative amount signals a gap, including month zero. Later balances are conditional on financing. Rank only routes with no gap. Ties and no feasible route have explicit messages.
+- Round required headcounts up. Positive unit contribution gives monthly break-even as fixed cost divided by contribution. Price parity uses existing total contribution divided by revised unit contribution. Campaign payback uses upfront spend divided by six months of contribution per additional buyer. A nonpositive contribution cannot recover positive spend. Zero acquisition stress equals the baseline endpoint minus spend.
+- Only explicit save writes validated inputs to `localStorage.gs_operating_v1`. No identifiers, automatic synchronization, database migration, AI request or analytics payload. One snapshot per browser origin, replaced on save. Clear the saved copy independently of current inputs. Corrupt or denied storage leaves calculation and text download available. Downloaded files contain the figures. A new schema needs a new key or a compatible parser.
+- Tests live in [domain tests](../tests/domain/operating.test.ts) and [browser tests](../tests/e2e/operating.spec.ts). Rolling back the Worker leaves existing launch plans and the new local key untouched.

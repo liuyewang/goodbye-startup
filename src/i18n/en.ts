@@ -41,14 +41,23 @@ export const en = {
     startSimulator: "Start Simulator",
   },
   hero: {
-    badge: "Launch planning for independent founders",
-    title: "Test demand now",
-    titleHighlight: "or build for two more weeks?",
+    badge: "Cash planning for bootstrapped SaaS",
+    title: "Raise prices, buy ads",
+    titleHighlight: "or stay the course?",
     subtitle:
-      "Launching a tool or a paid newsletter? Compare costs and see when you can check demand.",
-    start: "Compare my options",
+      "See six months of cash side by side. Find out how many paying customers each plan needs before you spend.",
+    operating: "Compare six months",
+    sampleHeading: "Cash left after six months",
+    sampleText:
+      "Start with $5,000. Keep 50 customers at $10, retain 40 at $15, or spend $500 once to add 12 customers at $10. Fixed costs are $800 a month, with no variable costs or churn.",
+    sampleGate:
+      "At $15 you need 34 renewals to match your current monthly cash flow. The ad campaign needs 9 new customers who stay for six months to pay for itself.",
+    launchLink: "Planning a launch?",
+    reportNote:
+      "The six-month report is free to download. Test your price and ad assumptions, then revisit the numbers after 30 days.",
+    start: "Compare launch options",
     resume: "Review saved plan",
-    nav: "Plan a test",
+    nav: "Compare plans",
     local: "Free to compare. No sign-up. No daily limit.",
     returning:
       "Your plan is on this browser. Add what happened or try a new assumption.",
@@ -76,19 +85,19 @@ export const en = {
     explain: "Both paths allow a week to check for payments.",
     steps: [
       {
-        title: "Set your limits",
-        body: "Enter your hours, budget, weeks of cash and how many people you can reach.",
+        title: "Start with last month",
+        body: "Enter your cash balance, price, costs and paying customers.",
       },
       {
-        title: "Choose a test",
-        body: "Compare both paths, then save a target for payments or completed trials.",
+        title: "Test the trade-offs",
+        body: "Compare a new price with an ad budget. Check when cash runs short.",
       },
       {
-        title: "Check the result",
-        body: "Return on this browser to log actual numbers. Change one assumption and compare again.",
+        title: "Revisit your decision",
+        body: "Save a baseline in this browser. Replace estimates with results and compare again.",
       },
     ],
-    other: "Already running a business?",
+    other: "Running a content site?",
     cash: "See how a traffic drop or a new expense changes next month’s cash flow for a content site.",
     practice: "Want to practice first?",
     simulation:
@@ -192,16 +201,15 @@ export const en = {
     subtitle:
       "All tools are free. Only AI simulations have a daily limit. No account or card required.",
     planning: {
-      name: "Project planning",
+      name: "SaaS decision report",
       period: "Unlimited comparisons",
-      description:
-        "Decide whether to launch your tool or paid content this week.",
+      description: "Compare monthly cash, pricing and acquisition costs.",
       features: [
-        "Compare costs and time to evidence",
-        "Save a target and record real results",
-        "Rerun in this browser without using AI",
+        "Six monthly balances for each plan",
+        "Retention and ad payback thresholds",
+        "Save locally and download the report",
       ],
-      cta: "Compare my options",
+      cta: "Compare six months",
     },
     cashLink: "Check next month’s cash flow for free",
     free: {
@@ -254,8 +262,8 @@ export const en = {
     title: "Common questions",
     items: [
       {
-        q: "What does this comparison tell me?",
-        a: "It checks cost and timing against your limits. A customer paying or finishing a trial is evidence you collect yourself.",
+        q: "What does the report assume?",
+        a: "Customers pay monthly for six months, with no further churn or growth. Ads cost cash upfront. Change the estimates to test a downside case. Real demand is unknown.",
       },
       {
         q: "Can I use it for a content project?",
@@ -263,7 +271,7 @@ export const en = {
       },
       {
         q: "How do I come back to my plan?",
-        a: "Save a path and target, then return on the same browser and device to record results. Clearing site data removes saved plans.",
+        a: "Choose Save comparison, then open it in the same browser. The launch worksheet saves its own projects separately. Clearing site data removes local records.",
       },
       {
         q: "Does the worksheet use my daily simulation?",
@@ -290,11 +298,11 @@ export const en = {
   about: {
     title: "About Goodbye Startup",
     subtitle:
-      "For solo founders, small teams and independent publishers deciding what to launch next.",
+      "For independent developers and small teams running a SaaS business.",
     mission: {
-      title: "Our Mission",
+      title: "What we help you decide",
       description:
-        "Before you spend two weeks building a feature or writing free samples, compare that work with testing an offer today. Set a target, then return with actual sales or completed trials.",
+        "Compare your current business with a new price or a one-time ad spend. See cash gaps before committing, then return with real sales and costs. If you are still building, compare testing demand now with two more weeks of work.",
     },
     why: {
       title: "Why We Built This",
@@ -339,7 +347,7 @@ export const en = {
       {
         title: "Project decision worksheet",
         content:
-          "Saved worksheet plans, optional project names, inputs, completion criteria, targets, progress notes, trial dates and observed counts remain in this browser. The worksheet does not send them to our server or to an AI model. Saved site cash stress tests also stay in this browser, including site names, monthly cash figures, saved forecasts and scenario inputs. Clear this site's browser data to remove all saved worksheet data.",
+          "The SaaS comparison stores one set of numbers on this browser only when you save. A downloaded report contains your inputs. Saved worksheet plans, optional project names, inputs, completion criteria, targets, progress notes, trial dates and observed counts remain in this browser. The worksheet does not send them to our server or to an AI model. Saved site cash stress tests also stay in this browser, including site names, monthly cash figures, saved forecasts and scenario inputs. Clear this site's browser data to remove all saved worksheet data.",
       },
       {
         title: "What is sent to AI",

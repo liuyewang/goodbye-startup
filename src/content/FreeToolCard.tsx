@@ -39,7 +39,7 @@ export default function FreeToolCard({
         ))}
       </ul>
       <a
-        href={planning ? "/simulator#saas-decision" : "/simulator"}
+        href={planning ? "/simulator#runway" : "/simulator"}
         className={`mt-auto btn-lg w-full justify-center ${planning ? "btn-primary" : "btn-secondary"}`}
       >
         {free.cta}

@@ -1,15 +1,15 @@
 # About
 
 Canonical: https://goodbye.help/about
-Updated: 2026-12-15
+Updated: 2026-12-17
 
 About Goodbye Startup
 
-For solo founders, small teams and independent publishers deciding what to launch next.
+For independent developers and small teams running a SaaS business.
 
-Our Mission
+What we help you decide
 
-Before you spend two weeks building a feature or writing free samples, compare that work with testing an offer today. Set a target, then return with actual sales or completed trials.
+Compare your current business with a new price or a one-time ad spend. See cash gaps before committing, then return with real sales and costs. If you are still building, compare testing demand now with two more weeks of work.
 
 Why We Built This
 

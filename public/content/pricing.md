@@ -1,25 +1,25 @@
 # Pricing
 
 Canonical: https://goodbye.help/pricing
-Updated: 2026-12-15
+Updated: 2026-12-17
 
 What’s free?
 
 All tools are free. Only AI simulations have a daily limit. No account or card required.
 
-Project planning
+SaaS decision report
 
 Unlimited comparisons
 
-Decide whether to launch your tool or paid content this week.
+Compare monthly cash, pricing and acquisition costs.
 
-Compare costs and time to evidence
+Six monthly balances for each plan
 
-Save a target and record real results
+Retention and ad payback thresholds
 
-Rerun in this browser without using AI
+Save locally and download the report
 
-Compare my options
+Compare six months
 
 Check next month’s cash flow for free
 
@@ -69,7 +69,23 @@ Are results reliable predictions?
 
 They are assumption-based educational scenarios, not market research or success predictions.
 
-[Compare my options](https://goodbye.help/simulator#saas-decision)
+When would the price increase lose its edge?
+
+Example only · 50 customers at $10, $800 in monthly costs, $5,000 cash. No variable costs. Everyone who stays pays for six months.
+
+At $15, keeping 40 subscribers leaves $3,800 after six months. That is $600 ahead of no change, but you still lose $200 each month.
+
+If just 33 stay, the ending balance drops to $3,170, or $30 below no change. You need 34 to match today’s net and 54 to cover monthly costs. Even keeping all 50 would leave a $50 monthly gap.
+
+A $500 campaign at the old price needs 9 new customers who pay for six months. If they pay for just three months, it needs 17. Do not count sign-ups as sales.
+
+Over the next 30 days, check renewal decisions at the proposed price. Below 34 confirmed renewals, revisit the price before expanding. Treat pending replies as unknown.
+
+[Compare six months](https://goodbye.help/simulator#runway)
+
+The six-month report is free to download. Test your price and ad assumptions, then revisit the numbers after 30 days.
+
+[Compare launch options](https://goodbye.help/simulator#saas-decision)
 
 [Check next month’s cash flow for free](https://goodbye.help/simulator#cash-pressure)
 

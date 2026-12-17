@@ -66,10 +66,10 @@ export default function AboutPage(): React.JSX.Element {
               {t.hero.local}
             </p>
             <Link
-              href="/simulator#saas-decision"
+              href="/simulator#runway"
               className="btn bg-white text-primary-600 hover:bg-white/90 btn-lg"
             >
-              {t.hero.start}
+              {t.hero.operating}
             </Link>
           </div>
         </div>

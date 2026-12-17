@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { pages } from "../../src/content/registry";
 
-test("the launch decision and its three steps fit narrow EN and ZH screens", async ({
+test("the operating decision and its three steps fit narrow EN and ZH screens", async ({
   page,
 }) => {
   for (const width of [320, 390, 768]) {
@@ -11,6 +11,9 @@ test("the launch decision and its three steps fit narrow EN and ZH screens", asy
       await page.getByRole("combobox").first().selectOption(language);
       await expect(
         page.locator('main a[href="/simulator#saas-decision"]'),
+      ).toBeInViewport({ ratio: 1 });
+      await expect(
+        page.locator('main a[href="/simulator#runway"]').first(),
       ).toBeInViewport({ ratio: 1 });
       const cards = page.getByTestId("decision-steps").locator(":scope > div");
       await expect(cards).toHaveCount(3);

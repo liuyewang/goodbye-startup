@@ -1,14 +1,14 @@
 # Goodbye Startup
 
-> An educational AI startup simulator. All days are simulated; real use takes about 15 minutes. Outputs are assumptions, not market research or predictions.
+> Compare six months of SaaS cash under current pricing, a price change or ad spending. Launch planning and an optional 15-minute AI simulation are also available. Scenarios use assumptions and cannot predict demand.
 
 ## Public documentation
 
-- [Startup Simulator: Test Demand or Build?](https://goodbye.help/content/index.md): Compare testing a paid offer or free trial now with building for two more weeks. Check costs, set a target and come back to record results.
-- [Startup Simulator](https://goodbye.help/content/simulator.md): Compare launch plans, check site cash flow or practice 180 simulated days in about 15 minutes. One free AI simulation daily.
-- [How It Works](https://goodbye.help/content/how-it-works.md): Learn how six simulated stages turn AI assumptions into calculated cash, customers and runway. Real use takes about 15 minutes.
+- [SaaS Cash Flow Simulator: Pricing vs. Ads](https://goodbye.help/content/index.md): Compare six months of cash at your current price, after a price change or with ads. Check customer targets and cash gaps. Free, no sign-up.
+- [Startup Simulator](https://goodbye.help/content/simulator.md): Compare SaaS pricing, ad costs and six months of cash, test a launch or practice 180 simulated days. One free AI simulation daily.
+- [How It Works](https://goodbye.help/content/how-it-works.md): See how six months of SaaS cash and customer thresholds are calculated. Learn how the separate six-stage AI practice works.
 - [Pricing](https://goodbye.help/content/pricing.md): Unlimited free project comparisons and cash flow checks. One free AI simulation per browser per local day. No subscription or account required.
-- [About](https://goodbye.help/content/about.md): Independent developers, creators and small teams can compare a launch with two more weeks of work, then review actual results.
+- [About](https://goodbye.help/content/about.md): Independent SaaS founders can compare prices, ad spending and monthly cash before committing, then revisit their assumptions.
 - [Privacy](https://goodbye.help/content/privacy.md): How browser transcripts, DeepSeek inference, anonymous numerical saves, cookies and 30-day and 180-day retention periods work.
 - [Startup Learning Blog](https://goodbye.help/content/blog.md): Clear explanations of startup assumptions, acquisition costs, retention and cash planning, with formulas, examples and source links.
 - [Startup Guides](https://goodbye.help/content/guides.md): Practical guides to validating ideas, understanding simulation stages and stress-testing cost assumptions.

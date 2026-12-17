@@ -1,30 +1,32 @@
 # Product contract
 
-Updated 2026-12-15. Supersedes the archived MVP requirements.
+Updated 2026-12-17. Supersedes the archived MVP requirements.
 
 ## Product goal and audience
 
 Help independent developers and early teams running online tools or content projects avoid wasting scarce time and cash. Before committing to a build, compare paths and choose a small test. Return with real evidence to decide whether to continue, change course or stop. The long-term goal is repeated use for consequential decisions. A comparison cannot predict success or guarantee that a venture avoids failure.
 
-Prioritize founders deciding how to spend the next two weeks on an existing SaaS or online tool, including engineers and product managers with side projects. Paid newsletter creators are the second audience. Prioritize improvements that remove an observed obstacle to comparison, action or a later review.
+Prioritize bootstrapped SaaS founders and small teams with a live product, paying customers and costs they cannot yet cover reliably. Their next decision is whether to change pricing, pay for acquisition or keep operating as they do today. Make the downside and the evidence that could reverse the decision clear. Pre-launch projects and independent publications remain supported.
 
 ## First decision and success criteria
 
-Focus the home page on solo founders and small teams deciding whether to test demand for an online tool or paid publication now or spend two more weeks preparing. Let visitors switch between hypothetical SaaS and paid newsletter cases against the same cash deadline. Open the local worksheet directly and leave the real numbers blank by default. Offer matching example numbers only on an untouched willingness-to-pay worksheet. The newsletter shortcut starts a blank content draft without replacing previous projects. Saving or selecting a project restores the normal review URL. Give a budget and timing conclusion, the two paths, and a specific next action. When reach is zero, help the user find someone to invite. When a plan exists, offer a return to the saved review without exposing project details on the home page. A storage failure must leave the comparison usable.
+The homepage and navigation lead to [SaaS cash](https://goodbye.help/simulator#runway). Start with blank inputs or opt into a labeled example. Use current customers, price, costs and cash to show six monthly balances per path, the customer counts needed for monthly break-even, retention and ad payback, the first funding gap and a 30-day test. Keep assumptions visible. Allow a local text download even without browser storage. Explicitly save one input set, reopen it, change an assumption and compare against the saved endpoint before replacing it. See [method and limits](tech-stack.md#six-month-saas-comparison).
 
-Use a pilot of five consenting founders with active projects. Count distinct people at each stage using voluntary feedback. Track unknown outcomes and open observation windows separately.
+The original launch decision remains available. Let visitors switch between hypothetical SaaS and paid newsletter cases against the same cash deadline. Open the local worksheet directly and leave the real numbers blank by default. Offer matching example numbers only on an untouched willingness-to-pay worksheet. The newsletter shortcut starts a blank content draft without replacing previous projects. Saving or selecting a project restores the normal review URL. Give a budget and timing conclusion, the two paths, and a specific next action. When reach is zero, help the user find someone to invite. When a plan exists, offer a return to the saved review without exposing project details on the home page. A storage failure must leave the comparison usable.
+
+Use a pilot of five consenting founders with an operating SaaS business. Record the original decision, the threshold that matters and the action taken. Keep prior launch-only cases separate until eligibility is known. Count distinct people at each stage using voluntary feedback. Track unknown outcomes and open observation windows separately.
 
 1. **First decision.** At least three reach a comparison and at least two independently change a real assumption and rerun or act on their plan. Record the original intent, the choice and the next test. A confirmed plan can be useful even when the choice stays the same.
-2. **Action.** Separately look for at least two taking a real step such as inviting a customer to try the product. Changing a worksheet alone does not qualify.
+2. **Action.** Separately look for at least two taking a real step such as testing a renewal offer or revising an acquisition budget. Changing a worksheet alone does not qualify.
 3. **Primary measure of repeat use.** Look for at least two of the five returning unprompted to the same project with new evidence, revising assumptions and rerunning within 14 days of each person's first confirmed comparison. Within 28 days check for a second independent decision cycle. Exclude same-day practice and prompted visits. Examples, traffic, AI runs and downloads cannot establish this outcome.
 
 If use stops at exploration, narrow the offer to a one-off review and reassess. Preserve the content project option, monthly site cash comparison, six-stage practice route and separate optional game.
 
 ## Pricing and commercial test
 
-The project worksheet and site cash scenarios are free, local and repeatable without a daily cap. AI practice is separate and has the anonymous daily allowance described below. No accounts, paid upgrades or checkout.
+The six-month comparison, its basic report, the launch worksheet and site cash scenarios are free, local and repeatable without a daily cap. AI practice is separate and has the anonymous daily allowance described below. No accounts, paid upgrades or checkout.
 
-The first commercial experiment is a [standalone decision worksheet](decision-offer.md) for a proposed one-time USD 19. It tests extra sales required, a downside scenario and a next experiment. It is an offline digital download, with no human consulting, paid site entitlement or live checkout. Before building billing, verify that founders actually use the comparison and would pay for that extra review. Revisit a subscription only if founders bring new evidence back across distinct decision cycles and express willingness to pay for ongoing reviews. No price or revenue is validated.
+Test willingness to pay USD 9–19 once for a [deeper decision review](decision-offer.md) covering reversal points, shorter customer lifetimes and concrete stop conditions. Show an illustrative review on the pricing page. The previous USD 19 offline launch worksheet is a separate test product. Do not present its checkout as the new report. A USD 9.90 monthly review is only a hypothesis after repeated use and ongoing willingness to pay. No revenue, conversion rate or paid entitlement is established.
 
 ## Existing contracts
 

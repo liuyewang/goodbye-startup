@@ -1,10 +1,12 @@
 "use client";
 
 import { useI18n } from "@/src/i18n";
+import { operatingCopy } from "@/src/features/simulator/operatingCopy";
 import Link from "next/link";
 
 export default function HowItWorksPage(): React.JSX.Element {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const c = operatingCopy[language];
 
   return (
     <div className="min-h-screen">
@@ -15,9 +17,19 @@ export default function HowItWorksPage(): React.JSX.Element {
             <h1 className="heading-xl mb-6 text-balance">
               {t.howItWorks.title}
             </h1>
-            <p className="subtitle text-balance">{t.howItWorks.subtitle}</p>
+            <p className="subtitle text-balance">{t.hero.subtitle}</p>
           </div>
         </div>
+      </section>
+      <section className="container-custom mx-auto mb-10 max-w-3xl space-y-4">
+        <h2 className="heading-md">{c.report}</h2>
+        <p>{c.method}</p>
+        <p>{c.assumptions}</p>
+        <a href="/simulator#runway" className="btn-primary btn-md">
+          {c.compare}
+        </a>
+        <h2 className="heading-md pt-8">{t.pricing.free.name}</h2>
+        <p>{t.howItWorks.subtitle}</p>
       </section>
       <ol className="container-custom max-w-3xl pb-14">
         {t.howItWorks.steps.map((step) => (

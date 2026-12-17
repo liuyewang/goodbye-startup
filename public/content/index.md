@@ -1,29 +1,35 @@
-# Startup Simulator: Test Demand or Build?
+# SaaS Cash Flow Simulator: Pricing vs. Ads
 
 Canonical: https://goodbye.help/
-Updated: 2026-12-15
+Updated: 2026-12-17
 
-Launch planning for independent founders
+Cash planning for bootstrapped SaaS
 
-## Test demand now or build for two more weeks?
+## Raise prices, buy ads or stay the course?
 
-Launching a tool or a paid newsletter? Compare costs and see when you can check demand.
+See six months of cash side by side. Find out how many paying customers each plan needs before you spend.
 
-[Compare my options](https://goodbye.help/simulator#saas-decision)
+[Compare six months](https://goodbye.help/simulator#runway)
+
+Start with $5,000. Keep 50 customers at $10, retain 40 at $15, or spend $500 once to add 12 customers at $10. Fixed costs are $800 a month, with no variable costs or churn.
+
+At $15 you need 34 renewals to match your current monthly cash flow. The ad campaign needs 9 new customers who stay for six months to pay for itself.
+
+[Compare launch options](https://goodbye.help/simulator#saas-decision)
 
 Free to compare. No sign-up. No daily limit.
 
-Set your limits
+Start with last month
 
-Enter your hours, budget, weeks of cash and how many people you can reach.
+Enter your cash balance, price, costs and paying customers.
 
-Choose a test
+Test the trade-offs
 
-Compare both paths, then save a target for payments or completed trials.
+Compare a new price with an ad budget. Check when cash runs short.
 
-Check the result
+Revisit your decision
 
-Return on this browser to log actual numbers. Change one assumption and compare again.
+Save a baseline in this browser. Replace estimates with results and compare again.
 
 ## Example · A weekend SaaS
 
@@ -59,9 +65,9 @@ Try six decisions over 180 simulated days in about 15 minutes. The AI suggests a
 
 Common questions
 
-What does this comparison tell me?
+What does the report assume?
 
-It checks cost and timing against your limits. A customer paying or finishing a trial is evidence you collect yourself.
+Customers pay monthly for six months, with no further churn or growth. Ads cost cash upfront. Change the estimates to test a downside case. Real demand is unknown.
 
 Can I use it for a content project?
 
@@ -69,7 +75,7 @@ Yes. Choose a content project to compare offering a paid pilot with publishing f
 
 How do I come back to my plan?
 
-Save a path and target, then return on the same browser and device to record results. Clearing site data removes saved plans.
+Choose Save comparison, then open it in the same browser. The launch worksheet saves its own projects separately. Clearing site data removes local records.
 
 Does the worksheet use my daily simulation?
 

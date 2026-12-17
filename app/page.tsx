@@ -1,6 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  operatingExample,
+  projectOperations,
+} from "@/src/domain/simulation/operating";
+import { operatingCopy } from "@/src/features/simulator/operatingCopy";
 import Link from "next/link";
 import { useI18n } from "@/src/i18n";
 import { hasDecisionPlan } from "@/src/features/simulator/decisionPresence";
@@ -37,8 +42,9 @@ function DecisionLink(): React.JSX.Element {
   }, []);
   return (
     <>
-      <a className="btn-primary launch-action" href="/simulator#saas-decision">
-        {saved ? hero.resume : hero.start}
+      <a className="btn-primary launch-action" href="/simulator#runway">
+        {hero.operating}
+
         <svg
           aria-hidden="true"
           width="20"
@@ -53,7 +59,13 @@ function DecisionLink(): React.JSX.Element {
           <path d="M4 12h16m-7-7 7 7-7 7" />
         </svg>
       </a>
-      <p className="launch-local">{saved ? hero.returning : hero.local}</p>
+      <p className="launch-local">{hero.local}</p>
+      <a
+        className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary-800 underline"
+        href="/simulator#saas-decision"
+      >
+        {saved ? hero.resume : hero.start}
+      </a>
     </>
   );
 }
@@ -190,7 +202,39 @@ export default function Home(): React.JSX.Element {
         </div>
       </section>
       <div className="site-width">
-        <Example />
+        <section className="launch-example">
+          <div>
+            <p className="example-label">{operatingCopy[language].sample}</p>
+            <h2>{hero.sampleHeading}</h2>
+            <p className="example-detail">{hero.sampleText}</p>
+          </div>
+          <div className="space-y-4 pt-4">
+            {projectOperations(operatingExample).routes.map((x, i) => (
+              <div key={i}>
+                <div className="mb-1 flex justify-between font-semibold">
+                  <span>{operatingCopy[language].routes[i]}</span>
+                  <span className="tabular-nums">${x.end / 100}</span>
+                </div>
+                <svg
+                  className="h-3 w-full rounded-full bg-dark-100"
+                  viewBox="0 0 500 10"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <rect
+                    x="0"
+                    y="0"
+                    width={x.end / 1000}
+                    height="10"
+                    rx="5"
+                    fill={["#74879e", "#0670dc", "#008675"][i]}
+                  />
+                </svg>
+              </div>
+            ))}
+          </div>
+          <p className="example-insight col-span-full">{hero.sampleGate}</p>
+        </section>
         <div className="launch-steps" data-testid="decision-steps">
           {hero.steps.map(({ title, body }, i) => (
             <div key={title}>
@@ -212,6 +256,10 @@ export default function Home(): React.JSX.Element {
             </div>
           ))}
         </div>
+      </div>
+      <div className="site-width launch-legacy">
+        <h2 className="heading-md mb-5">{hero.launchLink}</h2>
+        <Example />
       </div>
       <section className="other-tools">
         <div className="site-width grid gap-6 md:grid-cols-2">

@@ -1,11 +1,13 @@
 "use client";
 
 import { useI18n } from "@/src/i18n";
+import { operatingCopy } from "@/src/features/simulator/operatingCopy";
 import Link from "next/link";
 import FreeToolCard from "@/src/content/FreeToolCard";
 
 export default function PricingPage(): React.JSX.Element {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const c = operatingCopy[language];
 
   return (
     <div className="min-h-screen">
@@ -26,7 +28,28 @@ export default function PricingPage(): React.JSX.Element {
             <FreeToolCard planning />
             <FreeToolCard />
           </div>
+          <details className="mx-auto mt-6 max-w-4xl rounded-2xl bg-dark-50 px-5 py-4">
+            <summary className="cursor-pointer py-2 font-semibold text-primary-800">
+              {c.deeper}
+            </summary>
+            <h2 className="my-4 text-xl font-bold">{c.deepTitle}</h2>
+            {c.deepBody.map((line) => (
+              <p key={line} className="mb-4 leading-relaxed">
+                {line}
+              </p>
+            ))}
+            <a className="btn-secondary btn-md" href="/simulator#runway">
+              {t.hero.operating}
+            </a>
+          </details>
           <div className="mt-6 text-center">
+            <p className="mb-2">{t.hero.reportNote}</p>
+            <a
+              className="mx-3 inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
+              href="/simulator#saas-decision"
+            >
+              {t.hero.start}
+            </a>
             <a
               className="inline-flex min-h-11 items-center font-semibold text-primary-700 hover:underline"
               href="/simulator#cash-pressure"

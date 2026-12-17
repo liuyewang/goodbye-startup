@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../../i18n";
+import OperatingPlan from "../simulator/OperatingPlan";
+import { operatingCopy } from "../simulator/operatingCopy";
 import Simulator from "../simulator/Simulator";
 import SaasDecision from "../simulator/SaasDecision";
 import SiteCashPressure from "../simulator/SiteCashPressure";
@@ -10,6 +12,7 @@ import LifeModule from "./LifeModule";
 import { lifeCopy } from "./copy";
 
 const modules = [
+  "runway",
   "saas-decision",
   "cash-pressure",
   "startup",
@@ -18,6 +21,7 @@ const modules = [
 type Module = (typeof modules)[number];
 
 const symbols: Record<Module, string> = {
+  runway: "M3 3v18h18M6 15l4-5 4 2 7-8",
   "saas-decision": "M5 21v-3c0-6 14-5 14-13V3m-4 4 4-4 3 4M5 21V3M2 7l3-4 3 4",
   "cash-pressure": "M3 4v16h18M7 15l5-6 4 3 5-7m-4 0h4v4",
   startup: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM10 8l6 4-6 4z",
@@ -29,21 +33,24 @@ export default function SimulatorHub(): React.JSX.Element {
   const { language } = useI18n();
   const c = lifeCopy[language];
   const labels = {
+    runway: operatingCopy[language].label,
     startup: c.startup,
     "saas-decision": decisionCopy[language].label,
     "cash-pressure": siteCashCopy[language].title,
     "silicon-valley": c.life,
   };
   const [
-    { active, openedDecision, openedCashPressure, openedStartup },
+    { active, openedRunway, openedDecision, openedCashPressure, openedStartup },
     setSelection,
   ] = useState<{
     active: Module;
+    openedRunway: boolean;
     openedDecision: boolean;
     openedCashPressure: boolean;
     openedStartup: boolean;
   }>({
     active: "startup",
+    openedRunway: false,
     openedDecision: false,
     openedCashPressure: false,
     openedStartup: false,
@@ -51,6 +58,7 @@ export default function SimulatorHub(): React.JSX.Element {
   const activate = useCallback((module: Module): void => {
     setSelection((previous) => ({
       active: module,
+      openedRunway: previous.openedRunway || module === "runway",
       openedDecision: previous.openedDecision || module === "saas-decision",
       openedCashPressure:
         previous.openedCashPressure || module === "cash-pressure",
@@ -117,7 +125,11 @@ export default function SimulatorHub(): React.JSX.Element {
                 <path d={symbols[value]} />
               </svg>
               <span className="hidden md:inline">{labels[value]}</span>
-              <span className="md:hidden">{c.shortLabels[value]}</span>
+              <span className="md:hidden">
+                {value === "runway"
+                  ? operatingCopy[language].short
+                  : c.shortLabels[value]}
+              </span>
             </button>
           ))}
         </div>
@@ -125,6 +137,11 @@ export default function SimulatorHub(): React.JSX.Element {
       <div hidden={active !== "startup"}>
         <Simulator enabled={openedStartup} />
       </div>
+      {openedRunway && (
+        <div hidden={active !== "runway"}>
+          <OperatingPlan />
+        </div>
+      )}
       {openedDecision && (
         <div hidden={active !== "saas-decision"}>
           <SaasDecision />
