@@ -1,6 +1,6 @@
 # Goodbye Startup handoff
 
-Use the [business scope](docs/BRD.md) for audience and offer decisions and the [pilot guide](docs/weekly-product-observation.md) for evidence. The earlier December 17 cash comparison release was verified at source `71634d6`, Worker `3d10e5ec-58ca-4e7e-86af-87f61a32af43`. Check the latest release receipt before deploying.
+Use the [business scope](docs/BRD.md) for audience and offer decisions and the [pilot guide](docs/weekly-product-observation.md) for evidence. The December 17 price check release was verified at source `0e9e029`, Worker `f7bc28e4-9b4f-4b88-ae9a-0251f7dfca03`. Check the latest release receipt before deploying.
 
 Start with README, `docs/PRD.md`, `docs/tech-stack.md`, and `docs/refactor-progress-2026-11-09.md`.
 
