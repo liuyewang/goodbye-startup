@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { plannerEvents } from "../../plannerEvents";
 import { z } from "zod";
 import { createSimulation } from "../../domain/simulation/engine";
 import { SetupSchema } from "../../domain/simulation/schema";
@@ -19,7 +20,14 @@ import {
 } from "./session";
 
 type Action =
-  "session" | "create" | "get" | "delete" | "turn" | "health" | "export";
+  | "session"
+  | "create"
+  | "get"
+  | "delete"
+  | "turn"
+  | "health"
+  | "export"
+  | "planner";
 const STATUS: Record<string, number> = {
   INVALID_INPUT: 400,
   INVALID_JSON: 400,
@@ -90,6 +98,28 @@ export async function handle(
       throw new Error("SERVICE_UNAVAILABLE");
     if (request.method !== "GET")
       assertOrigin(request, local ? url.origin : env.SITE_ORIGIN);
+    if (action === "planner") {
+      const parsed = z
+        .enum(plannerEvents)
+        .safeParse(request.headers.get("X-Planner-Event"));
+      if (!parsed.success || url.search || request.method !== "POST")
+        throw new Error("INVALID_INPUT");
+      await assertEmptyBody(request);
+      if (!local) {
+        if (!env.AI_RATE_LIMITER) throw new Error("SERVICE_UNAVAILABLE");
+        const key = await hashIdentifier(
+          "planner:" + (request.headers.get("CF-Connecting-IP") ?? "unknown"),
+          env.SESSION_SECRET,
+        );
+        if (!(await env.AI_RATE_LIMITER.limit({ key })).success)
+          throw new Error("RATE_LIMIT");
+        console.info({ event: parsed.data });
+      }
+      return Response.json(
+        { data: { recorded: !local }, requestId },
+        { headers },
+      );
+    }
     const repo = new Repository(env.DB);
     let hash = await verifySession(readCookie(request), env.SESSION_SECRET);
     if (action === "session" && !hash) {

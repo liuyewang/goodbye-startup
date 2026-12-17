@@ -75,3 +75,34 @@ export function projectOperations(input: OperatingInputs): Outlook {
     noSales: current.end - v.ad,
   };
 }
+
+export function priceLimit(
+  count: number,
+  price: number,
+  raised: number,
+): {
+  keep: number;
+  lose: number;
+  current: number;
+  atLimit: number;
+  below: number;
+} | null {
+  if (
+    !customers.safeParse(count).success ||
+    count < 1 ||
+    !cents.safeParse(price).success ||
+    price < 1 ||
+    !cents.safeParse(raised).success ||
+    raised <= price
+  )
+    return null;
+  const current = count * price;
+  const keep = Math.ceil(current / raised);
+  return {
+    keep,
+    lose: count - keep,
+    current,
+    atLimit: keep * raised,
+    below: (keep - 1) * raised,
+  };
+}

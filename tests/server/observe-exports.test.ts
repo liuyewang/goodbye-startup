@@ -3,17 +3,17 @@ import { expect, it } from "vitest";
 
 const stub = `
   globalThis.fetch = async (_url, request) => {
-    const { from, to } = JSON.parse(request.body).timeframe;
+    const query=JSON.parse(request.body);const {from,to}=query.timeframe; const action=query.parameters.filters.find(x=>x.key==="event").value;
     const count = ["12:48:00.000", "12:49:45.000", "12:51:00.000"]
       .map((time) => Date.parse("2026-12-11T" + time + "Z"))
       .filter((time) => time >= from && time <= to).length;
     return Response.json({ success: true, result: { calculations: [{
-      alias: "events", aggregates: count ? [{ groupKey: "simulation_export_requested", count }] : []
+      alias: "events", aggregates: count ? [{ groupKey: action, count }] : []
     }] } });
   };
 `;
 
-function observe(from: string, to: string): unknown {
+function observe(from: string, to: string, event?: string): unknown {
   return JSON.parse(
     execFileSync(
       process.execPath,
@@ -23,6 +23,7 @@ function observe(from: string, to: string): unknown {
         "scripts/observe-exports.mjs",
         from,
         to,
+        ...(event ? [event] : []),
       ],
       {
         encoding: "utf8",
@@ -57,4 +58,10 @@ it("reports no coverage when the entire requested range is a probe window", () =
   expect(observe("2026-12-11T12:49:35Z", "2026-12-11T12:49:50Z")).toMatchObject(
     { observed: null },
   );
+});
+
+it("reads only the specified planner action", () => {
+  expect(
+    observe("2026-12-11T12:47:00Z", "2026-12-11T12:52:00Z", "price_interest"),
+  ).toMatchObject({ observed: { price_interest: 2 } });
 });

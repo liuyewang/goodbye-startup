@@ -2,6 +2,7 @@ import {
   decisionExample,
   newsletterExample,
 } from "../features/simulator/decisionExample.ts";
+import { priceCopy } from "../features/simulator/priceCopy.ts";
 import { operatingCopy } from "../features/simulator/operatingCopy.ts";
 import { decisionCopy } from "../features/simulator/decisionCopy.ts";
 import { pilotDecisionCopy } from "../features/simulator/pilotDecisionCopy.ts";
@@ -38,8 +39,8 @@ const page = (
 export const pages: PublicPage[] = [
   page(
     "/",
-    "SaaS Cash Flow Simulator: Pricing vs. Ads",
-    "Compare six months of cash at your current price, after a price change or with ads. Check customer targets and cash gaps. Free, no sign-up.",
+    "SaaS Price Increase Calculator",
+    "How many customers can you lose after raising your SaaS price? Enter three numbers to check the revenue threshold. Free, no sign-up.",
   ),
   page(
     "/simulator",
@@ -152,6 +153,8 @@ export function publicMarkdown(path: string): string {
           en.hero.badge,
           `## ${en.hero.title} ${en.hero.titleHighlight}`,
           en.hero.subtitle,
+          priceCopy.en.fields,
+          priceCopy.en.note,
           `[${en.hero.operating}](${SITE_URL}/simulator#runway)`,
           en.hero.sampleText,
           en.hero.sampleGate,
@@ -178,6 +181,9 @@ export function publicMarkdown(path: string): string {
       : path === "/pricing"
         ? [
             en.pricing,
+            priceCopy.en.sample,
+            priceCopy.en.intro,
+            priceCopy.en.lines,
             operatingCopy.en.deepTitle,
             operatingCopy.en.deepBody,
             `[${en.pricing.planning.cta}](${SITE_URL}/simulator#runway)`,
@@ -209,7 +215,7 @@ export function publicMarkdown(path: string): string {
       ? strings(section)
       : path === "/simulator"
         ? [
-            en.hero.subtitle,
+            en.hero.cashIntro,
             `[${en.hero.operating}](${SITE_URL}/simulator#runway)`,
             en.hero.reportNote,
             "Set your cash, monthly cost, team and commitment. AI proposes assumptions; code calculates outcomes. Stages: simulated Days 0, 5, 90, 120, 150, 180. All days are simulated; real use takes about 15 minutes.",

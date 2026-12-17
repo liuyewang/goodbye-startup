@@ -1,6 +1,6 @@
 # Deployment and rollback
 
-For a change to the primary [SaaS comparison](tech-stack.md#six-month-saas-comparison), verify the homepage link, example and three six-month balances from [README](../README.md) in addition to the API checks. Use fictional data. Health and session checks alone cannot exercise this browser-only path.
+For the homepage test the three inputs in local mock mode and verify the free download with tracking blocked. Production smoke checks must not generate planner events. For a change to the [SaaS comparison](tech-stack.md#six-month-saas-comparison), verify the homepage link, example and three six-month balances from [README](../README.md) in addition to the API checks. Use fictional data. Health and session checks alone cannot exercise this browser-only path.
 
 This is the active operational procedure. [AGENTS.md](../AGENTS.md) owns release authorization and project boundaries; [HANDOFF](../HANDOFF.md) and the linked dated reports record the latest verified source/version. Historical provisioning and domain-cutover evidence remains in [production release](production-release-2026-11-09.md) and [preview validation](preview-validation-2026-11-09.md); do not repeat those completed steps for routine releases.
 

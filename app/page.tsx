@@ -6,6 +6,7 @@ import {
   projectOperations,
 } from "@/src/domain/simulation/operating";
 import { operatingCopy } from "@/src/features/simulator/operatingCopy";
+import PriceCheck from "@/src/features/simulator/PriceCheck";
 import Link from "next/link";
 import { useI18n } from "@/src/i18n";
 import { hasDecisionPlan } from "@/src/features/simulator/decisionPresence";
@@ -42,7 +43,7 @@ function DecisionLink(): React.JSX.Element {
   }, []);
   return (
     <>
-      <a className="btn-primary launch-action" href="/simulator#runway">
+      <a href="/simulator#runway">
         {hero.operating}
 
         <svg
@@ -59,11 +60,8 @@ function DecisionLink(): React.JSX.Element {
           <path d="M4 12h16m-7-7 7 7-7 7" />
         </svg>
       </a>
-      <p className="launch-local">{hero.local}</p>
-      <a
-        className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary-800 underline"
-        href="/simulator#saas-decision"
-      >
+
+      <a className="text-sm" href="/simulator#saas-decision">
         {saved ? hero.resume : hero.start}
       </a>
     </>
@@ -197,6 +195,9 @@ export default function Home(): React.JSX.Element {
               {hero.title} <span>{hero.titleHighlight}</span>
             </h1>
             <p className="launch-description">{hero.subtitle}</p>
+          </div>
+          <PriceCheck />
+          <div className="launch-options">
             <DecisionLink />
           </div>
         </div>

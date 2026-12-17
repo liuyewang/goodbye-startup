@@ -1,8 +1,12 @@
 # Goodbye Startup 接手审查与数据系统说明
 
-## 2026-12-17 更新 · 当前主流程
+## 2026-12-17 更新 · 首页先算涨价
 
-优先服务已有付费客户、收入尚未稳定覆盖成本的 SaaS 经营者。[商业目标](BRD.md)与[试用口径](weekly-product-observation.md)取代下方旧规划。首页进入 `/simulator#runway`，比较六个月现金、续费门槛和投放回本，基础报告免费。单次深度复盘仍在[验证报价](decision-offer.md)。
+面向正在考虑调高月价的 SaaS 经营者。首页只输入付费人数（1 至 100,000）、原月价和更高的新月价（各 1 至 100,000,000 美分）。仅保留在当前页面内存，下载文本留在本机。按[收入门槛公式](tech-stack.md#price-increase-on-the-homepage)计算保留人数和最大流失量。与下方六个月工具各自独立。新增的[匿名动作](weekly-product-observation.md)只有固定事件名，不含财务数据。
+
+## 2026-12-17 更新 · 六个月扩展对照
+
+优先服务已有付费客户、收入尚未稳定覆盖成本的 SaaS 经营者。[商业目标](BRD.md)与[试用口径](weekly-product-observation.md)取代下方旧规划。从首页链接进入 `/simulator#runway`，比较六个月现金、续费门槛和投放回本，基础报告免费。单次深度复盘仍在[验证报价](decision-offer.md)。
 
 `OperatingPlan` 将表单换算为整数美分和人数，经 `operatingSchema` 校验后由 `projectOperations` 本地计算。无需会话、D1 或模型，未计入 AI 统计。数据字典补充如下。
 

@@ -9,6 +9,7 @@ import {
 import { useI18n } from "../../i18n";
 import { simulationFormat } from "./format";
 import { operatingCopy } from "./operatingCopy";
+import { usePlannerEvent } from "./usePlannerEvent";
 import { downloadText } from "./persistence";
 import ComparisonTable from "./ComparisonTable";
 
@@ -32,6 +33,8 @@ export default function OperatingPlan(): React.JSX.Element {
   const { language } = useI18n(),
     c = operatingCopy[language],
     { money } = simulationFormat[language];
+  const record = usePlannerEvent();
+  const demo = useRef(false);
   const [example, setExample] = useState(false);
   const [fields, setFields] = useState<Draft>({});
   const [input, setInput] = useState<OperatingInputs>();
@@ -72,6 +75,7 @@ export default function OperatingPlan(): React.JSX.Element {
       return;
     }
     notify(undefined);
+    if (!demo.current) record("cash_completed");
     setInput(result.data);
   }
   function persist(next?: OperatingInputs): void {
@@ -183,6 +187,7 @@ export default function OperatingPlan(): React.JSX.Element {
         ...c.steps,
       ];
       downloadText(lines.join("\n"), "goodbye-six-months.txt");
+      if (!demo.current) record("cash_download");
     }
     return (
       <section className="sheet space-y-5" data-testid="operating-report">
@@ -270,6 +275,9 @@ export default function OperatingPlan(): React.JSX.Element {
             <button
               className="btn-secondary btn-md"
               onClick={() => {
+                demo.current = groups
+                  .flat()
+                  .every((k) => saved[k] === operatingExample[k]);
                 update(draft(saved));
                 setInput(saved);
               }}
@@ -288,6 +296,7 @@ export default function OperatingPlan(): React.JSX.Element {
           <button
             className="btn-secondary btn-md"
             onClick={() => {
+              demo.current = true;
               update(draft(operatingExample));
               setExample(true);
             }}
@@ -297,7 +306,10 @@ export default function OperatingPlan(): React.JSX.Element {
         ) : (
           <button
             className="min-h-11 text-sm underline"
-            onClick={() => update({})}
+            onClick={() => {
+              demo.current = false;
+              update({});
+            }}
           >
             {c.reset}
           </button>
@@ -322,7 +334,11 @@ export default function OperatingPlan(): React.JSX.Element {
                     max={count(k) ? 100000 : 1000000}
                     step={count(k) ? 1 : 0.01}
                     value={fields[k] ?? ""}
-                    onChange={(e) => update({ ...fields, [k]: e.target.value })}
+                    onChange={(e) => {
+                      if (!demo.current && e.target.value)
+                        record("cash_started");
+                      update({ ...fields, [k]: e.target.value });
+                    }}
                   />
                 </label>
               ))}

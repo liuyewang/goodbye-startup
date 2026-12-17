@@ -64,3 +64,33 @@ it("accepts an empty forwarded stream", async () => {
   expect((await handle(forwarded, "export")).status).toBe(200);
   expect(log).toHaveBeenCalledWith({ event: "simulation_export_requested" });
 });
+it("accepts only fixed planner events without a session or business data", async () => {
+  const log = vi.spyOn(console, "info").mockImplementation(() => {});
+  const send = (
+    name: string,
+    body?: string,
+    origin = "https://goodbye.help",
+    suffix = "",
+  ) =>
+    handle(
+      new Request("https://goodbye.help/api/planner-event" + suffix, {
+        method: "POST",
+        headers: { "X-Planner-Event": name, Origin: origin },
+        body,
+      }),
+      "planner",
+    );
+  expect((await send("price_started")).status).toBe(200);
+  expect(log).toHaveBeenCalledWith({ event: "price_started" });
+  expect((await send("price_100")).status).toBe(400);
+  expect((await send("price_interest", "private")).status).toBe(400);
+  expect(
+    (await send("price_interest", undefined, undefined, "?x=1")).status,
+  ).toBe(400);
+  expect(
+    (await send("price_interest", undefined, "https://evil.test")).status,
+  ).toBe(403);
+  limiter.mockResolvedValueOnce({ success: false });
+  expect((await send("price_completed")).status).toBe(429);
+  expect(log).toHaveBeenCalledTimes(1);
+});

@@ -15,7 +15,7 @@ const lines = pages.map((p) => {
 });
 writeFileSync(
   "public/llms.txt",
-  `# Goodbye Startup\n\n> Compare six months of SaaS cash under current pricing, a price change or ad spending. Launch planning and an optional 15-minute AI simulation are also available. Scenarios use assumptions and cannot predict demand.\n\n## Public documentation\n\n${lines.join("\n")}\n\n## Privacy boundary\n\nOnly public editorial content is exported here. /api/ is private, not a content source.\n`,
+  `# Goodbye Startup\n\n> Check how many subscribers you can lose after a SaaS price increase. Compare six months of SaaS cash under current pricing, a price change or ad spending. Launch planning and an optional 15-minute AI simulation are also available. Scenarios use assumptions and cannot predict demand.\n\n## Public documentation\n\n${lines.join("\n")}\n\n## Privacy boundary\n\nOnly public editorial content is exported here. /api/ is private, not a content source.\n`,
 );
 console.log(
   `Generated ${pages.length} public Markdown documents and four RSS entries.`,

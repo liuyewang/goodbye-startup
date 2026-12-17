@@ -2,6 +2,8 @@
 
 ## Search strategy from 2026-12-17
 
+Use the existing homepage for the price increase calculator. Separate new price and renewal queries from generic cash, ads and simulation traffic. The active search review is weekly on Tuesday at 16:30 Singapore time as checked on December 17.
+
 Evaluate the [SaaS operating decision](BRD.md) separately from launch worksheets, AI practice and game searches. For the homepage and simulator, classify actual queries by pricing, renewal, acquisition payback or cash planning intent. These are hypotheses until observed. URL fragments cannot identify which module a visitor completed. Compare aligned final windows and unchanged URL sets, flag the December 17 change and retain missing data as unknown. Use [pilot evidence](weekly-product-observation.md) for real decisions and purchase intent. No new GSC data was collected for this strategy update.
 
 ## Dated search records

@@ -41,10 +41,12 @@ export const en = {
     startSimulator: "Start Simulator",
   },
   hero: {
-    badge: "Cash planning for bootstrapped SaaS",
-    title: "Raise prices, buy ads",
-    titleHighlight: "or stay the course?",
+    badge: "SaaS price increase calculator",
+    title: "Raise prices.",
+    titleHighlight: "How many customers can you lose?",
     subtitle:
+      "Check how many subscribers must renew to keep your monthly revenue.",
+    cashIntro:
       "See six months of cash side by side. Find out how many paying customers each plan needs before you spend.",
     operating: "Compare six months",
     sampleHeading: "Cash left after six months",
@@ -347,7 +349,7 @@ export const en = {
       {
         title: "Project decision worksheet",
         content:
-          "The SaaS comparison stores one set of numbers on this browser only when you save. A downloaded report contains your inputs. Saved worksheet plans, optional project names, inputs, completion criteria, targets, progress notes, trial dates and observed counts remain in this browser. The worksheet does not send them to our server or to an AI model. Saved site cash stress tests also stay in this browser, including site names, monthly cash figures, saved forecasts and scenario inputs. Clear this site's browser data to remove all saved worksheet data.",
+          "The price check and cash comparison send anonymous action names for first input, calculation and download requests. Opening the price sample after a calculation and clicking its interest button also send action names. These requests omit cookies, figures, report text and contact details. They do not place orders. The SaaS comparison stores one set of numbers on this browser only when you save. A downloaded report contains your inputs. Saved worksheet plans, optional project names, inputs, completion criteria, targets, progress notes, trial dates and observed counts remain in this browser. The worksheet does not send them to our server or to an AI model. Saved site cash stress tests also stay in this browser, including site names, monthly cash figures, saved forecasts and scenario inputs. Clear this site's browser data to remove all saved worksheet data.",
       },
       {
         title: "What is sent to AI",

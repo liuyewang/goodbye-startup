@@ -7,6 +7,7 @@ Updated 2026-12-17. The approved design is `superpowers/specs/2026-11-09-full-pr
 ```mermaid
 flowchart LR
   Browser[React UI] --> Planner[Local SaaS comparison in integer cents]
+  Planner -->|Fixed action names only| Events[Worker event counts]
   Planner --> Local[Optional browser snapshot and text download]
   Browser -->|AI practice only| API[REST + signed cookie + origin validation]
   API --> D1[D1 reservation and numeric state]
@@ -56,6 +57,12 @@ Official references checked 2026-11-09: [Cloudflare Next.js](https://developers.
 Build emits upstream vinext/Vite sourcemap and chunking warnings. They do not fail the build, but third-party stack mapping may be incomplete. Runtime/browser checks are required; beta adapter behavior remains a release risk to validate in remote preview.
 
 Browser recovery stores successful narrative turns under independent run/version keys. Whole-record metadata writes merge existing committed turns; stale tabs cannot erase them. A local last-run index supports read-only export after cookie loss or server deletion. In-app refresh merges current memory with disk so storage quota failures do not discard the only copy. Pending IDs become REQUEST_EXPIRED after lease expiry, permitting an explicit fresh attempt without refunding the old attempt. Client history is trimmed by both character count and UTF-8 body bytes.
+
+## Price increase on the homepage
+
+[PriceCheck](../src/features/simulator/PriceCheck.tsx) accepts 1–100,000 paying customers and two USD monthly prices from $0.01 to $1,000,000. Convert to integer cents. Require an increase. Minimum renewals = ceil(current count × current price / raised price). Maximum loss = current count minus minimum renewals. Show monthly revenue at that threshold and one renewal below. No persistent draft, tax, cost, demand model, automatic data transfer to other tools or paid inference.
+
+[Planner events](../src/plannerEvents.ts) use an empty same-origin POST to `/api/planner-event` with a fixed X-Planner-Event header. No cookie or referrer is sent by the client. Reject query strings, bodies and unknown actions. Production rate-limits with a separate HMAC key and logs the validated action name. Local mock requests do not log actions. There is no D1 write, identity linkage, retry or dependence on successful delivery. See [measurement limits](weekly-product-observation.md).
 
 ## Six-month SaaS comparison
 

@@ -1,13 +1,21 @@
-# SaaS Cash Flow Simulator: Pricing vs. Ads
+# SaaS Price Increase Calculator
 
 Canonical: https://goodbye.help/
 Updated: 2026-12-17
 
-Cash planning for bootstrapped SaaS
+SaaS price increase calculator
 
-## Raise prices, buy ads or stay the course?
+## Raise prices. How many customers can you lose?
 
-See six months of cash side by side. Find out how many paying customers each plan needs before you spend.
+Check how many subscribers must renew to keep your monthly revenue.
+
+Paying customers
+
+Now ($/mo)
+
+New ($/mo)
+
+Assumes everyone pays the new price. This compares revenue before costs. It cannot predict cancellations.
 
 [Compare six months](https://goodbye.help/simulator#runway)
 

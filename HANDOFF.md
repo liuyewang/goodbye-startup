@@ -1,10 +1,10 @@
 # Goodbye Startup handoff
 
-Use the [business scope](docs/BRD.md) for audience and offer decisions and the [pilot guide](docs/weekly-product-observation.md) for evidence. The December 17 release was verified at source `71634d6`, Worker `3d10e5ec-58ca-4e7e-86af-87f61a32af43`. Check the latest release receipt before deploying.
+Use the [business scope](docs/BRD.md) for audience and offer decisions and the [pilot guide](docs/weekly-product-observation.md) for evidence. The earlier December 17 cash comparison release was verified at source `71634d6`, Worker `3d10e5ec-58ca-4e7e-86af-87f61a32af43`. Check the latest release receipt before deploying.
 
 Start with README, `docs/PRD.md`, `docs/tech-stack.md`, and `docs/refactor-progress-2026-11-09.md`.
 
-Start new product work at the [December 17 operating planner checkpoint](docs/refactor-progress-2026-11-09.md#2026-12-17-从上线选择转向-saas-经营决策). The main entry is [six-month SaaS cash](https://goodbye.help/simulator#runway). See [the updated offer](docs/decision-offer.md) before any payment work. Historical launch cases and the old offline test product remain separate.
+Start at [the price check checkpoint](docs/refactor-progress-2026-11-09.md#2026-12-17-涨价决策). The homepage leads with three inputs. The [six-month comparison](https://goodbye.help/simulator#runway) remains available. See [the current offer](docs/decision-offer.md) before any payment work. Earlier launch cases and the offline test product remain separate.
 
 ## Earlier releases and operational notes
 

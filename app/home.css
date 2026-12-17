@@ -33,9 +33,7 @@
 .launch-intro {
   padding-block: clamp(3.75rem, 5vw, 5rem) clamp(7.5rem, 9vw, 9rem);
 }
-.launch-copy {
-  width: 54%;
-}
+
 .launch-kicker,
 .example-label {
   font-size: 1rem;
@@ -65,27 +63,6 @@
   line-height: 1.48;
   letter-spacing: -0.015em;
   color: #354964;
-}
-.launch-action {
-  margin-top: 1.8rem;
-  min-height: 3.5rem;
-  padding: 0.9rem 1.55rem;
-  font-size: 1.075rem;
-  gap: 1rem;
-  letter-spacing: -0.015em;
-  background: linear-gradient(#0778f0, #005dd8);
-  box-shadow:
-    0 4px 9px rgb(0 89 195 / 0.16),
-    inset 0 1px 0 #ffffff59;
-}
-.launch-action:hover {
-  background: #0059c7;
-}
-.launch-local {
-  margin-top: 0.95rem;
-  color: #394e67;
-  font-size: 0.9rem;
-  max-width: 29rem;
 }
 .launch-example {
   display: grid;
@@ -321,15 +298,6 @@
     font-size: 1.035rem;
     text-wrap: balance;
   }
-  .launch-action {
-    margin-top: 1.25rem;
-    min-height: 3.25rem;
-    font-size: 1rem;
-  }
-  .launch-local {
-    margin: 0.8rem auto 0;
-    font-size: 0.84rem;
-  }
   .launch-example {
     display: block;
     margin: 0 auto;
@@ -385,4 +353,103 @@
 }
 .launch-legacy .launch-example {
   margin-top: 0;
+}
+
+/* Keep the price check first, the other tools available below it. */
+.launch-intro {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+  column-gap: 5%;
+  grid-template-rows: auto 1fr;
+}
+
+.launch-options {
+  grid-column: 1;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-top: 1rem;
+}
+.launch-options a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: #004998;
+  gap: 0.45rem;
+}
+.launch-options a:hover {
+  text-decoration: underline;
+}
+#price-check {
+  scroll-margin-top: 6rem;
+}
+.price-panel {
+  grid-column: 2;
+  grid-row: 1/3;
+  min-width: 0;
+  background: #fff;
+  border-radius: 1.6rem;
+  padding: clamp(1rem, 3vw, 1.8rem);
+  box-shadow: 0 12px 48px #15395f22;
+  color: #142b43;
+}
+.price-panel label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.price-panel input {
+  border: 1px solid #9caec3;
+  border-radius: 0.8rem;
+  min-height: 3rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  background: #f7fafe;
+  font-size: 1.125rem;
+  margin-top: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.price-answer {
+  border-top: 1px solid #d7e4f4;
+  padding-top: 1rem;
+  margin-top: 1.2rem;
+  overflow-wrap: anywhere;
+}
+.price-answer > p {
+  margin: 0.7rem 0;
+}
+@media (max-width: 767px) {
+  .launch-intro {
+    display: block;
+  }
+  .sky-frame {
+    height: 5.5rem;
+  }
+  .launch-copy h1 {
+    font-size: clamp(1.7rem, 7.3vw, 2.45rem);
+    margin-bottom: 0.55rem;
+  }
+  .launch-copy h1:lang(zh) {
+    font-size: 1.85rem;
+  }
+  .launch-description {
+    font-size: 0.96rem;
+  }
+  .price-panel {
+    margin: 1rem auto 0;
+    max-width: 28rem;
+    border: 1px solid #dce7f5;
+  }
+  .launch-options {
+    justify-content: center;
+    margin-top: 0.65rem;
+  }
 }

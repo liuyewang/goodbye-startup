@@ -9,12 +9,12 @@ test("the operating decision and its three steps fit narrow EN and ZH screens", 
     await page.goto("/");
     for (const language of ["en", "zh"]) {
       await page.getByRole("combobox").first().selectOption(language);
-      await expect(
-        page.locator('main a[href="/simulator#saas-decision"]'),
-      ).toBeInViewport({ ratio: 1 });
+      await expect(page.locator("#price-check button")).toBeInViewport({
+        ratio: 1,
+      });
       await expect(
         page.locator('main a[href="/simulator#runway"]').first(),
-      ).toBeInViewport({ ratio: 1 });
+      ).toBeVisible();
       const cards = page.getByTestId("decision-steps").locator(":scope > div");
       await expect(cards).toHaveCount(3);
       const geometry = await cards.evaluateAll((elements) =>
@@ -168,11 +168,14 @@ test("a slow first load keeps the main link available without offering inert con
     await expect(
       page.locator('main a[href="/simulator#saas-decision"]'),
     ).toBeVisible();
+    await expect(page.locator("#price-check button")).toBeDisabled();
+    await expect(page.locator("#price-check input").first()).toBeDisabled();
     await expect(menu).toBeDisabled({ timeout: 1500 });
     await expect(language).toBeDisabled();
   } finally {
     resume();
   }
+  await expect(page.locator("#price-check button")).toBeEnabled();
   await expect(menu).toBeEnabled();
   await expect(language).toBeEnabled();
   await menu.click();

@@ -42,3 +42,24 @@ test("rejects extra customers in the retained cohort, invalid money and fraction
   ])
     expect(() => projectOperations({ ...base, ...patch })).toThrow();
 });
+import { priceLimit } from "../../src/domain/simulation/operating";
+test("price parity rounds up and never treats revenue as profit", () => {
+  expect(priceLimit(100, 1000, 1500)).toEqual({
+    keep: 67,
+    lose: 33,
+    current: 100000,
+    atLimit: 100500,
+    below: 99000,
+  });
+  expect(priceLimit(3, 1000, 1500)?.lose).toBe(1);
+  expect(priceLimit(1, 1, 2)?.lose).toBe(0);
+  for (const args of [
+    [0, 1, 2],
+    [1, 2, 2],
+    [1, 2, 1],
+    [2.5, 1, 2],
+    [1, 0, 1],
+    [1, 2, Infinity],
+  ])
+    expect(priceLimit(args[0], args[1], args[2])).toBeNull();
+});

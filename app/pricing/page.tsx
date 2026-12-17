@@ -2,11 +2,13 @@
 
 import { useI18n } from "@/src/i18n";
 import { operatingCopy } from "@/src/features/simulator/operatingCopy";
+import { priceCopy } from "@/src/features/simulator/priceCopy";
 import Link from "next/link";
 import FreeToolCard from "@/src/content/FreeToolCard";
 
 export default function PricingPage(): React.JSX.Element {
   const { t, language } = useI18n();
+  const price = priceCopy[language];
   const c = operatingCopy[language];
 
   return (
@@ -24,6 +26,18 @@ export default function PricingPage(): React.JSX.Element {
       {/* Free simulation */}
       <section className="pb-12">
         <div className="container-custom">
+          <section className="mx-auto mb-8 max-w-4xl rounded-2xl bg-primary-50 p-6">
+            <h2 className="text-xl font-semibold">{price.sample}</h2>
+            <p className="my-3">{price.intro}</p>
+            {price.lines.map((line) => (
+              <p key={line} className="mb-3">
+                {line}
+              </p>
+            ))}
+            <a className="btn-primary btn-md" href="/#price-check">
+              {price.go}
+            </a>
+          </section>
           <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
             <FreeToolCard planning />
             <FreeToolCard />

@@ -1,10 +1,10 @@
 # Goodbye Startup
 
-> Compare six months of SaaS cash under current pricing, a price change or ad spending. Launch planning and an optional 15-minute AI simulation are also available. Scenarios use assumptions and cannot predict demand.
+> Check how many subscribers you can lose after a SaaS price increase. Compare six months of SaaS cash under current pricing, a price change or ad spending. Launch planning and an optional 15-minute AI simulation are also available. Scenarios use assumptions and cannot predict demand.
 
 ## Public documentation
 
-- [SaaS Cash Flow Simulator: Pricing vs. Ads](https://goodbye.help/content/index.md): Compare six months of cash at your current price, after a price change or with ads. Check customer targets and cash gaps. Free, no sign-up.
+- [SaaS Price Increase Calculator](https://goodbye.help/content/index.md): How many customers can you lose after raising your SaaS price? Enter three numbers to check the revenue threshold. Free, no sign-up.
 - [Startup Simulator](https://goodbye.help/content/simulator.md): Compare SaaS pricing, ad costs and six months of cash, test a launch or practice 180 simulated days. One free AI simulation daily.
 - [How It Works](https://goodbye.help/content/how-it-works.md): See how six months of SaaS cash and customer thresholds are calculated. Learn how the separate six-stage AI practice works.
 - [Pricing](https://goodbye.help/content/pricing.md): Unlimited free project comparisons and cash flow checks. One free AI simulation per browser per local day. No subscription or account required.

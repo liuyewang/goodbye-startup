@@ -17,7 +17,7 @@ export default function HowItWorksPage(): React.JSX.Element {
             <h1 className="heading-xl mb-6 text-balance">
               {t.howItWorks.title}
             </h1>
-            <p className="subtitle text-balance">{t.hero.subtitle}</p>
+            <p className="subtitle text-balance">{t.hero.cashIntro}</p>
           </div>
         </div>
       </section>

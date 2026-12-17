@@ -13,7 +13,7 @@ Your idea, decisions and AI replies are saved in browser local storage. Clearing
 
 Project decision worksheet
 
-The SaaS comparison stores one set of numbers on this browser only when you save. A downloaded report contains your inputs. Saved worksheet plans, optional project names, inputs, completion criteria, targets, progress notes, trial dates and observed counts remain in this browser. The worksheet does not send them to our server or to an AI model. Saved site cash stress tests also stay in this browser, including site names, monthly cash figures, saved forecasts and scenario inputs. Clear this site's browser data to remove all saved worksheet data.
+The price check and cash comparison send anonymous action names for first input, calculation and download requests. Opening the price sample after a calculation and clicking its interest button also send action names. These requests omit cookies, figures, report text and contact details. They do not place orders. The SaaS comparison stores one set of numbers on this browser only when you save. A downloaded report contains your inputs. Saved worksheet plans, optional project names, inputs, completion criteria, targets, progress notes, trial dates and observed counts remain in this browser. The worksheet does not send them to our server or to an AI model. Saved site cash stress tests also stay in this browser, including site names, monthly cash figures, saved forecasts and scenario inputs. Clear this site's browser data to remove all saved worksheet data.
 
 What is sent to AI
 

@@ -1,7 +1,10 @@
 // Reuse existing Workers logs: fixed event-name aggregates only.
 import release from "../docs/observations/2026-12-11-export-release.json" with { type: "json" };
 
-const event = "simulation_export_requested";
+import { plannerEvents } from "../src/plannerEvents.ts";
+const event = process.argv[4] ?? "simulation_export_requested";
+if (event !== "simulation_export_requested" && !plannerEvents.includes(event))
+  throw new Error("Unknown event");
 const [fromText, toText] = process.argv.slice(2);
 const from = Date.parse(fromText),
   to = Date.parse(toText);

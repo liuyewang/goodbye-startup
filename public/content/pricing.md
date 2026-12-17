@@ -69,6 +69,18 @@ Are results reliable predictions?
 
 They are assumption-based educational scenarios, not market research or success predictions.
 
+See a sample · $19 one-time report
+
+Preview only. No checkout. A personalized report would compare rollout options, set a stop rule and draft your customer email.
+
+Example · 100 subscribers pay $10 a month. At $15 you need 67 renewals. At $12 you need 84.
+
+Keep 40 on the old price and offer $15 to 60. Those 40 bring in $400. At least 40 of the other 60 must renew to protect $1,000 a month.
+
+Start with 10 renewals at $15. If fewer than 7 accept, pause the rollout. Wait for pending replies. A small batch cannot predict the whole group.
+
+Sample email · We’re considering a move from $10 to $15 a month. Nothing has changed yet. Would you renew at $15? What would make the price work for you?
+
 When would the price increase lose its edge?
 
 Example only · 50 customers at $10, $800 in monthly costs, $5,000 cash. No variable costs. Everyone who stays pays for six months.

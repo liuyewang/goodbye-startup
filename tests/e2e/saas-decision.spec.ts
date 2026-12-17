@@ -785,7 +785,10 @@ test("mobile visitors see the decision first and can return to record evidence",
   await page.setViewportSize({ width: 390, height: 740 });
   await page.goto("/");
   const start = page.locator("main a[href='/simulator#saas-decision']").first();
-  await expect(start).toBeInViewport({ ratio: 1, timeout: 2000 });
+  await expect(page.locator("#price-check button")).toBeInViewport({
+    ratio: 1,
+  });
+  await expect(start).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Raise prices",
   );
@@ -808,7 +811,7 @@ test("mobile visitors see the decision first and can return to record evidence",
   await expect(page.getByRole("heading", { name: "Saved plan" })).toBeVisible();
   await page.goto("/");
   const resume = page.getByRole("link", { name: "Review saved plan" });
-  await expect(resume).toBeInViewport({ ratio: 1 });
+  await expect(resume).toBeVisible();
   await resume.click();
   await expect(page.getByRole("heading", { name: "Saved plan" })).toBeVisible();
   await expect(example).toHaveCount(0);
