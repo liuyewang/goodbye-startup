@@ -6,7 +6,9 @@ Updated 2026-12-17. The approved design is `superpowers/specs/2026-11-09-full-pr
 
 ```mermaid
 flowchart LR
-  Browser[React UI + local transcript] --> API[REST + signed cookie + origin validation]
+  Browser[React UI] --> Planner[Local SaaS comparison in integer cents]
+  Planner --> Local[Optional browser snapshot and text download]
+  Browser -->|AI practice only| API[REST + signed cookie + origin validation]
   API --> D1[D1 reservation and numeric state]
   API --> AI[Bounded DeepSeek JSON proposal]
   AI --> Validate[Schema validation]

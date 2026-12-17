@@ -1,11 +1,21 @@
 # Business scope
 
-Goodbye Startup is an educational decision practice tool for aspiring founders, initially English-speaking users with Chinese support. Its value is making assumptions and consequences visible before users choose real experiments.
+## Who and why
 
-The current product has one anonymous free simulation per device-local day, no accounts and no payment collection. It must not claim proven accuracy, guaranteed savings, real-time research or validated investment outcomes. Proposed future paid tiers are not an active commercial offer. Pricing and billing require a separate product decision and implementation.
+As of 2026-12-17, Goodbye Startup focuses on bootstrapped SaaS founders and small teams with paying customers whose recurring revenue does not reliably cover costs. The product supports English and Chinese. The immediate question is whether to change the price, pay for new customers or stay the course. A useful result tells the founder which assumption to check before committing money, even if their original choice stands.
 
-Success measures to define before launch expansion: completed simulations, useful real-world follow-up experiments, reliability and cost per completed run. This version does not introduce analytics or personal-data collection to measure them. Search impressions are not conversions or evidence of simulation quality.
+## What the user gets
 
-Risks: AI can propose poor assumptions despite valid JSON; anonymous users can rotate identities; inference has costs; the financial model is simplified. Responses are constrained, server-calculated and explicitly labeled. Strict attempt/daily caps bound application calls, while operational provider budgets remain a deployment responsibility.
+Start at [the six-month comparison](https://goodbye.help/simulator#runway). Compare cash each month, the first shortfall, renewals needed to match today's net, monthly break-even and ad payback. Test the result with actual renewal or acquisition evidence and compare it with the saved case. The free tool runs locally without an account. Constant customer counts and payment duration are assumptions. A better ending balance can still mean losing money every month.
 
-No additional hosted/self-hosted service, account system or agent framework is required. Future requirements should be evaluated against lifecycle cost before adding architecture.
+Launch planning, publication cash flow and AI practice are secondary paths. Only AI practice has the one-per-local-day limit and inference costs. Its generated scenarios cannot validate the operator's numbers or demand.
+
+## How this could earn money
+
+Keep comparisons, local saving and the basic report free. Show the [worked example](https://goodbye.help/pricing) and test whether a founder would pay USD 9–19 once for a personalized review of shorter retention, combined setbacks and stop conditions. There is no live checkout. The earlier offline product is separate. Consider USD 9.90 per month only after observing independent repeat decisions and willingness to keep paying. Follow the [offer, costs and payment gates](decision-offer.md).
+
+## What would change the plan
+
+Use the [five-person pilot](PRD.md#first-decision-and-success-criteria) and [weekly evidence guide](weekly-product-observation.md). First seek a real decision and an independent purchase with positive proceeds after fees, refunds, acquisition and support costs. Track repeat decisions separately. If people act once but do not return, keep the one-off scope. If five qualified founders see the offer and none wants to buy, pause payment work and ask what their spreadsheet already solves. Missing responses remain unknown. Search visibility, demos and AI completions cannot prove willingness to pay.
+
+No new analytics, account service or inference budget is required for this pilot.

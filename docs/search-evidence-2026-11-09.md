@@ -1,5 +1,11 @@
 # Search evidence for this refactor
 
+## Search strategy from 2026-12-17
+
+Evaluate the [SaaS operating decision](BRD.md) separately from launch worksheets, AI practice and game searches. For the homepage and simulator, classify actual queries by pricing, renewal, acquisition payback or cash planning intent. These are hypotheses until observed. URL fragments cannot identify which module a visitor completed. Compare aligned final windows and unchanged URL sets, flag the December 17 change and retain missing data as unknown. Use [pilot evidence](weekly-product-observation.md) for real decisions and purchase intent. No new GSC data was collected for this strategy update.
+
+## Dated search records
+
 Collected 2026-11-09 through the registered `goodbye` project, property `sc-domain:goodbye.help`, existing `webmasters.readonly` scope. No scope, scheduler, sitemap submission or search configuration was changed. Raw reports and credentials remain outside the repository in the CLI's private data directory.
 
 Window: 2026-10-11 through 2026-11-07, 28 returned date rows, web search, final data, America/Los_Angeles dates. Property-level totals: 0 clicks and 4 impressions. Query rows were unavailable; do not infer that no queries existed. Page-level rows appeared for home and pricing, but page aggregates are not property totals. The small sample does not support keyword prioritization, growth claims or a statistically meaningful ranking comparison.

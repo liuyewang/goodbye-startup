@@ -1,5 +1,7 @@
 # Contributing
 
+For product changes start with [business scope](docs/BRD.md) and [the product contract](docs/PRD.md). Keep the six-month worksheet usable without AI or server storage. Check its example and fallback paths in [domain](tests/domain/operating.test.ts) and [browser](tests/e2e/operating.spec.ts) tests. Keep [pilot measures](docs/weekly-product-observation.md) separate from simulation events.
+
 Read [AGENTS.md](AGENTS.md) for project constraints, authorization and source-of-truth entrypoints. Resume from the existing checkpoint; consult the relevant [module lessons](docs/release-review-2026-11-09.md#reusable-lessons-by-area) before related work.
 
 Run `npm run setup:local` and local migrations. Use mock mode for normal work. Add a failing behavioral test before changing core state, persistence, trust boundaries or recovery. Do not write tests that merely repeat trivial implementation. Use real D1 tests for SQL semantics; never substitute a transaction mock for concurrency acceptance.

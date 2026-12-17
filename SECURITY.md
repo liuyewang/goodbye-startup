@@ -1,5 +1,7 @@
 # Security and data boundaries
 
+The [SaaS worksheet](docs/tech-stack.md#six-month-saas-comparison) computes locally. A saved comparison and downloaded text can contain private operating figures. On a shared device remove the saved comparison and handle downloaded copies separately. Server retention and deletion apply to AI records only. Use fictional figures in bug reports.
+
 Report suspected vulnerabilities privately to the repository owner using an available private GitHub security channel. Do not include secrets or user transcripts in public issues. No unverified security email address is advertised.
 
 Secrets are server bindings. `.env.local` and `.dev.vars` are ignored; committed examples contain no keys. `npm run secrets:check` scans tracked text and client build assets for common private-key/API-key patterns; it is a useful guard, not a complete secret detector. Rotate an exposed real secret through its provider; encrypted Cloudflare secrets cannot be read back.

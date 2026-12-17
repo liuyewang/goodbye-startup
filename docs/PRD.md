@@ -4,7 +4,7 @@ Updated 2026-12-17. Supersedes the archived MVP requirements.
 
 ## Product goal and audience
 
-Help independent developers and early teams running online tools or content projects avoid wasting scarce time and cash. Before committing to a build, compare paths and choose a small test. Return with real evidence to decide whether to continue, change course or stop. The long-term goal is repeated use for consequential decisions. A comparison cannot predict success or guarantee that a venture avoids failure.
+Help a SaaS operator decide whether the next price change or acquisition expense can pay for itself. Compare the downside, test a critical assumption and return with actual evidence. See the [business scope](BRD.md) and [pilot measurement guide](weekly-product-observation.md). The comparison cannot predict demand or guarantee profitability.
 
 Prioritize bootstrapped SaaS founders and small teams with a live product, paying customers and costs they cannot yet cover reliably. Their next decision is whether to change pricing, pay for acquisition or keep operating as they do today. Make the downside and the evidence that could reverse the decision clear. Pre-launch projects and independent publications remain supported.
 

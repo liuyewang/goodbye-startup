@@ -1,5 +1,7 @@
 # AI contract and evaluation
 
+This evaluation covers the optional AI practice module. The [primary SaaS comparison](tech-stack.md#six-month-saas-comparison) uses local arithmetic. Verify it with its deterministic tests and [founder feedback](weekly-product-observation.md). Model quality scores do not measure business outcomes.
+
 Prompt version: `startup-assumptions-v2`, in `src/server/ai/prompt.ts`. Public state schema: 1. Acquisition rule version is fixed in the server save, with [rules 1 and 2](tech-stack.md#deterministic-domain) sharing the same model input contract. The default `deepseek-flash` comes from the existing integration. Account support is checked during an explicitly authorized provider evaluation.
 
 The provider receives one system instruction and a JSON-encoded context containing idea, decision, bounded history, numerical state, next stage and language. Input text is untrusted context. There are no tools, browsing or external actions. JSON mode returns assumptions, scenario text, metric-linked insights and exactly three choices. Totals, day, verdict and entitlement fields are rejected. UI labels prose as assumptions; prose can still contain erroneous claims, so it is not authoritative.

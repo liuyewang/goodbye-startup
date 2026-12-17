@@ -23,7 +23,8 @@ The launch worksheet still helps users test an online tool before spending two m
 - [Try the simulator](https://goodbye.help/simulator)
 - [Calculation method, initialization and limits](https://goodbye.help/how-it-works)
 - [Idea validation and three hypothetical worked cases](https://goodbye.help/guides/startup-idea-validation)
-- [Implementation of the calculation rules](src/domain/simulation/engine.ts)
+- [SaaS cash calculations](src/domain/simulation/operating.ts)
+- [AI practice settlement rules](src/domain/simulation/engine.ts)
 - [Report a calculation, copy or usability issue](https://github.com/liuyewang/goodbye-startup/issues)
 
 面向准备创业的人：用一次约15分钟的模拟练习现金、定价与留存决策。天数是模拟内的；假设案例不是用户实绩，也不能验证真实需求。无需账户，每天可免费模拟一次，按设备系统时区当地零点刷新。欢迎通过问题区反馈计算说明、假设或使用体验的问题；请勿提交真实创业想法、个人数据或密钥。
@@ -95,4 +96,4 @@ No accounts, real checkout, subscriptions, paid entitlement or server-side trans
 
 Numerical saves expire 30 days after a successful turn (drafts from creation). Daily eligibility resets at device-local midnight; quota metadata expires 180 days after the latest allocation renewal or first success. Expired records cannot be imported back into authority from the browser. Text stays locally and is sent to DeepSeek for inference. The server stores numerical snapshots and bounded operational metadata, not ideas, decisions, AI prose, raw IPs or prompts. DeepSeek and Cloudflare apply their own service policies.
 
-See [architecture](docs/tech-stack.md), [product contract](docs/PRD.md), [AI evaluation](docs/ai-evaluation.md), [security](SECURITY.md), [contributing](CONTRIBUTING.md), [handoff](HANDOFF.md), [current progress](docs/refactor-progress-2026-11-09.md), and [acceptance and review](docs/release-review-2026-11-09.md). Historical documents live under `docs/archive/` and are not execution instructions.
+See [business scope](docs/BRD.md), [pilot measurement](docs/weekly-product-observation.md), [architecture](docs/tech-stack.md), [product contract](docs/PRD.md), [AI evaluation](docs/ai-evaluation.md), [security](SECURITY.md), [contributing](CONTRIBUTING.md), [handoff](HANDOFF.md), [current progress](docs/refactor-progress-2026-11-09.md), and [acceptance and review](docs/release-review-2026-11-09.md). Historical documents live under `docs/archive/` and are not execution instructions.

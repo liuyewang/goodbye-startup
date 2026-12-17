@@ -1,5 +1,7 @@
 # Product feedback loop — 2026-11-12
 
+> Historical snapshot. See the [current SaaS audience and offer](BRD.md) and [pilot criteria](PRD.md#first-decision-and-success-criteria) before reusing these examples or priorities.
+
 Goal: restore numerical trust, demonstrate concrete product value and make a completed run actionable. User explicitly requested autonomous bounded optimization; routine publication is authorized. No additional real inference, accounts, pricing entitlements, telemetry service or payment integration.
 
 First principles: server settlement is authoritative; AI prose was generated from the prior state and cannot serve as a final numerical recap. Separate pre-decision context from settled results. Generate the final one-page report from numerical state, disclose unavailable price when no reliable implied price exists, and offer a local one-variable sensitivity model with fixed customers. This is not another simulation and does not spend/refund eligibility. Preserve original JSON export and local text recovery.

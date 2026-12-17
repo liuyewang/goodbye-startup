@@ -1,5 +1,7 @@
 # Deployment and rollback
 
+For a change to the primary [SaaS comparison](tech-stack.md#six-month-saas-comparison), verify the homepage link, example and three six-month balances from [README](../README.md) in addition to the API checks. Use fictional data. Health and session checks alone cannot exercise this browser-only path.
+
 This is the active operational procedure. [AGENTS.md](../AGENTS.md) owns release authorization and project boundaries; [HANDOFF](../HANDOFF.md) and the linked dated reports record the latest verified source/version. Historical provisioning and domain-cutover evidence remains in [production release](production-release-2026-11-09.md) and [preview validation](preview-validation-2026-11-09.md); do not repeat those completed steps for routine releases.
 
 The refactored application is live at `https://goodbye.help` on Worker `goodbye-startup-production` with isolated production D1. It was published locally from main, with GitHub Actions and legacy Pages Git builds disabled. Do not use the old Pages build command. Both finite acceptance allowances are exhausted: 20 preview/evaluation calls and six production release calls. Preview inference remains closed; production has an ongoing 300-attempt cap per UTC day. The old Pages artifact is retained privately for controlled recovery; its online deployments have been retired. See [configuration cleanup](configuration-cleanup-2026-11-09.md) for the artifact retention and retirement evidence.

@@ -1,5 +1,7 @@
 # Goodbye Startup 项目全貌与交接核查
 
+> Historical snapshot. See the [current SaaS audience and offer](BRD.md) and [pilot criteria](PRD.md#first-decision-and-success-criteria) before reusing these examples or priorities.
+
 日期：2026-11-09（Asia/Singapore）
 
 ## 目标与范围
