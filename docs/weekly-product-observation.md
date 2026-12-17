@@ -16,6 +16,8 @@
 
 ## 匿名操作观察
 
+每周二 16:30 的 GSC 复查只看搜索表现。产品动作需在获准的产品复盘中单独查询，不能从搜索展示或点击推算。对照[事件清单](../src/plannerEvents.ts)与[实际发送逻辑](../src/features/simulator/usePlannerEvent.ts)复核统计范围。
+
 从本轮上线后开始，沿用 Worker 聚合日志。命令为 `node scripts/observe-exports.mjs <UTC起点> <UTC终点> <事件名>`，每次查询一项。沿用现有只读凭据。示例、探针和内部操作在本机 mock 完成，若确需线上测试，登记并剔除测试窗口。
 
 - `price_started`、`price_completed`、`price_download` 对应首页首次非空输入、首次有效结果、首次请求下载。

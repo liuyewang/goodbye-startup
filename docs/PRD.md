@@ -26,9 +26,9 @@ If use stops at exploration, narrow the offer to a one-off review and reassess. 
 
 ## Pricing and commercial test
 
-The six-month comparison, its basic report, the launch worksheet and site cash scenarios are free, local and repeatable without a daily cap. AI practice is separate and has the anonymous daily allowance described below. No accounts, paid upgrades or checkout.
+The homepage price check, its summary, the six-month comparison, its basic report, the launch worksheet and site cash scenarios are free, local and repeatable without a daily cap. AI practice is separate and has the anonymous daily allowance described below. No accounts, paid upgrades or checkout.
 
-Test willingness to pay USD 19 once for a [deeper decision review](decision-offer.md) covering price options, grandfathering, stop conditions and a customer email. Show an illustrative review on the pricing page. The previous USD 19 offline launch worksheet is a separate test product. Do not present its checkout as the new report. A USD 9.90 monthly review is only a hypothesis after repeated use and ongoing willingness to pay. No revenue, conversion rate or paid entitlement is established.
+Test willingness to pay USD 19 once for a [deeper decision review](decision-offer.md) covering price options, grandfathering, stop conditions and a customer email. Show the sample on the pricing page and under the homepage result. Only the homepage result offers an anonymous willingness-to-pay button. A click creates no order and successful delivery of the signal is not guaranteed. The previous USD 19 offline launch worksheet is a separate test product. Do not present its checkout as the new report. A USD 9.90 monthly review is only a hypothesis after repeated use and ongoing willingness to pay. No revenue, conversion rate or paid entitlement is established.
 
 ## Existing contracts
 

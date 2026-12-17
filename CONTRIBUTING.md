@@ -1,6 +1,6 @@
 # Contributing
 
-For product changes start with [business scope](docs/BRD.md) and [the product contract](docs/PRD.md). Keep the six-month worksheet usable without AI or server storage. Check its example and fallback paths in [domain](tests/domain/operating.test.ts) and [browser](tests/e2e/operating.spec.ts) tests. Keep [pilot measures](docs/weekly-product-observation.md) separate from simulation events.
+For product changes start with [business scope](docs/BRD.md) and the [product contract](docs/PRD.md). Check both local tools without AI or server storage. Test the [three-input homepage](tests/e2e/price.spec.ts) and [six-month comparison](tests/e2e/operating.spec.ts) against the [revenue and cash calculations](tests/domain/operating.test.ts). Confirm that a failed event request leaves downloads usable and that the [event handler](tests/server/export-event.test.ts) rejects private payloads. Follow the [documentation handoff](AGENTS.md#project-evolution) before closing the task.
 
 Read [AGENTS.md](AGENTS.md) for project constraints, authorization and source-of-truth entrypoints. Resume from the existing checkpoint; consult the relevant [module lessons](docs/release-review-2026-11-09.md#reusable-lessons-by-area) before related work.
 

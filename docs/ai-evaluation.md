@@ -1,6 +1,6 @@
 # AI contract and evaluation
 
-This evaluation covers the optional AI practice module. The [primary SaaS comparison](tech-stack.md#six-month-saas-comparison) uses local arithmetic. Verify it with its deterministic tests and [founder feedback](weekly-product-observation.md). Model quality scores do not measure business outcomes.
+This evaluation covers optional AI practice. The [homepage price check](tech-stack.md#price-increase-on-the-homepage) and [six-month cash comparison](tech-stack.md#six-month-saas-comparison) both use local arithmetic. Verify them with [deterministic tests](../tests/domain/operating.test.ts). Assess real decisions through [founder feedback](weekly-product-observation.md). Neither model scores nor anonymous action counts establish business outcomes.
 
 Prompt version: `startup-assumptions-v2`, in `src/server/ai/prompt.ts`. Public state schema: 1. Acquisition rule version is fixed in the server save, with [rules 1 and 2](tech-stack.md#deterministic-domain) sharing the same model input contract. The default `deepseek-flash` comes from the existing integration. Account support is checked during an explicitly authorized provider evaluation.
 
