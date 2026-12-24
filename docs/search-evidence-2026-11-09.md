@@ -1,6 +1,6 @@
 # Search evidence for this refactor
 
-> 范围说明：本文件保留当前搜索策略、GSC 任务口径、监测索引与最新一次核心页面复查； 已完结历史流水已剪至[历史归档](archive/search-evidence-2026-11-09-history-20261224.md)，正文事实未改动。
+> 范围说明：本文件保留当前搜索策略、GSC 任务口径与近期复查结论；2026-11-20 至 12-15 的日常巡检流水与 11-10 旧发布受阻快照已精简删除（下方保留原标题锚点兼容链接），原文可从 Git 历史找回。当前正式站版本以 [项目检查点](refactor-progress-2026-11-09.md) 为准。
 
 ## Search strategy from 2026-12-17
 
@@ -86,16 +86,6 @@ Local npm run check passed 41 tests, types, lint, formatting, build and secret s
 
 Deployment recovery: initial local Wrangler deploy uploaded version 882941d2-ba39-4deb-9cf2-44b1e2af1b4e, then failed with `Received a malformed response from the API` and `POST /accounts/a334f876508f607b0fd8e3c5ae66d5ac/workers/scripts/goodbye-startup-production/deployments -> 504 Gateway Timeout` (Ray a57dfb371e5dc28f-LAX). Readback showed the uploaded version existed while production remained on e1ae43bf-96e4-4c17-a509-902a14dce0f0. Recovery activates the existing uploaded version rather than repeating the upload; final result to be recorded after live verification.
 
-### Publication limitation / recovery checkpoint (2026-11-10 Singapore)
-
-The initial uploaded version was activated successfully as 882941d2-ba39-4deb-9cf2-44b1e2af1b4e, but canonical-host HTML still failed the new footer contract. One bounded full re-publication succeeded as 54576140-dfc1-49b7-a86f-1ecc695cfeb3; live HTML again failed, including cache-busting and direct/proxied requests. Local isolated production runtime on a separate port passed all 15 pages using the same artifact. Domain binding points to the correct Worker, zone Worker routes are empty, and control-plane readback showed the new version at 100%. Public responses included x-vinext-cache=MISS and no-store on dynamic pages. These facts establish an artifact/live-output discrepancy; they do NOT establish its root cause or prove a specific cache defect. No speculative routing/compatibility/cache workaround was deployed.
-
-Wrangler tail initially rejected sampling-rate=1 with `A sampling rate must be between 0 and 1 in order to have any effect.` After removing that optional flag, the diagnostic connection failed with `WebSocket was closed before the connection was established`; no actual serving-version event was obtained. Only sanitized status/version output was retained, not raw requests or IPs. Do not repeat the invalid sampling argument or treat missing tail events as routing proof.
-
-Restore the last verified production version e1ae43bf-96e4-4c17-a509-902a14dce0f0 rather than declaring this change live. Source commit daf0782 contains the reviewed navigation change and regression checks; local acceptance is complete, but production acceptance is **not complete**. Do not reset the follow-up intervention clock until actual new footer HTML is verified. The provisional post-change date windows above are examples and must move with the eventual verified publication date. The current 28-day report remains a valid pre-change baseline. Next work: establish which code version serves canonical-host requests using Cloudflare deployment diagnostics, then resolve the discrepancy and rerun the 15-page live contract. Do not change GSC scope, submit indexing requests, or repeatedly query unchanged GSC data to compensate for this deployment problem.
-
-Adversarial final verdict: **需修改** — evidence analysis and local fix pass; external live acceptance is blocked by the unresolved deployment/output discrepancy. Search improvements are unmeasured and cannot be claimed. Recovery readback passed: e1ae43bf-96e4-4c17-a509-902a14dce0f0 receives 100% and budget remains 300; the prior 15-page metadata/public-resource audit and live health/session/input checks pass. No model requests were made. Local preview/tail processes were stopped.
-
 ## 2026-12-16 核心页面与图标复查
 
 - **覆盖**　goodbye / `sc-domain:goodbye.help`。昨日发布后，除四个核心页外加查描述变更的关于页。Google 存储版本 5/5 已收录、规范地址一致，失败 0，余 10 页沿用昨日全量检查，最早检查为 15 日 08:36 UTC。五页最近抓取仍早于改版。昨日全站 14/15，博客目录无抓取记录，17 日与隐私页、指南目录复查，22 日全查。
@@ -105,24 +95,12 @@ Adversarial final verdict: **需修改** — evidence analysis and local fix pas
 
 ## Daily GSC monitoring 2026-11-20 to 2026-11-22
 
-> 本节历史正文已移至[历史归档](archive/search-evidence-2026-11-09-history-20261224.md#daily-gsc-monitoring-2026-11-20-to-2026-11-22)，此处保留原标题锚点兼容既有链接。
-
 ## 2026-11-27 AI search crawl audit
-
-> 本节历史正文已移至[历史归档](archive/search-evidence-2026-11-09-history-20261224.md#2026-11-27-ai-search-crawl-audit)，此处保留原标题锚点兼容既有链接。
 
 ## Scheduled monitoring — 2026-12-05
 
-> 本节历史正文已移至[历史归档](archive/search-evidence-2026-11-09-history-20261224.md#scheduled-monitoring--2026-12-05)，此处保留原标题锚点兼容既有链接。
-
 ## Scheduled monitoring — 2026-12-13
-
-> 本节历史正文已移至[历史归档](archive/search-evidence-2026-11-09-history-20261224.md#scheduled-monitoring--2026-12-13)，此处保留原标题锚点兼容既有链接。
 
 ## 2026-12-14 核心页面复查
 
-> 本节历史正文已移至[历史归档](archive/search-evidence-2026-11-09-history-20261224.md#2026-12-14-核心页面复查)，此处保留原标题锚点兼容既有链接。
-
 ## 2026-12-15 全量复查与图标抓取
-
-> 本节历史正文已移至[历史归档](archive/search-evidence-2026-11-09-history-20261224.md#2026-12-15-全量复查与图标抓取)，此处保留原标题锚点兼容既有链接。

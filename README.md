@@ -106,5 +106,5 @@ See [business scope](docs/BRD.md), [pilot measurement](docs/weekly-product-obser
 ## Documentation map
 
 - Current status and resume: `HANDOFF.md` (latest release receipt and entry links), `docs/refactor-progress-2026-11-09.md` (project checkpoint required by `AGENTS.md`, recent entries kept in place), and `docs/search-evidence-2026-11-09.md` (GSC/search checkpoint, current strategy and task rules kept in place).
-- Completed historical run logs from those three documents are archived under `docs/archive/*-history-20261224.md`; original `#fragment` anchors in the main files are preserved with links to the archived text.
+- Older completed run logs pruned from those files are recoverable from Git history; original `#fragment` heading anchors in the checkpoints are kept so existing links from `docs/deployment.md` and reviews still resolve. Pre-existing historical documents remain under `docs/archive/` and are not execution instructions.
 - Rules and release gates live in `AGENTS.md`; product/PRD/stack/deployment references remain in `docs/BRD.md`, `docs/PRD.md`, `docs/tech-stack.md`, and `docs/deployment.md`.
