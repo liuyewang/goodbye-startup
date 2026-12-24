@@ -101,3 +101,10 @@ No accounts, real checkout, subscriptions, paid entitlement or server-side trans
 Numerical saves expire 30 days after a successful turn (drafts from creation). Daily eligibility resets at device-local midnight; quota metadata expires 180 days after the latest allocation renewal or first success. Expired records cannot be imported back into authority from the browser. Text stays locally and is sent to DeepSeek for inference. The server stores numerical snapshots and bounded operational metadata, not ideas, decisions, AI prose, raw IPs or prompts. DeepSeek and Cloudflare apply their own service policies.
 
 See [business scope](docs/BRD.md), [pilot measurement](docs/weekly-product-observation.md), [architecture](docs/tech-stack.md), [product contract](docs/PRD.md), [AI evaluation](docs/ai-evaluation.md), [security](SECURITY.md), [contributing](CONTRIBUTING.md), [handoff](HANDOFF.md), [current progress](docs/refactor-progress-2026-11-09.md), and [acceptance and review](docs/release-review-2026-11-09.md). Historical documents live under `docs/archive/` and are not execution instructions.
+
+
+## Documentation map
+
+- Current status and resume: `HANDOFF.md` (latest release receipt and entry links), `docs/refactor-progress-2026-11-09.md` (project checkpoint required by `AGENTS.md`, recent entries kept in place), and `docs/search-evidence-2026-11-09.md` (GSC/search checkpoint, current strategy and task rules kept in place).
+- Completed historical run logs from those three documents are archived under `docs/archive/*-history-20261224.md`; original `#fragment` anchors in the main files are preserved with links to the archived text.
+- Rules and release gates live in `AGENTS.md`; product/PRD/stack/deployment references remain in `docs/BRD.md`, `docs/PRD.md`, `docs/tech-stack.md`, and `docs/deployment.md`.
